@@ -7,4 +7,7 @@ Schrift: Plus Jakarta Sans, SIL Open Font License 1.1;
          Copyright The Plus Jakarta Sans Project Authors
          (Lizenztext: fonts/OFL.txt)
 
+QR-Code: qrcode-generator, MIT-Lizenz; Copyright (c) 2009 Kazuhiko Arase
+Dart-News: Schlagzeilen von Google News, abgerufen über rss2json.com
+
 Lizenz: CC BY-NC 4.0, siehe LICENSE

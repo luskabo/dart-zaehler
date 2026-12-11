@@ -15,3 +15,6 @@ Kurzfassung: https://creativecommons.org/licenses/by-nc/4.0/deed.de
 
 Ausgenommen ist die Schrift Plus Jakarta Sans im Ordner fonts/. Sie steht unter der
 SIL Open Font License 1.1 (siehe fonts/OFL.txt).
+
+Der eingebaute QR-Code-Generator (qrcode-generator, Copyright (c) 2009 Kazuhiko Arase)
+steht unter der MIT-Lizenz: https://opensource.org/licenses/MIT
