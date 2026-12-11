@@ -110,6 +110,17 @@ h2{margin:0;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.02em
 @media (min-width:700px){.mgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 .quick{position:relative;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--dark);color:var(--onDark);border-radius:24px;text-align:left;width:100%}
 .quick .small{opacity:.75}
+.chc .chcd{width:66px;height:66px;background:none!important;box-shadow:none!important;filter:none!important;border-radius:50%}.chc .chcd svg{display:block}
+.chc.sel .chcd{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ac)!important}
+.chal2.won .chhead{background:#2F7D4F}.chal2.won .wd.today .wdd{box-shadow:0 0 0 2px #FFF8EC}
+.chdone{flex:none;font-size:13px;font-weight:800;color:#2F7D4F;padding:8px 12px;border-radius:12px;background:#E3F1E8}.chlinks{display:flex;justify-content:space-between;gap:10px;padding:0 4px}.chlink{font-size:12px;font-weight:700;color:var(--mut);min-height:30px}.chdet .chtx{gap:2px}
+.infolist{display:flex;flex-direction:column;gap:10px}.infolist span{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:14px;line-height:1.4}.infolist b{font-size:13px}
+.winrow{display:flex;justify-content:center;gap:10px;margin:10px 0 4px}
+.bigwin{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bigwin>div{display:flex;flex-direction:column;align-items:center;background:#2F7D4F;color:#FFF8EC;padding:18px 30px;border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:bigwin 2s ease forwards}
+.bigwin span{font-size:16px;font-weight:700;opacity:.85;letter-spacing:.04em}.bigwin b{font-size:38px;line-height:1.05}
+@keyframes bigwin{0%{transform:scale(.4);opacity:0}15%{transform:scale(1.08);opacity:1}25%{transform:scale(1)}85%{opacity:1}100%{transform:scale(.96);opacity:0}}
+
 .chal2{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .chhead{background:#2B2522;color:#FFF8EC;padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
 .chhtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -141,7 +152,7 @@ h2{margin:0;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.02em
 .chlist{display:flex;flex-direction:column}.chrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);text-align:left;width:100%}.chrow:disabled{opacity:.7}
 .chst{width:30px;height:30px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;color:var(--mut)}.chst.ok{background:#2F7D4F;color:#fff}.chst.try{background:#F3E3CC;color:#A3560B}.chst.w{background:#E3A83C;color:#fff}
 .chtx{flex:1;display:flex;flex-direction:column;gap:1px}.chtx b{font-size:14px;line-height:1.3}
-.awgrid{display:grid;grid-template-columns:1fr;gap:10px}.aw{display:flex;gap:10px;align-items:center}.awm{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.awgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}.aw{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center}.awm{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
 #chal{gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
 
 .daily{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left}.daily .dic{width:42px;height:42px;border-radius:12px;background:#E3A83C;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.daily.done .dic{background:#2F7D4F}.daily b{font-size:15px;line-height:1.3}.dtab{font-size:13px;width:100%}.dtab td,.dtab th{padding:7px 4px}.dtab td:not(:first-child),.dtab th:not(:first-child){text-align:center;width:52px}.daily .dinfo{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--mut);flex:none;border-radius:50%}
@@ -3746,6 +3757,23 @@ const CH_ICON = {
   press: '<circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 13 V9 M10 4 h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>',
   leg: '<path d="M7 4 h10 v4 a5 5 0 0 1 -10 0z M12 13 v4 M8.5 20 h7" fill="none" stroke="currentColor" stroke-width="1.8"/>'
 };
+const TIER_METAL = (t) => t >= 6 ? ['#C9A227', '#EAD07A', 'Gold'] : t >= 3 ? ['#9AA3AD', '#D6DBE0', 'Silber'] : ['#A8673A', '#DDA67A', 'Bronze'];
+function chShort(type, p, arg) {
+  const tg = (arg || '').split(',');
+  if (type === 'score') return p.P + '+';
+  if (type === 'hit' || type === 'hitv') return dn(tg[0]);
+  if (type === 'alt') return tg.map(x => x.slice(1)).join('·');
+  if (type === 'dbl') return dn(tg[0]);
+  if (type === 'co' || type === 'press') return String(p.R);
+  if (type === 'leg') return '501';
+  return '';
+}
+function plaque(type, txt, state, tier, size) {
+  const col = CH_COL[type], fs = txt.length > 4 ? 15 : txt.length > 3 ? 18 : 22, sz = size || 66;
+  if (state === 'done') { const [m, ml] = TIER_METAL(tier || 0); return `<svg width="${sz}" height="${sz}" viewBox="-46 -46 92 92" aria-hidden="true"><circle r="44" fill="${m}"/><circle r="40" fill="${ml}"/><circle r="37" fill="${col}"/><circle r="31" fill="none" stroke="#FFF8EC" stroke-opacity=".35" stroke-width="1"/><text y="${fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#FFF8EC" font-family="inherit">${txt}</text></svg>`; }
+  const ring = state === 'tried' ? col : 'var(--plq-ring, #d6d0c8)';
+  return `<svg width="${sz}" height="${sz}" viewBox="-46 -46 92 92" aria-hidden="true"><circle r="43" fill="none" stroke="${ring}" stroke-width="2.2" stroke-dasharray="4 4"/><circle r="37" fill="var(--soft)"/><text y="${fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${state === 'tried' ? col : 'var(--mut)'}" font-family="inherit">${txt}</text></svg>`;
+}
 const chIcon = (t, sz) => `<svg width="${sz || 22}" height="${sz || 22}" viewBox="0 0 24 24" aria-hidden="true">${CH_ICON[t === 'hitv' || t === 'alt' ? 'hit' : t]}</svg>`;
 const CH_TITLES = [[1, 'Neuling'], [3, 'Kneipen-Ass'], [5, 'Oche-Stammgast'], [8, 'Checkout-Künstler'], [12, 'Profi'], [16, 'Legende']];
 const CH_UNLOCK = { board: { pastel: 2, player: 4, night: 6 }, bg: { dots: 2, stripes: 4 }, walk: { fanfare: 3, drums: 5, arcade: 7, gong: 8 } };
@@ -3810,6 +3838,7 @@ function chStart(pid, task) {
   audio(); chFixStage(chState(pid));
   const t = task.type;
   ch = { pid, task, darts: [], visits: [], cur: [], t0: Date.now(), hits: 0, okVisits: 0, attempt: 1, rest: t === 'co' || t === 'press' ? task.p.R : t === 'leg' ? 501 : 0, legStart: 501, succ: false, over: false, bestRest: 999, tgI: 0 };
+  ch.practice = !!(chDay(pid).done || {})[task.i];
   chStack = []; showView('chal'); setTint(pid); renderChal(true);
 }
 const chTargets = () => ch.task.arg ? ch.task.arg.split(',') : [];
@@ -3874,6 +3903,7 @@ function chRatio() {
 }
 function chEnd(ok) {
   clearTimeout(chTimer); ch.over = true; ch.succ = ok; ch.cur.length && ch.visits.push({ tot: ch.cur.reduce((a, d) => a + d.v, 0) });
+  if (ch.practice) { if (ok) sfx.big(); else sfx.gong(); renderChal(); setTimeout(() => chPracticeResult(ok), 500); return; }
   const s = chState(ch.pid), t = ch.task.type, tier = ch.task.p.tier, ratio = chRatio(), day = chDay(ch.pid);
   const isWeekly = t === 'leg', lvBefore = chLevel(s.xp), awBefore = chAwardStages(s);
   let xp = isWeekly ? 20 : 10; const why = [`Gespielt +${xp}`];
@@ -3894,16 +3924,17 @@ function chEnd(ok) {
   // day / package / streak
   {
     day.tried[ch.task.i] = true;
-    if (ok && !day.done[ch.task.i]) day.done[ch.task.i] = { text: ch.task.text, tier: tier };
-    if (ok && Object.keys(day.done).length === 3 && !day.pkg) { day.pkg = true; xp += 30; why.push('Etappe komplett +30'); }
+    if (ok && !day.done[ch.task.i]) day.done[ch.task.i] = { text: ch.task.text, tier: tier, short: chShort(t, ch.task.p, ch.task.arg), stat: chStatLine(true) };
+    if (ok && Object.keys(day.done).length === 3 && !day.pkg) { day.pkg = true; ch.pkgNow = true; xp += 30; why.push('Etappe komplett +30'); }
   }
   chStreak(s);
   s.xp += xp; persist();
   const lvAfter = chLevel(s.xp), awAfter = chAwardStages(s);
   const newAw = CH_AWARDS.filter(a => awAfter[a.k] > awBefore[a.k]).map(a => `${a.name} · ${MEDAL[awAfter[a.k] - 1]}`);
-  if (ok) { sfx.big(); if (store.settings.celebrate) rainConfetti([P(ch.pid).color, '#F5C542', '#FFFFFF'], 24); } else sfx.gong();
+  if (ch.pkgNow) { sfx.big(); setTimeout(() => sfx.big(), 350); bigWin(`Etappe ${chToday(ch.pid).stage + 1}`, 'geschafft!'); if (store.settings.celebrate) { rainConfetti([P(ch.pid).color, '#F5C542', '#FFFFFF', '#2F7D4F', '#C8402F'], 46); setTimeout(() => rainConfetti(['#F5C542', '#FFFFFF', '#E3A83C'], 30), 900); } }
+  else if (ok) { sfx.big(); if (store.settings.celebrate) rainConfetti([P(ch.pid).color, '#F5C542', '#FFFFFF'], 24); } else sfx.gong();
   renderChal();
-  setTimeout(() => chResult(ok, ratio, xp, why, next, lvBefore, lvAfter, newAw), 500);
+  setTimeout(() => chResult(ok, ratio, xp, why, next, lvBefore, lvAfter, newAw), ch.pkgNow ? 1900 : 500);
 }
 function chStreak(s) {
   const today = dayKey(), y = dayKey(Date.now() - 864e5);
@@ -3923,30 +3954,73 @@ function chWeekStreak(s) {
 }
 function chStreakNow(s) { const y = dayKey(Date.now() - 864e5); return s.lastDay === dayKey() || s.lastDay === y ? (s.streak || 0) : 0; }
 function chAwardStages(s) { const o = {}; for (const a of CH_AWARDS) { const v = a.val(s); o[a.k] = a.st.filter(x => v >= x).length; } return o; }
-function chResult(ok, ratio, xp, why, next, lv0, lv1, newAw) {
-  if (!ch) return;
-  const t = ch.task.type, p = ch.task.p, pl = P(ch.pid), s = chState(ch.pid);
-  const head = ok ? 'Geschafft!' : ratio >= .7 ? 'Knapp verfehlt' : 'Nicht geschafft';
-  const stat = t === 'score' ? `${ch.okVisits} von ${p.K} Aufnahmen mit ${p.P}+ · ${ch.visits.length} Aufnahmen` :
+function chStatLine(ok) {
+  const t = ch.task.type, p = ch.task.p;
+  return t === 'score' ? `${ch.okVisits} von ${p.K} Aufnahmen mit ${p.P}+ · ${ch.visits.length} Aufnahmen` :
     t === 'hitv' ? `${ch.okVisits} von ${p.K} Aufnahmen mit Treffer · ${ch.visits.length} Aufnahmen` :
       t === 'hit' || t === 'alt' || t === 'dbl' ? `${ch.hits} von ${p.N} Treffern · ${ch.darts.length} Darts · Quote ${ch.darts.length ? Math.round(ch.hits / ch.darts.length * 100) : 0} %` :
         t === 'leg' ? (ok ? `Gecheckt nach ${ch.darts.length} Darts` : `Rest ${ch.rest} nach ${ch.darts.length} Darts`) :
           ok ? `Gecheckt im ${ch.attempt}. Versuch` : `Bester Rest: ${ch.bestRest === 999 ? p.R : ch.bestRest}`;
+}
+function chPracticeResult(ok) {
+  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:4px;padding-top:6px"><span class="small mut" style="font-weight:800">ÜBUNGSRUNDE</span><b style="font-size:26px">${ok ? 'Geschafft!' : 'Nicht geschafft'}</b><span class="mut">${chStatLine(ok)}</span><span class="small mut">Zählt nicht für XP und Stufe – die Aufgabe ist heute schon geschafft.</span></div>
+    <button class="big-btn" data-cr="again">Nochmal üben</button><button class="ghost-btn" data-cr="home">Zur Startseite</button>`, (sh) => sh.onclick = (e) => {
+    const b = e.target.closest('[data-cr]'); if (!b) return; const pid = ch.pid, i = ch.task.i; closeSheet();
+    if (b.dataset.cr === 'again') chStart(pid, chToday(pid).tasks[i]); else { ch = null; showTab('home'); }
+  });
+}
+function chResult(ok, ratio, xp, why, next, lv0, lv1, newAw) {
+  if (!ch) return;
+  const t = ch.task.type, p = ch.task.p, pl = P(ch.pid), s = chState(ch.pid);
+  const head = ch.pkgNow ? `Etappe ${chToday(ch.pid).stage + 1} geschafft!` : ok ? 'Geschafft!' : ratio >= .7 ? 'Knapp verfehlt' : 'Nicht geschafft';
+  const stat = chStatLine(ok);
   const day = chDay(ch.pid), plan = chToday(ch.pid), nextTask = plan.tasks.find(x => !day.done[x.i] && x.i !== ch.task.i);
-  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:4px;padding-top:6px"><span class="small" style="font-weight:800;color:${ok ? '#2F7D4F' : ratio >= .7 ? '#A3560B' : '#B5402A'}">${CH_AREA[t].toUpperCase()}</span><b style="font-size:28px">${head}</b><span class="mut">${stat}</span></div>
+  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:4px;padding-top:6px"><span class="small" style="font-weight:800;color:${ok ? '#2F7D4F' : ratio >= .7 ? '#A3560B' : '#B5402A'}">${CH_AREA[t].toUpperCase()}</span><b style="font-size:28px">${head}</b><span class="mut">${stat}</span>${ch.pkgNow ? `<div class="winrow">${chToday(ch.pid).tasks.map(tk => { const dd = (chDay(ch.pid).done || {})[tk.i] || {}; return plaque(tk.type, dd.short || chShort(tk.type, tk.p, tk.arg), 'done', dd.tier, 64); }).join('')}</div><span class="small">Alle drei Aufgaben geschafft. Die nächste Etappe wartet ab deinem nächsten Trainingstag.</span>` : ''}</div>
     <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--soft)"><b style="font-size:18px">+${xp} XP</b><span class="small mut">${why.join(' · ')}</span>
       <span class="small">${lv1 > lv0 ? `<b style="color:#2F7D4F">Level ${lv1} erreicht – ${chTitle(lv1)}!</b>${chUnlockText(lv0, lv1)}` : `Level ${lv1} · noch ${chNextXp(lv1) - s.xp} XP bis Level ${lv1 + 1}`}</span>
       ${newAw.length ? `<span class="small"><b>Neuer Award:</b> ${newAw.map(esc).join(', ')}</span>` : ''}
       <span class="small mut">${next}</span></div>
+    ${ch.pkgNow ? `<button class="big-btn" data-cr="share">Etappe teilen</button>` : ''}
     ${nextTask ? `<button class="big-btn" data-cr="next">Nächste Aufgabe: ${CH_AREA[nextTask.type]}</button>` : ''}
     <button class="${nextTask ? 'ghost-btn' : 'big-btn'}" data-cr="again" ${nextTask ? 'style="background:var(--soft)"' : ''}>Nochmal</button>
     <button class="ghost-btn" data-cr="home">Zur Startseite</button>`, (sh) => sh.onclick = (e) => {
     const b = e.target.closest('[data-cr]'); if (!b) return; const a = b.dataset.cr, pid = ch.pid, ty = ch.task.type, i = ch.task.i; closeSheet();
+    if (a === 'share') { shareStage(pid); return; }
     if (a === 'next' && nextTask) chStart(pid, chToday(pid).tasks[nextTask.i]);
     else if (a === 'again') chStart(pid, chToday(pid).tasks[i]);
     else { ch = null; showTab('home'); }
   });
   if (lv1 > lv0) { toast(`Level ${lv1}!`, pl.color); }
+}
+function bigWin(a, b) {
+  const el = document.createElement('div'); el.className = 'bigwin';
+  el.innerHTML = `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 2000);
+}
+function shareStage(pid) {
+  const s = chState(pid), day = s.days[dayKey()] || { done: {} }, plan = chToday(pid), p = P(pid), lv = chLevel(s.xp);
+  showShare((ph) => drawStage(p, s, day, plan, lv, ph), 'dart-etappe', `${p.name}: Etappe ${plan.stage + 1} „${plan.title}“ geschafft – Dart-Zähler`);
+}
+async function drawStage(p, s, day, plan, lv, ph) {
+  const { c, g } = await cardBase('#2F7D4F', null, ph);
+  g.fillStyle = CREAM;
+  g.font = '700 40px "Plus Jakarta Sans", system-ui, sans-serif'; g.globalAlpha = .85; g.fillText(`TAGES-CHALLENGE · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}`, 72, ph ? 560 : 250); g.globalAlpha = 1;
+  const y0 = ph ? 560 : 250;
+  fitText(g, plan.title, 936, 84); g.fillText(plan.title, 72, y0 + 100);
+  g.font = '800 64px "Plus Jakarta Sans", system-ui, sans-serif'; g.fillText('geschafft!', 72, y0 + 180);
+  let y = y0 + 240;
+  for (const tk of plan.tasks) {
+    const d = day.done[tk.i] || {}, im = await svgImg(plaque(tk.type, d.short || chShort(tk.type, tk.p, tk.arg), 'done', d.tier, 170).replace('font-family="inherit"', 'font-family="Plus Jakarta Sans, sans-serif"'));
+    if (im) g.drawImage(im, 64, y, 170, 170);
+    g.font = '800 48px "Plus Jakarta Sans", system-ui, sans-serif'; g.fillText(CH_AREA[tk.type], 270, y + 72);
+    g.font = '500 34px "Plus Jakarta Sans", system-ui, sans-serif'; g.globalAlpha = .85; let st = d.stat || d.text || ''; while (g.measureText(st).width > 740 && st.length > 10) st = st.slice(0, -2); g.fillText(st, 270, y + 122); g.globalAlpha = 1;
+    y += 200;
+    if (ph && y > 1120) break;
+  }
+  g.font = '700 34px "Plus Jakarta Sans", system-ui, sans-serif';
+  g.fillText(`${p.name} · Level ${lv} · ${chTitle(lv)}${s.streak > 1 ? ` · ${s.streak} Tage am Stück` : ''}`, 72, 1180);
+  footer(g, 'Tages-Challenge');
+  return c;
 }
 function chUnlockText(lv0, lv1) {
   const names = { pastel: 'Scheibe Pastell', player: 'Scheibe in Spielerfarbe', night: 'Scheibe Nacht', dots: 'Hintergrund Punkte', stripes: 'Hintergrund Streifen', fanfare: 'Walk-on Fanfare', drums: 'Walk-on Trommeln', arcade: 'Walk-on Arcade', gong: 'Walk-on Gong' };
@@ -3989,17 +4063,20 @@ function chHomeHtml() {
   const R = 22, C = 2 * Math.PI * R;
   // week strip Mon..Sun of this week
   const now = new Date(), mon = new Date(now); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
+  const won = !!day.pkg;
   const wk = [...Array(7)].map((_, i) => { const d = new Date(mon.getTime() + i * 864e5), k = dayKey(d.getTime()), dd = s.days[k], n = dd ? Object.keys(dd.done || {}).length : 0, trained = (s.train || {})[k], today = k === dayKey(), future = d > now && !today;
     return `<span class="wd ${today ? 'today' : ''}"><span class="wdl">${'MDMDFSS'[i]}</span><span class="wdd ${trained ? 'full' : future ? 'fut' : ''}">${trained ? '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg>' : ''}</span></span>`; }).join('');
   const items = plan.tasks.map(tk => { const dn_ = day.done[tk.i]; const t = dn_ && dn_.text ? Object.assign({}, tk, { text: dn_.text, p: Object.assign({}, tk.p, { tier: dn_.tier, eased: false }) }) : tk; return { key: String(tk.i), type: tk.type, t, done: !!dn_, tried: !!day.tried[tk.i] }; });
   if (!items.some(x => x.key === chSel)) chSel = (items.find(x => !x.done) || items[0]).key;
   const sel = items.find(x => x.key === chSel);
   const SHORT = { score: 'Scoring', hit: 'Triple', hitv: 'Triple', alt: 'Triple', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: '501' };
-  const circles = items.map(x => `<button class="chc ${x.done ? 'done' : x.tried ? 'tried' : ''} ${x.key === chSel ? 'sel' : ''}" data-chsel="${x.key}" style="--ac:${CH_COL[x.type]}" aria-pressed="${x.key === chSel}" aria-label="${CH_AREA[x.type]}${x.done ? ', geschafft' : ''}"><span class="chcd">${chIcon(x.type, 26)}${x.done ? '<span class="chck"><svg width="11" height="11" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg></span>' : ''}</span><span class="chcl">${SHORT[x.type]}</span></button>`).join('');
-  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><b>${esc(sel.t.text)}</b></span><button class="chgo" data-chtask="${sel.key}">${sel.done ? 'Nochmal' : sel.tried ? 'Neuer Versuch' : 'Starten'}</button></div>`;
-  return `<div class="card chal2">
+  const circles = items.map(x => `<button class="chc ${x.key === chSel ? 'sel' : ''}" data-chsel="${x.key}" style="--ac:${CH_COL[x.type]}" aria-pressed="${x.key === chSel}" aria-label="${CH_AREA[x.type]}${x.done ? ', geschafft' : ''}"><span class="chcd">${plaque(x.type, (x.done && (day.done[x.key] || {}).short) || chShort(x.type, x.t.p, x.t.arg), x.done ? 'done' : x.tried ? 'tried' : 'open', x.t.p.tier)}</span><span class="chcl">${SHORT[x.type]}</span></button>`).join('');
+  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><b>${esc(sel.t.text)}</b>${sel.done && (day.done[sel.key] || {}).stat ? `<span class="small mut">${esc(day.done[sel.key].stat)}</span>` : ''}</span>${sel.done ? `<span class="chdone">Geschafft</span>` : `<button class="chgo" data-chtask="${sel.key}">${sel.tried ? 'Neuer Versuch' : 'Starten'}</button>`}</div>${sel.done ? `<div class="chlinks"><button class="chlink" data-chtask="${sel.key}">Nochmal üben (ohne Wertung)</button>${won ? '<button class="chlink" data-chshare="1">Etappe teilen</button>' : ''}</div>` : ''}`;
+  const allPlayed = plan.tasks.every(tk => day.done[tk.i] || day.tried[tk.i]), nextT = CH_STAGES[(plan.stage + 1) % CH_STAGES.length].title;
+  if (won && !day.homeCele) { day.homeCele = true; persist(); setTimeout(() => { if (store.settings.celebrate && !$('home').hidden) rainConfetti([pl.color, '#F5C542', '#FFFFFF'], 30); }, 400); }
+  return `<div class="card chal2 ${won ? 'won' : ''}">
     <div class="chhead">
-      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}</span><b class="chtitle">${esc(plan.title)}</b></span>
+      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}</span><b class="chtitle">${won ? `Etappe ${plan.stage + 1} geschafft!` : esc(plan.title)}</b>${won || allPlayed ? `<span class="chsub">${won ? 'Alle drei Aufgaben gemeistert.' : `${nDone} von 3 geschafft – Etappe beendet.`} Nächster Trainingstag: ${esc(nextT)}</span>` : ''}</span>
         <span class="chring" role="img" aria-label="Level ${lv}, ${s.xp} von ${hi} XP"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="#F5C542" stroke-width="5" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${lv}</b></span></div>
       <div class="chweek">${wk}</div>
       <div class="chmeta"><span>Diese Woche <b>${Math.min(3, chWeekDays(s))}/3</b> Trainingstage</span>${chWeekStreak(s) ? `<span><b>${chWeekStreak(s)}</b> ${chWeekStreak(s) === 1 ? 'Woche' : 'Wochen'} Serie</span>` : ''}<button class="chinfo" data-chinfo="1" aria-label="So funktionieren die Challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
@@ -4008,22 +4085,33 @@ function chHomeHtml() {
   </div>`;
 }
 function chInfo() {
-  openSheet(`<b style="font-size:20px">So funktionieren die Challenges</b>
-    <span><b>Etappen statt Wochentage:</b> ${CH_STAGES.map((x, i) => `${i + 1}. ${x.title}`).join(' · ')}. Du machst immer dort weiter, wo du aufgehört hast – nichts verfällt, wenn du mal nicht spielst.</span>
-    <span><b>Pro Trainingstag eine Etappe</b> mit 3 Aufgaben (je 3–5 Minuten), in beliebiger Reihenfolge. Sobald du alle drei gespielt hast, öffnet sich beim nächsten Trainingstag die nächste Etappe. Die letzte Etappe endet mit einem 501 mit Dart-Limit, danach beginnt eine neue Runde.</span>
-    <span><b>Schwierigkeit passt sich an</b>, getrennt pro Aufgabenart: geschafft → schwerer (klar geschafft → zwei Stufen), knapp verfehlt → gleiche Stufe mit mehr Versuchen, deutlich verfehlt → leichter.</span>
-    <span><b>Wochenziel:</b> 3 Trainingstage pro Woche. Erreichst du es Woche für Woche, wächst deine Serie – ein Wochenende unterwegs schadet nicht.</span>
-    <span><b>XP und Level:</b> Spielen +10, Ziel geschafft +25, Bestleistung +10, Etappe komplett +30, Abschluss-501 +100. Mit dem Level schaltest du Scheiben, Hintergründe und Walk-ons frei.</span>
-    <span><b>Awards</b> in Bronze, Silber und Gold, u. a. für 5, 10 und 20 Trainingstage am Stück: ${CH_AWARDS.map(a => a.name).join(', ')}.</span>
-    <span class="small mut">Die Tages-Challenge gilt für den App-Besitzer (Einstellungen).</span>
+  openSheet(`<b style="font-size:20px">Tages-Challenge</b>
+    <div class="infolist">
+      <span><b>Etappe</b>3 kurze Aufgaben pro Trainingstag, Reihenfolge egal.</span>
+      <span><b>Weiter</b>Alle drei gespielt → nächster Trainingstag, nächste Etappe. Nichts verfällt.</span>
+      <span><b>Stufen</b>Geschafft → schwerer, knapp → mehr Versuche, verfehlt → leichter.</span>
+      <span><b>Wochenziel</b>3 Trainingstage pro Woche halten deine Serie.</span>
+      <span><b>Belohnung</b>XP, Level, Plaketten und Awards.</span>
+    </div>
     <button class="big-btn" data-dclose="1">Verstanden</button>`, (sh) => sh.onclick = (e) => { if (e.target.closest('[data-dclose]')) closeSheet(); });
+}
+const AW_COL = { triple: '#C8603E', double: '#4F8F7A', co: '#3E7F99', ice: '#8A4F7D', streak: '#E3A83C', wgoal: '#4F6D8F', week: '#2B2522' };
+function hexBadge(col, metal, txt, name, on) {
+  const hx = (r) => 'M' + [...Array(6)].map((_, i) => `${(r * Math.sin(Math.PI / 3 * i)).toFixed(1)},${(-r * Math.cos(Math.PI / 3 * i)).toFixed(1)}`).join(' L') + 'Z';
+  const fs = String(txt).length > 3 ? 14 : 19;
+  if (on) return `<svg viewBox="-50 -48 100 106" width="86" height="92" aria-hidden="true"><path d="${hx(44)}" fill="${metal[0]}" stroke="${metal[0]}" stroke-width="8" stroke-linejoin="round"/><path d="${hx(40)}" fill="${metal[1]}" stroke="${metal[1]}" stroke-width="6" stroke-linejoin="round"/><path d="${hx(36)}" fill="${col}" stroke="${col}" stroke-width="6" stroke-linejoin="round"/><path d="${hx(29)}" fill="none" stroke="#FFF8EC" stroke-opacity=".3" stroke-width="1" stroke-linejoin="round"/><text y="${fs * .36 - 2}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#FFF8EC" font-family="inherit">${txt}</text><rect x="-38" y="35" width="76" height="18" rx="9" fill="${metal[0]}"/><text y="48" text-anchor="middle" font-size="10" font-weight="800" fill="#FFF8EC" font-family="inherit">${name}</text></svg>`;
+  return `<svg viewBox="-50 -48 100 106" width="86" height="92" aria-hidden="true"><path d="${hx(44)}" fill="none" stroke="#d6d0c8" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"/><path d="${hx(36)}" fill="var(--soft)" stroke="var(--soft)" stroke-width="6" stroke-linejoin="round"/><text y="${fs * .36 - 2}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="var(--mut)" font-family="inherit">${txt}</text><rect x="-38" y="35" width="76" height="18" rx="9" fill="var(--line)"/><text y="48" text-anchor="middle" font-size="10" font-weight="800" fill="var(--mut)" font-family="inherit">${name}</text></svg>`;
 }
 function chAwardsHtml(pid) {
   const s = chState(pid), st = chAwardStages(s), lv = chLevel(s.xp);
-  return `<div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Challenge-Awards</b><span class="small mut">Level ${lv} · ${chTitle(lv)} · ${s.xp} XP</span></div>
-    <div class="awgrid">${CH_AWARDS.map(a => { const k = st[a.k], v = a.val(s), nx = a.st[k]; return `<div class="aw"><span class="awm" style="background:${k ? MEDAL_COL[k - 1] : 'var(--soft)'};color:${k ? '#fff' : 'var(--mut)'}">${k ? MEDAL[k - 1][0] : '–'}</span><span style="display:flex;flex-direction:column"><b class="small">${a.name}</b><span class="small mut" style="font-size:11px">${k ? MEDAL[k - 1] : 'noch offen'} · ${a.desc}: ${v}${nx ? ` (nächste ab ${nx})` : ''}</span></span></div>`; }).join('')}</div></div>`;
+  const metal = [['#A8673A', '#DDA67A'], ['#9AA3AD', '#D6DBE0'], ['#C9A227', '#EAD07A']];
+  return `<div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Awards</b><span class="small mut">Level ${lv} · ${s.xp} XP</span></div>
+    <div class="awgrid">${CH_AWARDS.map(a => { const k = st[a.k], v = a.val(s), nx = a.st[k];
+      const shown = k ? a.st[k - 1] : a.st[0];
+      return `<div class="aw">${hexBadge(AW_COL[a.k], k ? metal[k - 1] : null, a.k === 'triple' ? 'T20' : a.k === 'double' ? 'D16' : shown, k ? MEDAL[k - 1] : 'offen', !!k)}<b class="small">${a.name}</b><span class="small mut" style="font-size:11px" title="${a.desc}">${nx ? `${Math.min(v, nx)} / ${nx}` : 'komplett'}</span></div>`; }).join('')}</div></div>`;
 }
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-chshare]')) { shareStage(chPid()); return; }
   const a = e.target.closest('[data-chinfo]'); if (a) { chInfo(); return; }
   const pp = e.target.closest('[data-owner]'); if (pp) { store.settings.owner = pp.dataset.owner; persist(); renderHome(); return; }
   const cs = e.target.closest('[data-chsel]'); if (cs) { chSel = cs.dataset.chsel; $('dailyBox').innerHTML = chHomeHtml(); return; }
