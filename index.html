@@ -145,7 +145,7 @@ h2{margin:0;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.02em
 #chal{gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
 
 .daily{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left}.daily .dic{width:42px;height:42px;border-radius:12px;background:#E3A83C;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.daily.done .dic{background:#2F7D4F}.daily b{font-size:15px;line-height:1.3}.dtab{font-size:13px;width:100%}.dtab td,.dtab th{padding:7px 4px}.dtab td:not(:first-child),.dtab th:not(:first-child){text-align:center;width:52px}.daily .dinfo{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--mut);flex:none;border-radius:50%}
-.news{padding:14px 16px;display:flex;flex-direction:column;gap:8px}.nhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.seg.sm button{font-size:12px;padding:4px 10px;min-height:30px}
+.news{padding:14px 16px;display:flex;flex-direction:column;gap:8px}.nhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.nhead .seg{flex:none}.seg.sm button{font-size:12px;padding:4px 10px;min-height:30px;white-space:nowrap;flex:none}
 .nlist{display:flex;flex-direction:column}.nitem{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.nitem:first-child{border-top:0}.nt{font-weight:600;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nmore{align-self:flex-start;font-size:13px;font-weight:700;color:var(--mut);min-height:32px}
 .xcard{padding:16px;display:flex;flex-direction:column;gap:8px}.xbtns{display:flex;gap:8px;flex-wrap:wrap}.xbtns .ghost-btn{background:var(--soft);flex:1}.qrbox{align-self:center;padding:8px;background:#fff;border-radius:14px}.qrbox svg{display:block}
@@ -3644,14 +3644,26 @@ function toggleBot(avg) {
 }
 function dailyCheck() { }
 // ---- darts news ----
-const NEWS_FEEDS = { de: 'https://news.google.com/rss/search?q=Darts&hl=de&gl=DE&ceid=DE:de', int: 'https://news.google.com/rss/search?q=darts%20PDC&hl=en-GB&gl=GB&ceid=GB:en' };
+const NEWS_SITES = {
+  de: ['sportschau.de', 'tagesschau.de', 'zdf.de', 'zdfheute.de', 'br.de', 'swr.de', 'ndr.de', 'wdr.de', 'mdr.de', 'hr.de', 'hessenschau.de', 'rbb24.de', 'deutschlandfunk.de', 'orf.at', 'srf.ch', 'kicker.de', 'sport1.de', 'dazn.com', 'skysport.de'],
+  int: ['bbc.co.uk', 'bbc.com', 'skysports.com', 'pdc.tv', 'theguardian.com', 'rte.ie']
+};
+const NEWS_NAMES = {
+  de: ['sportschau', 'tagesschau', 'tagesschau.de', 'zdf', 'zdfheute', 'br', 'br24', 'swr', 'swr sport', 'ndr', 'wdr', 'mdr', 'hr', 'hessenschau', 'rbb24', 'deutschlandfunk', 'orf', 'orf.at', 'srf', 'kicker', 'sport1', 'dazn', 'sky sport'],
+  int: ['bbc', 'bbc sport', 'sky sports', 'pdc', 'professional darts corporation', 'the guardian', 'guardian', 'rté', 'rte']
+};
+const NEWS_FEEDS = {
+  de: 'https://news.google.com/rss/search?q=' + encodeURIComponent('darts (' + NEWS_SITES.de.map(d => 'site:' + d).join(' OR ') + ')') + '&hl=de&gl=DE&ceid=DE:de',
+  int: 'https://news.google.com/rss/search?q=' + encodeURIComponent('darts (' + NEWS_SITES.int.map(d => 'site:' + d).join(' OR ') + ')') + '&hl=en-GB&gl=GB&ceid=GB:en'
+};
+const newsOk = (k, src) => { const s = (src || '').toLowerCase().trim(); return NEWS_NAMES[k].some(n => s === n || s.startsWith(n + ' ') || s.startsWith(n + ' -')); };
 let newsMore = false, newsBusy = {};
 function newsCache(k) { try { return JSON.parse(localStorage.getItem('dznews:' + k) || 'null'); } catch (e) { return null; } }
 async function newsLoad(k) {
   const c = newsCache(k);
   if (c && Date.now() - c.at < 60 * 60e3) return c.items;
   if (newsBusy[k]) return c ? c.items : null; newsBusy[k] = true;
-  const clean = (it) => { let t = it.title || '', src = it.src || ''; const i = t.lastIndexOf(' - '); if (i > 20) { src = src || t.slice(i + 3); t = t.slice(0, i); } return { t, src, link: it.link, at: it.at || Date.now() }; };
+  const clean = (it) => { let t = it.title || '', src = it.src || ''; const i = t.lastIndexOf(' - '); if (i > 0) { src = src || t.slice(i + 3); t = t.slice(0, i); } return { t, src, link: it.link, at: it.at || Date.now() }; };
   const viaJson = async () => {
     const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(NEWS_FEEDS[k]), { cache: 'no-store' });
     const j = await r.json(); if (j.status !== 'ok' || !(j.items || []).length) throw new Error('feed');
@@ -3669,7 +3681,7 @@ async function newsLoad(k) {
     if (!arr.length) throw new Error('empty'); return arr.map(it => ({ title: it.t, link: it.link, src: it.src, at: it.at }));
   };
   try {
-    const raw = await viaOwn(); // only our own, pre-filtered news.json (serious outlets)
+    let raw; try { raw = await viaOwn(); } catch (e0) { raw = (await viaJson()).filter(it => { const t = it.title || '', i = t.lastIndexOf(' - '); return newsOk(k, i > 0 ? t.slice(i + 3) : it.src); }); if (!raw.length) throw new Error('empty'); }
     const items = raw.slice(0, 10).map(clean);
     try { localStorage.setItem('dznews:' + k, JSON.stringify({ at: Date.now(), items })); } catch (e) { }
     return items;
@@ -3784,7 +3796,7 @@ function chWeeklyOpen() { const d = new Date().getDay(); return d === 5 || d ===
 function chDay(pid) { const s = chState(pid), k = dayKey(); return s.days[k] = s.days[k] || { done: {}, tried: {} }; }
 
 // ---- play ----
-let ch = null, chStack = [], chTimer = null, chSize = 0, chSel = null;
+let ch = null, chStack = [], chTimer = null, chSize = 0, chSel = null, chDimN = -1;
 function chStart(pid, task) {
   audio();
   const t = task.type;
@@ -3941,8 +3953,10 @@ function renderChal(force) {
   if (t === 'leg') { big = String(ch.rest); sub = '501 · Double Out'; prog = `${ch.darts.length} von ${p.L} Darts`; }
   const route = (t === 'co' || t === 'press' || t === 'leg') && ch.rest <= 170 ? (routes(ch.rest, 3 - ch.cur.length, 'D', curPrefFor(ch.pid))[0] || []).map(dn).join(' · ') : '';
   $('chHead').innerHTML = `<span class="small mut" style="font-weight:700">${esc(ch.task.text)}</span><span class="v" style="color:${pc}">${big}</span><span class="small mut">${sub}</span><span class="small" style="font-weight:700">${prog}${route ? ' · Weg: ' + route : ''}</span>`;
-  const S = boardGeometry(470);
-  if (force || S !== chSize || !$('chWrap').children.length) { chSize = S; makeInput($('chWrap'), S, chctx); }
+  const rt0 = (t === 'co' || t === 'press' || t === 'leg') && ch.rest <= 170 ? (routes(ch.rest, 3 - ch.cur.length, 'D', curPrefFor(ch.pid))[0] || [])[0] : null, hl = tg || rt0;
+  const S = boardGeometry(470), tn = hl ? (hl === 'Bull' || hl === '25' ? 25 : Number(hl.slice(1))) : 0;
+  chctx.dim = tn && tn !== 25 ? new Set(ORDER.filter(n => n !== tn)) : null;
+  if (force || S !== chSize || tn !== chDimN || !$('chWrap').children.length) { chSize = S; chDimN = tn; makeInput($('chWrap'), S, chctx); }
   const slots = [0, 1, 2].map(i => { const d = ch.cur[i]; return `<div class="slot ${d ? '' : 'empty'}" style="${d ? (d.hit ? 'background:#2F7D4F;color:#fff' : slotTint(d.m, d.n, pc)) : ''}">${d ? (d.m === 0 ? '0' : esc(dn(d.name))) : 'Dart ' + (i + 1)}</div>`; }).join('');
   const sum = ch.cur.reduce((a, d) => a + d.v, 0);
   $('chStrip').innerHTML = slots + `<div class="sum"><span>Summe</span><b>${sum}</b></div>`;
@@ -3968,13 +3982,13 @@ function chHomeHtml() {
   const sel = items.find(x => x.key === chSel);
   const SHORT = { score: 'Scoring', hit: 'Triple', hitv: 'Triple', alt: 'Triple', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: 'Woche' };
   const circles = items.map(x => `<button class="chc ${x.done ? 'done' : x.tried ? 'tried' : ''} ${x.key === chSel ? 'sel' : ''}" data-chsel="${x.key}" style="--ac:${CH_COL[x.type]}" aria-pressed="${x.key === chSel}" aria-label="${CH_AREA[x.type]}${x.done ? ', geschafft' : ''}"><span class="chcd">${chIcon(x.type, 26)}${x.done ? '<span class="chck"><svg width="11" height="11" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg></span>' : ''}</span><span class="chcl">${SHORT[x.type]}</span></button>`).join('');
-  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><span class="chk2">${CH_AREA[sel.type]}${sel.key === 'w' ? ' · bis Sonntag · +100 XP' : ' · Stufe ' + (sel.t.p.tier + 1) + (sel.t.p.eased ? ' · mehr Versuche' : '')}</span><b>${sel.done && sel.key === 'w' ? 'Diese Woche geschafft' : esc(sel.t.text)}</b></span>${sel.done && sel.key === 'w' ? '' : `<button class="chgo" ${sel.key === 'w' ? 'data-chweek="1"' : `data-chtask="${sel.key}"`}>${sel.done ? 'Nochmal' : sel.tried ? 'Neuer Versuch' : 'Starten'}</button>`}</div>`;
+  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><b>${sel.done && sel.key === 'w' ? 'Diese Woche geschafft' : esc(sel.t.text)}</b></span>${sel.done && sel.key === 'w' ? '' : `<button class="chgo" ${sel.key === 'w' ? 'data-chweek="1"' : `data-chtask="${sel.key}"`}>${sel.done ? 'Nochmal' : sel.tried ? 'Neuer Versuch' : 'Starten'}</button>`}</div>`;
   return `<div class="card chal2">
     <div class="chhead">
-      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE · ${now.toLocaleDateString('de-DE', { weekday: 'long' }).toUpperCase()}</span><b class="chtitle">${esc(plan.title)}</b><span class="chsub">${esc(pl.name)} · Level ${lv} · ${chTitle(lv)}</span></span>
+      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE</span><b class="chtitle">${esc(plan.title)}</b></span>
         <span class="chring" role="img" aria-label="Level ${lv}, ${s.xp} von ${hi} XP"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="#F5C542" stroke-width="5" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${lv}</b></span></div>
       <div class="chweek">${wk}</div>
-      <div class="chmeta"><span><b>${streak}</b> ${streak === 1 ? 'Tag' : 'Tage'} Serie</span><span><b>${nDone}/3</b> heute</span><span><b>${s.xp}</b> XP</span><button class="chinfo" data-chinfo="1" aria-label="So funktionieren die Challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+      <div class="chmeta"><span>${streak ? `<b>${streak}</b> ${streak === 1 ? 'Tag' : 'Tage'} Serie` : 'Starte heute deine Serie'}</span><button class="chinfo" data-chinfo="1" aria-label="So funktionieren die Challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
     </div>
     <div class="chbody"><div class="chcircles">${circles}</div>${detail}</div>
   </div>`;
