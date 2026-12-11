@@ -1,0 +1,10 @@
+Dart-Zähler
+
+Konzept, Gestaltung und Produktentscheidungen: Lukas Bofinger
+Umsetzung: mit Claude (Anthropic)
+Caller-Stimme: eigene Sprachaufnahmen
+Schrift: Plus Jakarta Sans, SIL Open Font License 1.1;
+         Copyright The Plus Jakarta Sans Project Authors
+         (Lizenztext: fonts/OFL.txt)
+
+Lizenz: CC BY-NC 4.0, siehe LICENSE

@@ -1,0 +1,32 @@
+{
+ "name": "Dart-Zähler",
+ "short_name": "Dart-Zähler",
+ "description": "Dart-Zähler für das Steeldart-Board: Spiele, Training, Statistik und Caller-Stimme.",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#F7F3EE",
+ "theme_color": "#F7F3EE",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
