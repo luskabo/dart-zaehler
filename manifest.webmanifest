@@ -5,7 +5,7 @@
  "lang": "de",
  "start_url": "./",
  "scope": "./",
- "display": "standalone",
+ "display": "fullscreen",
  "orientation": "any",
  "background_color": "#F7F3EE",
  "theme_color": "#F7F3EE",
@@ -28,5 +28,10 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "id": "./"
 }
