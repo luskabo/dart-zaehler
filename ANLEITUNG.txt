@@ -13,7 +13,7 @@ Inhalt dieses Ordners
    2. "uploading an existing file" wählen und den INHALT dieses Ordners hineinziehen
       (nicht den Ordner selbst; index.html muss ganz oben liegen). "Commit changes".
    3. Settings > Pages > Source: "Deploy from a branch", Branch "main", Ordner "/ (root)", Save.
-   4. Nach 1–2 Minuten läuft die App unter https://DEINNAME.github.io/dart-zaehler/
+   4. Nach 1–2 Minuten läuft die App unter https://luskabo.github.io/dart-zaehler/
 
    Alternative ohne Konto-Einrichtung: app.netlify.com/drop öffnen und den Ordner hineinziehen.
 
