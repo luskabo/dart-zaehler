@@ -110,6 +110,40 @@ h2{margin:0;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.02em
 @media (min-width:700px){.mgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 .quick{position:relative;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--dark);color:var(--onDark);border-radius:24px;text-align:left;width:100%}
 .quick .small{opacity:.75}
+.chal2{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.chhead{background:#2B2522;color:#FFF8EC;padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
+.chhtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chk{font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.65}.chtitle{font-size:21px;line-height:1.15;margin-top:2px}.chsub{font-size:12px;opacity:.75;margin-top:3px}
+.chring{position:relative;width:58px;height:58px;flex:none}.chring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.chweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wd{display:flex;flex-direction:column;align-items:center;gap:4px}.wdl{font-size:10px;font-weight:700;opacity:.55}.wd.today .wdl{opacity:1;color:#F5C542}
+.wdd{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}.wdd.part{background:rgba(245,197,66,.35)}.wdd.full{background:#F5C542;color:#2B2522}.wdd.fut{background:transparent;border:1px dashed rgba(255,255,255,.2)}.wd.today .wdd{box-shadow:0 0 0 2px #F5C542}
+.chmeta{display:flex;align-items:center;gap:14px;font-size:12px;opacity:.9}.chmeta b{font-size:14px}.chinfo{margin-left:auto;color:inherit;opacity:.7;width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.chbody{display:flex;flex-direction:column;gap:12px;padding:16px 14px 14px}
+.chcircles{display:flex;justify-content:space-around;gap:6px}
+.chc{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+.chcd{position:relative;width:62px;height:62px;border-radius:50%;background:var(--soft);color:var(--mut);display:flex;align-items:center;justify-content:center;transition:background .2s,box-shadow .2s}
+.chc.tried .chcd{box-shadow:inset 0 0 0 2.5px var(--ac);color:var(--ac)}
+.chc.done .chcd{background:var(--ac);color:#fff}
+.chc.sel .chcd{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ac)}
+.chc.done.sel .chcd{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ac)}
+.chck{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#2F7D4F;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--card)}
+.chcl{font-size:11px;font-weight:700;color:var(--mut)}.chc.sel .chcl{color:var(--ink)}
+.chdet{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}
+.chgo{flex:none;padding:10px 16px;border-radius:12px;background:var(--ac);color:#fff;font-weight:800;font-size:14px}
+.chtask{display:flex;align-items:center;gap:12px;padding:10px 6px;border-top:1px solid var(--line);text-align:left;width:100%}.chtask:first-child{border-top:0}
+.chic{width:40px;height:40px;border-radius:12px;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.chk2{font-size:11px;font-weight:700;color:var(--ac);letter-spacing:.02em}.chtask .chtx b{font-size:14px;line-height:1.3;font-weight:600}
+.chstat{flex:none;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink)}.chtask.ok .chstat{background:#2F7D4F;color:#fff;padding:6px 8px}.chtask.ok .chtx b{color:var(--mut)}
+
+.chal{padding:14px 16px;display:flex;flex-direction:column;gap:10px}.chtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.chtop>span{display:flex;flex-direction:column}.chtitle{font-size:19px;line-height:1.2}
+.chal .dinfo{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--mut);flex:none;border-radius:50%}
+.chlv{display:flex;align-items:center;gap:10px}.chbadge{width:38px;height:38px;border-radius:12px;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}.xpbar{height:7px;border-radius:4px;background:var(--soft);overflow:hidden}.xpbar i{display:block;height:100%}
+.chlist{display:flex;flex-direction:column}.chrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);text-align:left;width:100%}.chrow:disabled{opacity:.7}
+.chst{width:30px;height:30px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;color:var(--mut)}.chst.ok{background:#2F7D4F;color:#fff}.chst.try{background:#F3E3CC;color:#A3560B}.chst.w{background:#E3A83C;color:#fff}
+.chtx{flex:1;display:flex;flex-direction:column;gap:1px}.chtx b{font-size:14px;line-height:1.3}
+.awgrid{display:grid;grid-template-columns:1fr;gap:10px}.aw{display:flex;gap:10px;align-items:center}.awm{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+#chal{gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
+
 .daily{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left}.daily .dic{width:42px;height:42px;border-radius:12px;background:#E3A83C;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.daily.done .dic{background:#2F7D4F}.daily b{font-size:15px;line-height:1.3}.dtab{font-size:13px;width:100%}.dtab td,.dtab th{padding:7px 4px}.dtab td:not(:first-child),.dtab th:not(:first-child){text-align:center;width:52px}.daily .dinfo{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--mut);flex:none;border-radius:50%}
 .news{padding:14px 16px;display:flex;flex-direction:column;gap:8px}.nhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.seg.sm button{font-size:12px;padding:4px 10px;min-height:30px}
 .nlist{display:flex;flex-direction:column}.nitem{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.nitem:first-child{border-top:0}.nt{font-weight:600;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -164,7 +198,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
     <p>Caller-Stimme: eigene Sprachaufnahmen</p>
     <p>Schrift: Plus Jakarta Sans, SIL Open Font License 1.1; Copyright The Plus Jakarta Sans Project Authors</p>
     <p>QR-Code: qrcode-generator, MIT-Lizenz; Copyright Kazuhiko Arase</p>
-    <p>Dart-News: Schlagzeilen von Google News, abgerufen über rss2json.com bzw. allorigins.win. Es werden keine persönlichen Daten übertragen.</p>
+    <p>Dart-News: Schlagzeilen öffentlich-rechtlicher Sender und Sportredaktionen über Google News, stündlich gesammelt im eigenen GitHub-Repository. Es werden keine persönlichen Daten übertragen.</p>
     <p>© 2026 Lukas Bofinger. Lizenz: CC BY-NC 4.0 (Namensnennung, nicht kommerziell).</p>
   </div>
 </section>
@@ -275,6 +309,16 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .crb .on{background:var(--tint)}
 .crb.tac .cell{height:23px}.crb.tac .cell svg{width:18px;height:18px}.crb.tac .t{font-size:13px}
 </style>
+<section class="view" id="chal" hidden>
+  <div class="mbar"><button id="chQuit">‹ Abbrechen</button><span id="chInfo"></span><span style="width:60px"></span></div>
+  <div class="card tgt" id="chHead"></div>
+  <div class="boardwrap" id="chWrap"></div>
+  <div class="card strip" id="chStrip"></div>
+  <div class="actions" style="grid-template-columns:1fr 1.6fr">
+    <button id="chUndo" aria-label="Rückgängig"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button id="chNext" class="go">Weiter</button>
+  </div>
+</section>
 <section class="view" id="cricket" hidden>
   <div class="mbar"><button id="crQuit">‹ Menü</button><span id="crInfo"></span><span class="mright"><button class="rulesBtn" aria-label="Regeln"></button><button class="muteBtn" aria-pressed="false"></button></span></div>
   <div class="card crb" id="crBoard"></div>
@@ -383,7 +427,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-
 .cf{position:absolute;top:-20px;border-radius:2px;animation:fall linear infinite}
 .rain{position:fixed;inset:0;pointer-events:none;z-index:44;overflow:hidden}
 .rain i{position:absolute;top:-16px;border-radius:2px;opacity:.85;animation:rain linear forwards}
-@keyframes rain{0%{transform:translate(0,0) rotate(0)}70%{opacity:.85}100%{transform:translate(var(--x),80vh) rotate(var(--r));opacity:0}}
+@keyframes rain{0%{transform:translate(0,0) rotate(0)}85%{opacity:.85}100%{transform:translate(var(--x),104vh) rotate(var(--r));opacity:0}}
 .bfx{position:absolute;inset:0;z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;animation:bfxout 2.3s ease forwards}
 .bfx.later .bbig{animation-delay:1.1s}
 @keyframes bfxout{0%,80%{opacity:1}100%{opacity:0}}
@@ -3556,8 +3600,8 @@ function qrSvg(text) {
   } catch (e) { return ''; }
 }
 function extrasSettingsHtml() {
-  const rec = canRecommend();
-  return `<div class="card xcard"><h2>SICHERN &amp; WIEDERHERSTELLEN</h2><span class="small mut">Spieler, Statistik, Spielstände und Namensaufnahmen als Datei sichern, z. B. vor einem Handywechsel.</span>
+  const rec = canRecommend(), ps = store.roster.filter(p => !p.bot), own = typeof chPid === 'function' ? chPid() : null;
+  return `${ps.length ? `<div class="card xcard"><h2>APP-BESITZER</h2><span class="small mut">Für diesen Spieler laufen Tages-Challenge, Level und Awards.</span><div class="chips">${ps.map(p => `<button class="chip ${p.id === own ? 'on' : ''}" data-owner="${p.id}" aria-pressed="${p.id === own}">${av(p, 20, 'margin-right:6px')}${esc(p.name)}</button>`).join('')}</div></div>` : ''}<div class="card xcard"><h2>SICHERN &amp; WIEDERHERSTELLEN</h2><span class="small mut">Spieler, Statistik, Spielstände und Namensaufnahmen als Datei sichern, z. B. vor einem Handywechsel.</span>
       <div class="xbtns"><button class="ghost-btn" data-x="backup">Sichern</button><button class="ghost-btn" data-x="restore">Einlesen</button></div></div>
     <div class="card xcard"><h2>APP WEITEREMPFEHLEN</h2>${rec ? `<div class="qrbox">${qrSvg(appUrl())}</div><span class="small mut" style="text-align:center;word-break:break-all">${esc(appUrl())}</span>
       <div class="xbtns"><button class="ghost-btn" data-x="reco">Link teilen</button></div>` : `<span class="small mut">QR-Code und Link erscheinen in der installierten Version der App.</span>`}</div>`;
@@ -3598,62 +3642,7 @@ function toggleBot(avg) {
   }
   persist(); renderHome();
 }
-// ---- daily challenge ----
-const CHALLENGES = [
-  { k: 'atc', s: "Around the Clock · max. Darts", v: [55, 45, 35], t: (n) => `Around the Clock in höchstens ${n} Darts`, tr: 'atc', ok: (n, r) => r <= n },
-  { k: 'dbl', s: "Doppel-Training · max. Darts", v: [100, 80, 60], t: (n) => `Doppel-Training in höchstens ${n} Darts`, tr: 'dbl', ok: (n, r) => r <= n },
-  { k: 'bob', s: "Bob's 27 · min. Punkte", v: [50, 100, 150], t: (n) => `Bob's 27 mit mindestens ${n} Punkten beenden`, tr: 'bob', ok: (n, r) => r >= n },
-  { k: 'rest', s: "Rest rechnen · min. richtig", v: [7, 8, 9], t: (n) => `Rest rechnen: mindestens ${n} von 10 richtig`, tr: 'rest', ok: (n, r) => r >= n },
-  { k: 'ton', s: "X01-Aufnahme · min. Punkte", v: [100, 120, 140], t: (n) => `Wirf in X01 eine Aufnahme mit ${n}+ Punkten`, x01: 'visit', ok: (n, r) => r >= n },
-  { k: 'co', s: "X01-Finish · min. Punkte", v: [40, 60, 80], t: (n) => `Checke in X01 ein Finish von ${n} oder mehr`, x01: 'co', ok: (n, r) => r >= n },
-  { k: 'leg', s: "501-Leg · max. Darts", v: [33, 27, 21], t: (n) => `Gewinne ein 501-Leg in höchstens ${n} Darts`, x01: 'leg', ok: (n, r) => r <= n }
-];
-const dayKey = (t) => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-function todayChallenge() {
-  const k = dayKey(); let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const c = CHALLENGES[h % CHALLENGES.length], lv = dailyLevel(), n = c.v[lv];
-  return { c, n, key: k, lv };
-}
-const LV_NAME = ['Leicht', 'Mittel', 'Schwer'];
-function dailyLevel() {
-  const d = store.daily || {}, y = dayKey(Date.now() - 864e5);
-  const s = d.doneOn === dayKey() ? (d.streak || 1) - 1 : d.doneOn === y ? (d.streak || 0) : 0; // streak before today
-  return s >= 7 ? 2 : s >= 3 ? 1 : 0;
-}
-function dailyInfo() {
-  openSheet(`<b style="font-size:20px">Tages-Challenge</b>
-    <span>Jeden Tag gibt es eine neue Aufgabe. Schaffst du sie, wächst deine Serie. Ein ausgelassener Tag setzt sie auf 0.</span>
-    <span><b>Schwierigkeit wächst mit der Serie:</b> Leicht bis 2 Tage, Mittel ab 3 Tagen, Schwer ab 7 Tagen.</span>
-    <table class="t dtab"><thead><tr><th scope="col">Aufgabe</th><th scope="col">Leicht</th><th scope="col">Mittel</th><th scope="col">Schwer</th></tr></thead><tbody>
-    ${CHALLENGES.map(c => `<tr><td>${esc(c.s)}</td>${c.v.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <span class="small mut">Die Trainings-Aufgaben starten direkt die passende Übung, die X01-Aufgaben zählen in jedem X01-Spiel. Es zählt, wer sie zuerst schafft; der Computer-Gegner zählt nicht.</span>
-    <button class="big-btn" data-dclose="1">Verstanden</button>`, (sh) => sh.onclick = (e) => { if (e.target.closest('[data-dclose]')) closeSheet(); });
-}
-function dailyState() { store.daily = store.daily || { streak: 0 }; return store.daily; }
-function dailyDone() { return dailyState().doneOn === dayKey(); }
-function dailyCheck(type, k, val, pid) {
-  if (dailyDone() || (pid && isBot(pid))) return;
-  const { c, n } = todayChallenge();
-  const match_ = type === 'tr' ? c.tr === k : c.x01 === k;
-  if (!match_ || !c.ok(n, val)) return;
-  const d = dailyState(), y = dayKey(Date.now() - 864e5);
-  d.streak = d.doneOn === y ? (d.streak || 0) + 1 : 1; d.doneOn = dayKey(); persist();
-  setTimeout(() => { toast(`Tages-Challenge geschafft! Serie: ${d.streak} ${d.streak === 1 ? 'Tag' : 'Tage'}`, '#2F7D4F'); if (store.settings.celebrate) rainConfetti(['#F5C542', '#2F7D4F', '#FFFFFF'], 24); }, 1600);
-}
-function dailyHtml() {
-  const { c, n } = todayChallenge(), d = dailyState(), done = dailyDone();
-  const y = dayKey(Date.now() - 864e5), streak = done || d.doneOn === y ? (d.streak || 0) : 0;
-  return `<button class="card daily ${done ? 'done' : ''}" id="dailyBtn" ${done ? 'aria-disabled="true"' : ''}>
-    <span class="dic" aria-hidden="true">${done ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>'}</span>
-    <span style="flex:1;display:flex;flex-direction:column;text-align:left"><span class="small mut">TAGES-CHALLENGE · ${LV_NAME[todayChallenge().lv].toUpperCase()}${streak ? ` · Serie ${streak} ${streak === 1 ? 'Tag' : 'Tage'}` : ''}</span><b>${esc(c.t(n))}</b>${done ? '<span class="small" style="color:#2F7D4F;font-weight:700">Heute geschafft</span>' : ''}</span>
-    <span class="dinfo" data-dinfo="1" role="button" aria-label="Wie funktioniert die Tages-Challenge?"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span></button>`;
-}
-function dailyGo() {
-  if (dailyDone()) return;
-  const { c } = todayChallenge();
-  if (c.tr) { showTab('train'); trPid = trPid || store.selected[0]; startTr(c.tr); }
-  else { store.settings.mode = 'x01'; if (c.x01 === 'leg') store.settings.start = 501; persist(); renderHome(); showView('setup'); }
-}
+function dailyCheck() { }
 // ---- darts news ----
 const NEWS_FEEDS = { de: 'https://news.google.com/rss/search?q=Darts&hl=de&gl=DE&ceid=DE:de', int: 'https://news.google.com/rss/search?q=darts%20PDC&hl=en-GB&gl=GB&ceid=GB:en' };
 let newsMore = false, newsBusy = {};
@@ -3680,7 +3669,7 @@ async function newsLoad(k) {
     if (!arr.length) throw new Error('empty'); return arr.map(it => ({ title: it.t, link: it.link, src: it.src, at: it.at }));
   };
   try {
-    let raw; try { raw = await viaOwn(); } catch (e0) { try { raw = await viaJson(); } catch (e1) { raw = await viaXml(); } }
+    const raw = await viaOwn(); // only our own, pre-filtered news.json (serious outlets)
     const items = raw.slice(0, 10).map(clean);
     try { localStorage.setItem('dznews:' + k, JSON.stringify({ at: Date.now(), items })); } catch (e) { }
     return items;
@@ -3709,10 +3698,309 @@ document.addEventListener('click', (e) => {
   const m = e.target.closest('[data-newsmore]'); if (m) { newsMore = !newsMore; renderNews(); return; }
   const x = e.target.closest('[data-x]'); if (x) { extrasClick(x); return; }
   const bt = e.target.closest('[data-bot]'); if (bt) { toggleBot(bt.dataset.bot); return; }
-  if (e.target.closest('[data-dinfo]')) { dailyInfo(); return; }
-  const db = e.target.closest('#dailyBtn'); if (db) { dailyGo(); return; }
   const ss = e.target.closest('[data-sharestats]'); if (ss) { shareStats(ss.dataset.sharestats); return; }
   const sr = e.target.closest('[data-shareres]'); if (sr && match) { shareResult(match); return; }
+});
+
+
+// =================== CHALLENGES: daily package, adaptive tiers, XP/level, awards, weekly ===================
+const CH_LADDER = {
+  score: [{ V: 10, P: 60, K: 4 }, { V: 10, P: 60, K: 6 }, { V: 10, P: 80, K: 4 }, { V: 10, P: 80, K: 6 }, { V: 10, P: 100, K: 3 }, { V: 10, P: 100, K: 5 }, { V: 10, P: 120, K: 3 }, { V: 10, P: 140, K: 2 }, { V: 10, P: 140, K: 4 }],
+  hit: [{ N: 2, V: 8 }, { N: 3, V: 8 }, { N: 4, V: 8 }, { N: 5, V: 8 }, { N: 6, V: 8 }, { N: 8, V: 8 }, { N: 10, V: 8 }],
+  hitv: [{ K: 2, V: 8 }, { K: 3, V: 8 }, { K: 4, V: 8 }, { K: 5, V: 8 }, { K: 6, V: 8 }, { K: 7, V: 8 }],
+  alt: [{ N: 2, V: 8 }, { N: 3, V: 8 }, { N: 4, V: 8 }, { N: 5, V: 8 }, { N: 6, V: 8 }, { N: 8, V: 8 }],
+  dbl: [{ N: 1, D: 15 }, { N: 1, D: 12 }, { N: 1, D: 9 }, { N: 2, D: 15 }, { N: 2, D: 12 }, { N: 3, D: 15 }, { N: 3, D: 12 }, { N: 4, D: 15 }],
+  co: [{ R: 32, A: 3 }, { R: 40, A: 3 }, { R: 50, A: 3 }, { R: 61, A: 3 }, { R: 72, A: 3 }, { R: 81, A: 3 }, { R: 96, A: 3 }, { R: 100, A: 3 }, { R: 110, A: 3 }, { R: 121, A: 3 }, { R: 141, A: 3 }, { R: 170, A: 3 }],
+  press: [{ R: 40, A: 1 }, { R: 50, A: 1 }, { R: 60, A: 1 }, { R: 70, A: 1 }, { R: 81, A: 1 }, { R: 90, A: 1 }, { R: 100, A: 1 }, { R: 121, A: 1 }],
+  leg: [{ L: 45 }, { L: 39 }, { L: 33 }, { L: 30 }, { L: 27 }, { L: 24 }, { L: 21 }, { L: 18 }]
+};
+const CH_AREA = { score: 'Scoring', hit: 'Triple-Präzision', hitv: 'Triple-Präzision', alt: 'Triple-Präzision', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: 'Wochen-Challenge' };
+// week builds up: find T20, repeat it, switch, then use it under pressure
+const CH_WEEK = {
+  1: { title: 'Triple 20 finden', tasks: [['score'], ['hit', 'T20'], ['co']] },
+  2: { title: 'Triple 20 wiederholen', tasks: [['score'], ['hitv', 'T20'], ['dbl', 'D16']] },
+  3: { title: 'Wechsel T20 / T19', tasks: [['score'], ['alt', 'T20,T19'], ['co']] },
+  4: { title: 'Doppel unter Druck', tasks: [['score'], ['dbl', 'D20'], ['press']] },
+  5: { title: 'Rundlauf T20 · T19 · T18', tasks: [['score'], ['alt', 'T20,T19,T18'], ['co']] },
+  6: { title: 'Kalt bleiben', tasks: [['score'], ['dbl', 'D8'], ['press']] },
+  0: { title: 'Wochenabschluss', tasks: [['score'], ['hitv', 'T19'], ['press']] }
+};
+const CH_COL = { score: '#4F6D8F', hit: '#C8603E', hitv: '#C8603E', alt: '#C8603E', dbl: '#4F8F7A', co: '#3E7F99', press: '#8A4F7D', leg: '#E3A83C' };
+const CH_ICON = {
+  score: '<rect x="5" y="13" width="3.5" height="6" fill="currentColor"/><rect x="10.25" y="9" width="3.5" height="10" fill="currentColor"/><rect x="15.5" y="5" width="3.5" height="14" fill="currentColor"/>',
+  hit: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4 L12 20 M4 12 L20 12" stroke="currentColor" stroke-width="1.2" opacity=".5"/><path d="M9.5 6.5 A6 6 0 0 1 14.5 6.5" stroke="currentColor" stroke-width="3" fill="none"/>',
+  dbl: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
+  co: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/>',
+  press: '<circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 13 V9 M10 4 h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>',
+  leg: '<path d="M7 4 h10 v4 a5 5 0 0 1 -10 0z M12 13 v4 M8.5 20 h7" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+};
+const chIcon = (t, sz) => `<svg width="${sz || 22}" height="${sz || 22}" viewBox="0 0 24 24" aria-hidden="true">${CH_ICON[t === 'hitv' || t === 'alt' ? 'hit' : t]}</svg>`;
+const CH_TITLES = [[1, 'Neuling'], [3, 'Kneipen-Ass'], [5, 'Oche-Stammgast'], [8, 'Checkout-Künstler'], [12, 'Profi'], [16, 'Legende']];
+const CH_UNLOCK = { board: { pastel: 2, player: 4, night: 6 }, bg: { dots: 2, stripes: 4 }, walk: { fanfare: 3, drums: 5, arcade: 7, gong: 8 } };
+const CH_AWARDS = [
+  { k: 'triple', name: 'Triple-Jäger', desc: 'Stufe in der Triple-Präzision', st: [2, 4, 6], val: (s) => Math.max(s.tiers.hit || 0, s.tiers.hitv || 0, s.tiers.alt || 0) },
+  { k: 'double', name: 'Doppel-Meister', desc: 'Stufe im Doppel-Training', st: [2, 4, 6], val: (s) => s.tiers.dbl || 0 },
+  { k: 'co', name: 'Checkout-König', desc: 'höchstes geschafftes Challenge-Finish', st: [40, 81, 121], val: (s) => s.maxCo || 0 },
+  { k: 'ice', name: 'Eiskalt unter Druck', desc: 'geschaffte Druck-Aufgaben', st: [1, 5, 15], val: (s) => s.press || 0 },
+  { k: 'streak', name: 'Konstanz-Serie', desc: 'längste Serie in Tagen', st: [7, 30, 90], val: (s) => s.bestStreak || 0 },
+  { k: 'week', name: 'Wochen-Champion', desc: 'geschaffte Wochen-Challenges', st: [1, 4, 12], val: (s) => s.weeks || 0 }
+];
+const dayKey = (t) => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const MEDAL = ['Bronze', 'Silber', 'Gold'], MEDAL_COL = ['#B87333', '#9AA3AD', '#D4A017'];
+function chState(pid) {
+  store.chal = store.chal || {};
+  const s = store.chal[pid] = store.chal[pid] || {};
+  s.xp = s.xp || 0; s.tiers = s.tiers || {}; s.bonus = s.bonus || {}; s.days = s.days || {}; s.best = s.best || {}; s.pauses = s.pauses || {}; s.weekly = s.weekly || {};
+  return s;
+}
+const chLevel = (xp) => Math.floor(Math.sqrt((xp || 0) / 50)) + 1;
+const chNextXp = (lvl) => 50 * lvl * lvl;
+const chTitle = (lvl) => CH_TITLES.filter(([l]) => lvl >= l).pop()[1];
+function isoWeek(t) { const d = new Date(t || Date.now()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const w1 = new Date(d.getFullYear(), 0, 4); return d.getFullYear() + '-W' + (1 + Math.round(((d - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7)); }
+function chPlayers() { return store.roster.filter(p => !p.bot); }
+function chPid() { const ps = chPlayers(); if (!ps.length) return null; if (!ps.some(p => p.id === store.settings.owner)) store.settings.owner = ps[0].id; return store.settings.owner; }
+function chParams(pid, type) {
+  const s = chState(pid), L = CH_LADDER[type], t = Math.min(s.tiers[type] || 0, L.length - 1), p = Object.assign({}, L[t]), b = s.bonus[type] || 0;
+  if (b) { if (type === 'score' || type === 'hit' || type === 'hitv' || type === 'alt') p.V += 2; if (type === 'dbl') p.D += 3; if (type === 'co' || type === 'press') p.A += 1; if (type === 'leg') p.L += 6; }
+  return Object.assign(p, { tier: t, eased: !!b });
+}
+function chText(type, p, arg) {
+  const tg = (arg || '').split(','), tl = tg.map(dn).join(' / ');
+  if (type === 'score') return `${p.K}× mindestens ${p.P} Punkte in ${p.V} Aufnahmen`;
+  if (type === 'hit') return `${dn(tg[0])} ${p.N}-mal treffen in ${p.V} Aufnahmen`;
+  if (type === 'hitv') return `In ${p.K} von ${p.V} Aufnahmen ${dn(tg[0])} treffen`;
+  if (type === 'alt') return `${p.N} Treffer im Wechsel ${tl} in ${p.V} Aufnahmen`;
+  if (type === 'dbl') return `${dn(tg[0])} ${p.N === 1 ? '' : p.N + '-mal '}treffen mit höchstens ${p.D} Darts`;
+  if (type === 'co') return `${p.R} checken mit 3 Darts – ${p.A} Versuche`;
+  if (type === 'press') return p.A === 1 ? `${p.R} checken – nur ein Versuch` : `${p.R} checken – ${p.A} Versuche`;
+  if (type === 'leg') return `501 Double Out in höchstens ${p.L} Darts`;
+  return '';
+}
+function chToday(pid) {
+  const plan = CH_WEEK[new Date().getDay()];
+  return { title: plan.title, tasks: plan.tasks.map(([type, arg], i) => { const p = chParams(pid, type); return { i, type, arg: arg || '', p, text: chText(type, p, arg) }; }) };
+}
+function chWeeklyOpen() { const d = new Date().getDay(); return d === 5 || d === 6 || d === 0; }
+function chDay(pid) { const s = chState(pid), k = dayKey(); return s.days[k] = s.days[k] || { done: {}, tried: {} }; }
+
+// ---- play ----
+let ch = null, chStack = [], chTimer = null, chSize = 0, chSel = null;
+function chStart(pid, task) {
+  audio();
+  const t = task.type;
+  ch = { pid, task, darts: [], visits: [], cur: [], t0: Date.now(), hits: 0, okVisits: 0, attempt: 1, rest: t === 'co' || t === 'press' ? task.p.R : t === 'leg' ? 501 : 0, legStart: 501, succ: false, over: false, bestRest: 999, tgI: 0 };
+  chStack = []; showView('chal'); setTint(pid); renderChal(true);
+}
+const chTargets = () => ch.task.arg ? ch.task.arg.split(',') : [];
+function chTargetNow() {
+  const tg = chTargets(); if (!tg.length) return null;
+  return ch.task.type === 'alt' ? tg[ch.tgI % tg.length] : tg[0];
+}
+const chctx = {
+  hit: (m, n) => chHit(m, n),
+  preview: () => { },
+  color: () => P(ch ? ch.pid : null) ? P(ch.pid).color : '#2B2522',
+  dim: null,
+  can: () => !!ch && !ch.over
+};
+function chHit(m, n) {
+  if (!ch || ch.over) return;
+  if (ch.cur.length >= 3) chCommit();
+  if (!ch || ch.over) return;
+  clearTimeout(chTimer); chStack.push(JSON.stringify(ch)); sfx.dart(m, n);
+  const s = segOf(m, n), t = ch.task.type, tg = chTargetNow();
+  const d = { name: s.name, m: s.m, n: s.n, v: s.v, hit: false };
+  if (tg && s.name === tg) { d.hit = true; ch.hits++; }
+  if (t === 'alt') ch.tgI++;
+  ch.cur.push(d); ch.darts.push(d);
+  if (t === 'dbl') { if (ch.hits >= ch.task.p.N) return chEnd(true); if (ch.darts.length >= ch.task.p.D) return chEnd(false); }
+  if (t === 'hit' || t === 'alt') { if (ch.hits >= ch.task.p.N) return chEnd(true); }
+  if (t === 'co' || t === 'press' || t === 'leg') {
+    const r = ch.rest - s.v;
+    if (r === 0 && s.m === 2) { ch.lastCo = t === 'leg' ? ch.legStart : ch.task.p.R; ch.rest = 0; return t === 'leg' ? chEnd(ch.darts.length <= ch.task.p.L) : chEnd(true); }
+    if (r < 2) { d.bust = true; ch.cur.forEach(x => x.bust = true); toast('Bust!', '#C8402F'); sfx.bust(); chTimer = setTimeout(chCommit, 700); renderChal(); return; }
+    ch.rest = r; ch.bestRest = Math.min(ch.bestRest, r);
+    if (t === 'leg' && ch.darts.length >= ch.task.p.L) return chEnd(false);
+  }
+  if (ch.cur.length >= 3) { chTimer = setTimeout(chCommit, 800); }
+  renderChal();
+}
+function chCommit() {
+  clearTimeout(chTimer);
+  if (!ch || ch.over || !ch.cur.length) { renderChal(); return; }
+  const t = ch.task.type, p = ch.task.p, cur = ch.cur, tot = cur.reduce((a, d) => a + d.v, 0), bust = cur.some(d => d.bust);
+  while (ch.cur.length < 3 && (t !== 'dbl')) { const z = { name: '0', m: 0, n: 0, v: 0, hit: false }; ch.cur.push(z); ch.darts.push(z); }
+  ch.visits.push({ tot, bust, hit: cur.some(d => d.hit) }); ch.cur = [];
+  if (t === 'score') { if (tot >= p.P) ch.okVisits++; if (ch.okVisits >= p.K) return chEnd(true); if (p.K - ch.okVisits > p.V - ch.visits.length) return chEnd(false); }
+  if (t === 'hit' || t === 'alt') { if (ch.visits.length >= p.V) return chEnd(false); }
+  if (t === 'hitv') { if (cur.some(d => d.hit)) ch.okVisits++; if (ch.okVisits >= p.K) return chEnd(true); if (p.K - ch.okVisits > p.V - ch.visits.length) return chEnd(false); }
+  if (t === 'co' || t === 'press') { if (ch.attempt >= p.A) return chEnd(false); ch.attempt++; ch.rest = p.R; toast(`Versuch ${ch.attempt} von ${p.A}`, P(ch.pid).color); }
+  if (t === 'leg') { if (bust) ch.rest = ch.legStart; ch.legStart = ch.rest; if (ch.darts.length >= p.L) return chEnd(false); }
+  renderChal();
+}
+function chUndo() {
+  if (!chStack.length || !ch || ch.over) return;
+  clearTimeout(chTimer); ch = JSON.parse(chStack.pop()); renderChal();
+}
+function chRatio() {
+  const t = ch.task.type, p = ch.task.p;
+  if (ch.succ) return t === 'score' ? 1 + (p.V - ch.visits.length) / p.V : t === 'hit' || t === 'alt' ? 1 + (p.V * 3 - ch.darts.length) / (p.V * 3) : t === 'dbl' ? 1 + (p.D - ch.darts.length) / p.D : t === 'leg' ? 1 + (p.L - ch.darts.length) / p.L : 1.2;
+  if (t === 'score' || t === 'hitv') return ch.okVisits / p.K;
+  if (t === 'hit' || t === 'alt' || t === 'dbl') return ch.hits / p.N;
+  if (t === 'co' || t === 'press') return ch.bestRest <= 40 ? .8 : ch.bestRest <= p.R / 2 ? .6 : .3;
+  if (t === 'leg') return ch.rest <= 60 ? .8 : .4;
+  return 0;
+}
+function chEnd(ok) {
+  clearTimeout(chTimer); ch.over = true; ch.succ = ok; ch.cur.length && ch.visits.push({ tot: ch.cur.reduce((a, d) => a + d.v, 0) });
+  const s = chState(ch.pid), t = ch.task.type, tier = ch.task.p.tier, ratio = chRatio(), day = chDay(ch.pid);
+  const isWeekly = t === 'leg', lvBefore = chLevel(s.xp), awBefore = chAwardStages(s);
+  let xp = isWeekly ? 20 : 10; const why = [`Gespielt +${xp}`];
+  // adaptive tier
+  let next;
+  if (ok) { const up = ratio >= 1.5 ? 2 : 1; s.tiers[t] = Math.min(tier + up, CH_LADDER[t].length - 1); s.bonus[t] = 0; next = up === 2 ? 'Nächstes Mal zwei Stufen schwerer' : 'Nächstes Mal eine Stufe schwerer'; }
+  else if (ratio >= .7) { s.tiers[t] = tier; s.bonus[t] = 1; next = 'Knapp! Nächstes Mal gleiche Stufe mit mehr Versuchen'; }
+  else { s.tiers[t] = Math.max(0, tier - 1); s.bonus[t] = 0; next = tier ? 'Nächstes Mal eine Stufe leichter' : 'Bleibt auf der leichtesten Stufe'; }
+  if (ok) {
+    const g = isWeekly ? 100 : 25; xp += g; why.push(`Ziel geschafft +${g}`);
+    if (t === 'co' || t === 'press' || t === 'leg') s.maxCo = Math.max(s.maxCo || 0, t === 'leg' ? (ch.lastCo || 0) : ch.task.p.R);
+    if (t === 'press') s.press = (s.press || 0) + 1;
+    if (isWeekly) { s.weekly[isoWeek()] = true; s.weeks = (s.weeks || 0) + 1; }
+  }
+  // personal best per type & tier: fewer darts
+  const bk = t + '@' + tier, darts = ch.darts.length;
+  if (ok && (!s.best[bk] || darts < s.best[bk])) { if (s.best[bk]) { xp += 10; why.push('Bestleistung +10'); } s.best[bk] = darts; }
+  // day / package / streak
+  if (!isWeekly) {
+    day.tried[ch.task.i] = true;
+    if (ok && !day.done[ch.task.i]) day.done[ch.task.i] = { text: ch.task.text, tier: tier };
+    if (ok && Object.keys(day.done).length === 3 && !day.pkg) { day.pkg = true; xp += 30; why.push('Tagespaket komplett +30'); }
+  }
+  chStreak(s);
+  s.xp += xp; persist();
+  const lvAfter = chLevel(s.xp), awAfter = chAwardStages(s);
+  const newAw = CH_AWARDS.filter(a => awAfter[a.k] > awBefore[a.k]).map(a => `${a.name} · ${MEDAL[awAfter[a.k] - 1]}`);
+  if (ok) { sfx.big(); if (store.settings.celebrate) rainConfetti([P(ch.pid).color, '#F5C542', '#FFFFFF'], 24); } else sfx.gong();
+  renderChal();
+  setTimeout(() => chResult(ok, ratio, xp, why, next, lvBefore, lvAfter, newAw), 500);
+}
+function chStreak(s) {
+  const today = dayKey(), y = dayKey(Date.now() - 864e5), y2 = dayKey(Date.now() - 2 * 864e5);
+  if (s.lastDay === today) return;
+  if (s.lastDay === y) s.streak = (s.streak || 0) + 1;
+  else if (s.lastDay === y2 && !s.pauses[isoWeek(Date.now() - 864e5)]) { s.pauses[isoWeek(Date.now() - 864e5)] = true; s.streak = (s.streak || 0) + 1; toast('Pausentag genutzt – Serie bleibt', '#2F7D4F'); }
+  else s.streak = 1;
+  s.lastDay = today; s.bestStreak = Math.max(s.bestStreak || 0, s.streak);
+}
+function chStreakNow(s) { const y = dayKey(Date.now() - 864e5), y2 = dayKey(Date.now() - 2 * 864e5); return s.lastDay === dayKey() || s.lastDay === y || (s.lastDay === y2 && !s.pauses[isoWeek(Date.now() - 864e5)]) ? (s.streak || 0) : 0; }
+function chAwardStages(s) { const o = {}; for (const a of CH_AWARDS) { const v = a.val(s); o[a.k] = a.st.filter(x => v >= x).length; } return o; }
+function chResult(ok, ratio, xp, why, next, lv0, lv1, newAw) {
+  if (!ch) return;
+  const t = ch.task.type, p = ch.task.p, pl = P(ch.pid), s = chState(ch.pid);
+  const head = ok ? 'Geschafft!' : ratio >= .7 ? 'Knapp verfehlt' : 'Nicht geschafft';
+  const stat = t === 'score' ? `${ch.okVisits} von ${p.K} Aufnahmen mit ${p.P}+ · ${ch.visits.length} Aufnahmen` :
+    t === 'hitv' ? `${ch.okVisits} von ${p.K} Aufnahmen mit Treffer · ${ch.visits.length} Aufnahmen` :
+      t === 'hit' || t === 'alt' || t === 'dbl' ? `${ch.hits} von ${p.N} Treffern · ${ch.darts.length} Darts · Quote ${ch.darts.length ? Math.round(ch.hits / ch.darts.length * 100) : 0} %` :
+        t === 'leg' ? (ok ? `Gecheckt nach ${ch.darts.length} Darts` : `Rest ${ch.rest} nach ${ch.darts.length} Darts`) :
+          ok ? `Gecheckt im ${ch.attempt}. Versuch` : `Bester Rest: ${ch.bestRest === 999 ? p.R : ch.bestRest}`;
+  const day = chDay(ch.pid), plan = chToday(ch.pid), nextTask = plan.tasks.find(x => !day.done[x.i] && x.i !== ch.task.i);
+  openSheet(`<div style="text-align:center;display:flex;flex-direction:column;gap:4px;padding-top:6px"><span class="small" style="font-weight:800;color:${ok ? '#2F7D4F' : ratio >= .7 ? '#A3560B' : '#B5402A'}">${CH_AREA[t].toUpperCase()}</span><b style="font-size:28px">${head}</b><span class="mut">${stat}</span></div>
+    <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--soft)"><b style="font-size:18px">+${xp} XP</b><span class="small mut">${why.join(' · ')}</span>
+      <span class="small">${lv1 > lv0 ? `<b style="color:#2F7D4F">Level ${lv1} erreicht – ${chTitle(lv1)}!</b>${chUnlockText(lv0, lv1)}` : `Level ${lv1} · noch ${chNextXp(lv1) - s.xp} XP bis Level ${lv1 + 1}`}</span>
+      ${newAw.length ? `<span class="small"><b>Neuer Award:</b> ${newAw.map(esc).join(', ')}</span>` : ''}
+      <span class="small mut">${next}</span></div>
+    ${nextTask ? `<button class="big-btn" data-cr="next">Nächste Aufgabe: ${CH_AREA[nextTask.type]}</button>` : ''}
+    <button class="${nextTask ? 'ghost-btn' : 'big-btn'}" data-cr="again" ${nextTask ? 'style="background:var(--soft)"' : ''}>Nochmal</button>
+    <button class="ghost-btn" data-cr="home">Zur Startseite</button>`, (sh) => sh.onclick = (e) => {
+    const b = e.target.closest('[data-cr]'); if (!b) return; const a = b.dataset.cr, pid = ch.pid, ty = ch.task.type, i = ch.task.i; closeSheet();
+    if (a === 'next' && nextTask) chStart(pid, chToday(pid).tasks[nextTask.i]);
+    else if (a === 'again') chStart(pid, ty === 'leg' ? chWeeklyTask(pid) : chToday(pid).tasks[i]);
+    else { ch = null; showTab('home'); }
+  });
+  if (lv1 > lv0) { toast(`Level ${lv1}!`, pl.color); }
+}
+function chUnlockText(lv0, lv1) {
+  const names = { pastel: 'Scheibe Pastell', player: 'Scheibe in Spielerfarbe', night: 'Scheibe Nacht', dots: 'Hintergrund Punkte', stripes: 'Hintergrund Streifen', fanfare: 'Walk-on Fanfare', drums: 'Walk-on Trommeln', arcade: 'Walk-on Arcade', gong: 'Walk-on Gong' };
+  const u = []; for (const grp of Object.values(CH_UNLOCK)) for (const [k, l] of Object.entries(grp)) if (l > lv0 && l <= lv1) u.push(names[k]);
+  return u.length ? `<br>Freigeschaltet: ${u.join(', ')}` : '';
+}
+function chWeeklyTask(pid) { const p = chParams(pid, 'leg'); return { i: 9, type: 'leg', arg: '', p, text: chText('leg', p) }; }
+function chLocked(key, val, pid) { const need = (CH_UNLOCK[key] || {})[val]; if (!need) return 0; const pl = P(pid); if (pl && pl[key] === val) return 0; return chLevel(chState(pid).xp) >= need ? 0 : need; }
+
+// ---- rendering ----
+function renderChal(force) {
+  if (!ch) return;
+  const t = ch.task.type, p = ch.task.p, pc = P(ch.pid).color, tg = chTargetNow();
+  $('chInfo').textContent = `${CH_AREA[t]} · ${P(ch.pid).name}`;
+  let big = '', sub = '', prog = '';
+  if (t === 'score') { big = `${ch.okVisits} / ${p.K}`; sub = `Aufnahmen mit ${p.P}+ Punkten`; prog = `Aufnahme ${Math.min(ch.visits.length + 1, p.V)} von ${p.V}`; }
+  if (t === 'hit' || t === 'alt') { big = dn(tg); sub = `${ch.hits} von ${p.N} Treffern`; prog = `Aufnahme ${Math.min(ch.visits.length + 1, p.V)} von ${p.V}${t === 'alt' ? ' · Ziel wechselt jeden Dart' : ''}`; }
+  if (t === 'hitv') { big = dn(tg); sub = `${ch.okVisits} von ${p.K} Aufnahmen mit Treffer`; prog = `Aufnahme ${Math.min(ch.visits.length + 1, p.V)} von ${p.V}`; }
+  if (t === 'dbl') { big = dn(tg); sub = `${ch.hits} von ${p.N} Treffern`; prog = `Dart ${ch.darts.length} von ${p.D}`; }
+  if (t === 'co' || t === 'press') { big = String(ch.rest); sub = 'Rest · Double Out'; prog = `Versuch ${ch.attempt} von ${p.A}`; }
+  if (t === 'leg') { big = String(ch.rest); sub = '501 · Double Out'; prog = `${ch.darts.length} von ${p.L} Darts`; }
+  const route = (t === 'co' || t === 'press' || t === 'leg') && ch.rest <= 170 ? (routes(ch.rest, 3 - ch.cur.length, 'D', curPrefFor(ch.pid))[0] || []).map(dn).join(' · ') : '';
+  $('chHead').innerHTML = `<span class="small mut" style="font-weight:700">${esc(ch.task.text)}</span><span class="v" style="color:${pc}">${big}</span><span class="small mut">${sub}</span><span class="small" style="font-weight:700">${prog}${route ? ' · Weg: ' + route : ''}</span>`;
+  const S = boardGeometry(470);
+  if (force || S !== chSize || !$('chWrap').children.length) { chSize = S; makeInput($('chWrap'), S, chctx); }
+  const slots = [0, 1, 2].map(i => { const d = ch.cur[i]; return `<div class="slot ${d ? '' : 'empty'}" style="${d ? (d.hit ? 'background:#2F7D4F;color:#fff' : slotTint(d.m, d.n, pc)) : ''}">${d ? (d.m === 0 ? '0' : esc(dn(d.name))) : 'Dart ' + (i + 1)}</div>`; }).join('');
+  const sum = ch.cur.reduce((a, d) => a + d.v, 0);
+  $('chStrip').innerHTML = slots + `<div class="sum"><span>Summe</span><b>${sum}</b></div>`;
+  $('chUndo').disabled = !chStack.length || ch.over;
+}
+function curPrefFor(pid) { try { return prefFor(pid); } catch (e) { return []; } }
+
+// ---- home card ----
+function chHomeHtml() {
+  const pid = chPid();
+  if (!pid) return `<div class="card chal2"><div class="chhead"><span class="chk">TAGES-CHALLENGE</span><b class="chtitle">Lege unter „Spieler“ einen Spieler an</b></div></div>`;
+  const pl = P(pid), s = chState(pid), lv = chLevel(s.xp), lo = lv > 1 ? chNextXp(lv - 1) : 0, hi = chNextXp(lv), pct = Math.max(0, Math.min(1, (s.xp - lo) / (hi - lo)));
+  const plan = chToday(pid), day = s.days[dayKey()] || { done: {}, tried: {} }, streak = chStreakNow(s), nDone = Object.keys(day.done).length;
+  const R = 22, C = 2 * Math.PI * R;
+  // week strip Mon..Sun of this week
+  const now = new Date(), mon = new Date(now); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
+  const wk = [...Array(7)].map((_, i) => { const d = new Date(mon.getTime() + i * 864e5), k = dayKey(d.getTime()), dd = s.days[k], n = dd ? Object.keys(dd.done || {}).length : 0, today = k === dayKey(), future = d > now && !today;
+    return `<span class="wd ${today ? 'today' : ''}"><span class="wdl">${'MDMDFSS'[i]}</span><span class="wdd ${n >= 3 ? 'full' : n ? 'part' : future ? 'fut' : ''}">${n >= 3 ? '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg>' : n ? n : ''}</span></span>`; }).join('');
+  const wOpen = chWeeklyOpen(), wDone = s.weekly[isoWeek()], wt = chWeeklyTask(pid);
+  const items = plan.tasks.map(tk => { const dn_ = day.done[tk.i]; const t = dn_ && dn_.text ? Object.assign({}, tk, { text: dn_.text, p: Object.assign({}, tk.p, { tier: dn_.tier, eased: false }) }) : tk; return { key: String(tk.i), type: tk.type, t, done: !!dn_, tried: !!day.tried[tk.i] }; });
+  if (wOpen) items.push({ key: 'w', type: 'leg', t: wt, done: !!wDone, tried: false });
+  if (!items.some(x => x.key === chSel)) chSel = (items.find(x => !x.done) || items[0]).key;
+  const sel = items.find(x => x.key === chSel);
+  const SHORT = { score: 'Scoring', hit: 'Triple', hitv: 'Triple', alt: 'Triple', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: 'Woche' };
+  const circles = items.map(x => `<button class="chc ${x.done ? 'done' : x.tried ? 'tried' : ''} ${x.key === chSel ? 'sel' : ''}" data-chsel="${x.key}" style="--ac:${CH_COL[x.type]}" aria-pressed="${x.key === chSel}" aria-label="${CH_AREA[x.type]}${x.done ? ', geschafft' : ''}"><span class="chcd">${chIcon(x.type, 26)}${x.done ? '<span class="chck"><svg width="11" height="11" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg></span>' : ''}</span><span class="chcl">${SHORT[x.type]}</span></button>`).join('');
+  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><span class="chk2">${CH_AREA[sel.type]}${sel.key === 'w' ? ' · bis Sonntag · +100 XP' : ' · Stufe ' + (sel.t.p.tier + 1) + (sel.t.p.eased ? ' · mehr Versuche' : '')}</span><b>${sel.done && sel.key === 'w' ? 'Diese Woche geschafft' : esc(sel.t.text)}</b></span>${sel.done && sel.key === 'w' ? '' : `<button class="chgo" ${sel.key === 'w' ? 'data-chweek="1"' : `data-chtask="${sel.key}"`}>${sel.done ? 'Nochmal' : sel.tried ? 'Neuer Versuch' : 'Starten'}</button>`}</div>`;
+  return `<div class="card chal2">
+    <div class="chhead">
+      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE · ${now.toLocaleDateString('de-DE', { weekday: 'long' }).toUpperCase()}</span><b class="chtitle">${esc(plan.title)}</b><span class="chsub">${esc(pl.name)} · Level ${lv} · ${chTitle(lv)}</span></span>
+        <span class="chring" role="img" aria-label="Level ${lv}, ${s.xp} von ${hi} XP"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="#F5C542" stroke-width="5" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${lv}</b></span></div>
+      <div class="chweek">${wk}</div>
+      <div class="chmeta"><span><b>${streak}</b> ${streak === 1 ? 'Tag' : 'Tage'} Serie</span><span><b>${nDone}/3</b> heute</span><span><b>${s.xp}</b> XP</span><button class="chinfo" data-chinfo="1" aria-label="So funktionieren die Challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+    </div>
+    <div class="chbody"><div class="chcircles">${circles}</div>${detail}</div>
+  </div>`;
+}
+function chInfo() {
+  openSheet(`<b style="font-size:20px">So funktionieren die Challenges</b>
+    <span><b>Jeden Tag 3 Aufgaben</b> (je 3–5 Minuten): Scoring, Präzision (Triple oder Doppel) und Checkout bzw. Druck. Du kannst sie einzeln spielen, in beliebiger Reihenfolge.</span>
+    <span><b>Die Woche baut auf:</b> Mo T20 finden · Di T20 wiederholen · Mi Wechsel T20/T19 · Do Doppel unter Druck · Fr Rundlauf T20/T19/T18 · Sa Kalt bleiben · So Wochenabschluss. Von Freitag bis Sonntag gibt es zusätzlich die <b>Wochen-Challenge</b>: ein 501 mit Dart-Limit.</span>
+    <span><b>Schwierigkeit passt sich an</b>, getrennt pro Aufgabenart: geschafft → schwerer (klar geschafft → zwei Stufen), knapp verfehlt → gleiche Stufe mit mehr Versuchen, deutlich verfehlt → leichter.</span>
+    <span><b>XP und Level:</b> Spielen +10, Ziel geschafft +25, Bestleistung +10, Tagespaket komplett +30, Wochen-Challenge +100. Mit dem Level schaltest du Scheiben, Hintergründe und Walk-ons im Spieler-Thema frei.</span>
+    <span><b>Serie:</b> Jeder Tag mit mindestens einer gespielten Aufgabe zählt. Ein Pausentag pro Woche ist erlaubt, ohne dass die Serie reißt.</span>
+    <span><b>Awards</b> in Bronze, Silber und Gold: ${CH_AWARDS.map(a => a.name).join(', ')}. Höhere Stufen gibt es für schwerere Aufgaben, nicht nur für mehr Wiederholungen.</span>
+    <span class="small mut">Die Tages-Challenge gilt für den App-Besitzer. Wer das ist, legst du unter Einstellungen fest.</span>
+    <button class="big-btn" data-dclose="1">Verstanden</button>`, (sh) => sh.onclick = (e) => { if (e.target.closest('[data-dclose]')) closeSheet(); });
+}
+function chAwardsHtml(pid) {
+  const s = chState(pid), st = chAwardStages(s), lv = chLevel(s.xp);
+  return `<div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Challenge-Awards</b><span class="small mut">Level ${lv} · ${chTitle(lv)} · ${s.xp} XP</span></div>
+    <div class="awgrid">${CH_AWARDS.map(a => { const k = st[a.k], v = a.val(s), nx = a.st[k]; return `<div class="aw"><span class="awm" style="background:${k ? MEDAL_COL[k - 1] : 'var(--soft)'};color:${k ? '#fff' : 'var(--mut)'}">${k ? MEDAL[k - 1][0] : '–'}</span><span style="display:flex;flex-direction:column"><b class="small">${a.name}</b><span class="small mut" style="font-size:11px">${k ? MEDAL[k - 1] : 'noch offen'} · ${a.desc}: ${v}${nx ? ` (nächste ab ${nx})` : ''}</span></span></div>`; }).join('')}</div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-chinfo]'); if (a) { chInfo(); return; }
+  const pp = e.target.closest('[data-owner]'); if (pp) { store.settings.owner = pp.dataset.owner; persist(); renderHome(); return; }
+  const cs = e.target.closest('[data-chsel]'); if (cs) { chSel = cs.dataset.chsel; $('dailyBox').innerHTML = chHomeHtml(); return; }
+  const tk = e.target.closest('[data-chtask]'); if (tk) { const pid = chPid(); chStart(pid, chToday(pid).tasks[Number(tk.dataset.chtask)]); return; }
+  const wk = e.target.closest('[data-chweek]'); if (wk) { const pid = chPid(); chStart(pid, chWeeklyTask(pid)); return; }
 });
 
 // ===== UI =====
@@ -3732,7 +4020,7 @@ const LS = 'dartzaehler.v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 let store = {
-  settings: { start: 501, custom: 1001, inMode: 'S', outMode: 'D', legsToWin: 3, setsToWin: 1, caller: true, sounds: true, celebrate: true, pref: ['D20', 'D16'] },
+  settings: { start: 501, custom: 1001, inMode: 'S', outMode: 'D', legsToWin: 2, setsToWin: 1, caller: true, sounds: true, celebrate: true, pref: ['D20', 'D16'] },
   roster: [{ id: uid(), name: 'Spieler 1', color: '#2B7BB9' }, { id: uid(), name: 'Spieler 2', color: '#D9821A' }],
   selected: [], career: {}, history: [], updatedAt: 0
 };
@@ -3973,7 +4261,7 @@ function segLabel(name) { return name === '–' ? '' : name; }
 // =================== HOME ===================
 const APP_ICON = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="0" fill="#E3A83C"/><g transform="translate(50 50) scale(0.82) translate(-55 -55)"><circle cx="50" cy="50" r="34" fill="#FFF8EC"/><circle cx="50" cy="50" r="34" fill="none" stroke="#2B2522" stroke-width="3.4000000000000004"/><circle cx="50" cy="50" r="17" fill="none" stroke="#2B2522" stroke-width="3.4000000000000004"/><circle cx="50" cy="50" r="5.44" fill="#C8402F"/><g transform="translate(51 49) rotate(-135)"><path d="M0 0 L-16 -1 L-16 1Z" fill="#8A929C"/><rect x="-33" y="-2.6" width="17" height="5.2" fill="#B8B0A6"/><rect x="-33" y="-2.6" width="3" height="5.2" fill="#2B2522"/><rect x="-40" y="-1" width="7.000000000000001" height="2" fill="#2B2522"/><path d="M-37 0 L-43 -11 L-51 -11 L-49 0Z" fill="#C8402F"/><path d="M-37 0 L-43 11 L-51 11 L-49 0Z" fill="#FFF8EC"/></g></g></svg>';
 function renderHome() {
-  if ($('dailyBox')) $('dailyBox').innerHTML = dailyHtml();
+  if ($('dailyBox')) $('dailyBox').innerHTML = chHomeHtml();
   if ($('xSettings')) $('xSettings').innerHTML = extrasSettingsHtml();
   if ($('botBox')) $('botBox').innerHTML = botCardHtml();
   renderNews();
@@ -4268,7 +4556,7 @@ function startMatch(players) {
 
 function openTheme(pid) {
   const p = P(pid);
-  const opt = (key, list, cur) => `<div class="chips">${list.map(([k, l]) => `<button class="chip ${cur === k ? 'on' : ''}" data-th="${key}" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+  const opt = (key, list, cur) => `<div class="chips">${list.map(([k, l]) => { const lk = chLocked(key, k, pid); return `<button class="chip ${cur === k ? 'on' : ''}" data-th="${key}" data-v="${k}" aria-pressed="${cur === k}" ${lk ? 'disabled style="opacity:.5"' : ''}>${l}${lk ? ` · ab Level ${lk}` : ''}</button>`; }).join('')}</div>`;
   const prevNums = [20, 1, 18, 4, 13].map((n, i) => `<span style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:var(--${i % 2 ? 'ndb' : 'nlb'});color:var(--${i % 2 ? 'ndf' : 'nlf'});box-shadow:0 1px 3px rgba(0,0,0,.15)">${n}</span>`).join('');
   const prevStyle = () => { setTint(pid); const b = document.body.style; return `background:${b.getPropertyValue('--pbg')};${['--nlb', '--nlf', '--ndb', '--ndf'].map(k => `${k}:${b.getPropertyValue(k)}`).join(';')}`; };
   openSheet(`<div class="top"><b style="font-size:20px">Thema von ${esc(p.name)}</b><button class="ghost-btn" data-thclose style="background:var(--soft)">Fertig</button></div>
@@ -4639,8 +4927,9 @@ function fxHost() { for (const id of ['board', 'crWrap', 'ptWrap']) { const el =
 function rainConfetti(cols, n) {
   const layer = document.createElement('div'); layer.className = 'rain';
   let h = '';
-  for (let i = 0; i < (n || 46); i++) h += `<i style="left:${Math.random() * 100}%;background:${cols[i % cols.length]};width:${5 + Math.random() * 5}px;height:${7 + Math.random() * 7}px;animation-duration:${1.4 + Math.random() * .6}s;animation-delay:${Math.random() * .45}s;--r:${Math.random() * 720 - 360}deg;--x:${Math.random() * 60 - 30}px"></i>`;
-  layer.innerHTML = h; document.body.appendChild(layer); setTimeout(() => layer.remove(), 2600);
+  const cnt = Math.round((n || 46) * 1.9);
+  for (let i = 0; i < cnt; i++) h += `<i style="left:${Math.random() * 100}%;background:${cols[i % cols.length]};width:${5 + Math.random() * 5}px;height:${7 + Math.random() * 7}px;animation-duration:${2.4 + Math.random() * .9}s;animation-delay:${Math.random() * .7}s;--r:${Math.random() * 720 - 360}deg;--x:${Math.random() * 60 - 30}px"></i>`;
+  layer.innerHTML = h; document.body.appendChild(layer); setTimeout(() => layer.remove(), 4300);
 }
 function boardFx(html, cls, ms) {
   const host = fxHost(); if (!host) return null;
@@ -5584,6 +5873,7 @@ function renderStats() {
       ${heatSvg(c.segs || {}, p.color, 300)}
       <span class="small mut" style="align-self:stretch">Je kräftiger die Farbe, desto öfter landet dort ein Dart. Single-Felder innen und außen zählen zusammen.</span></div>
     ${doublesHtml(c)}
+    ${p.bot ? '' : chAwardsHtml(p.id)}
     <div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Abzeichen</b><span class="small mut">${got} von ${bl.length}</span></div>
       <div class="bgrid">${bl.map(b => `<div class="bdg" title="${esc(b.desc)}">${medal(b, b.ok)}<b>${esc(b.name)}</b>${b.ok ? `<span class="small mut" style="font-size:11px">${esc(b.desc)}</span>` : `<span class="pg"><i style="width:${Math.min(100, Math.round(b.cur / b.goal * 100))}%"></i></span><span class="small mut" style="font-size:11px">${esc(b.desc)}</span>`}</div>`).join('')}</div></div>`;
   const cmp = ros.filter(x => store.career[x.id]);
@@ -5598,10 +5888,10 @@ function renderStats() {
 $('statsBody').addEventListener('click', (e) => { const b = e.target.closest('[data-sp]'); if (b) { statsPid = b.dataset.sp; renderStats(); } });
 
 // =================== WIRING ===================
-function showView(v) { for (const id of ['home', 'match', 'stats', 'cricket', 'train', 'party', 'setup', 'players', 'settings']) $(id).hidden = id !== v;
+function showView(v) { for (const id of ['home', 'match', 'stats', 'cricket', 'train', 'party', 'setup', 'players', 'settings', 'chal']) $(id).hidden = id !== v;
   const tabbed = ['home', 'stats', 'players', 'settings'].includes(v) || (v === 'train' && !tr);
   $('tabs').hidden = !tabbed;
-  for (const b of $('tabs').querySelectorAll('[data-tab]')) { if (b.dataset.tab === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } if (!['match', 'cricket', 'train', 'party'].includes(v)) setTint(null); window.scrollTo(0, 0); }
+  for (const b of $('tabs').querySelectorAll('[data-tab]')) { if (b.dataset.tab === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } if (!['match', 'cricket', 'train', 'party', 'chal'].includes(v)) setTint(null); window.scrollTo(0, 0); }
 const MENU = ['home', 'setup', 'players', 'settings'];
 for (const id of MENU) { $(id).addEventListener('click', homeClick); $(id).addEventListener('submit', addPlayer); $(id).addEventListener('change', menuChange); }
 function menuChange(e) {
@@ -5674,6 +5964,7 @@ loadLocal();
 function fixColors() {
   let changed = false;
   if (store.settings.turnJingle === undefined) store.settings.turnJingle = true;
+  if (!store.settings.defV2) { Object.assign(store.settings, { start: 501, inMode: 'S', outMode: 'D', legsToWin: 2, setsToWin: 1, defV2: true }); changed = true; }
   for (const p of store.roster) {
     if (!COLORS.includes(p.color)) {
       const used = store.roster.map(x => x.color);
@@ -5773,6 +6064,9 @@ function curRulesKey() {
   if (id === 'cricket') return 'cricket'; if (id === 'party' && pt) return pt.mode; return 'x01';
 }
 document.querySelectorAll('.rulesBtn').forEach(b => { b.innerHTML = INFO_I; b.onclick = () => openRules(curRulesKey()); });
+$('chQuit').onclick = () => { clearTimeout(chTimer); ch = null; showTab('home'); };
+$('chNext').onclick = () => chCommit();
+$('chUndo').onclick = () => chUndo();
 
 }
 </script>
