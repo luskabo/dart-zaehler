@@ -3726,17 +3726,17 @@ const CH_LADDER = {
   press: [{ R: 40, A: 1 }, { R: 50, A: 1 }, { R: 60, A: 1 }, { R: 70, A: 1 }, { R: 81, A: 1 }, { R: 90, A: 1 }, { R: 100, A: 1 }, { R: 121, A: 1 }],
   leg: [{ L: 45 }, { L: 39 }, { L: 33 }, { L: 30 }, { L: 27 }, { L: 24 }, { L: 21 }, { L: 18 }]
 };
-const CH_AREA = { score: 'Scoring', hit: 'Triple-Präzision', hitv: 'Triple-Präzision', alt: 'Triple-Präzision', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: 'Wochen-Challenge' };
+const CH_AREA = { score: 'Scoring', hit: 'Triple-Präzision', hitv: 'Triple-Präzision', alt: 'Triple-Präzision', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: 'Abschluss' };
 // week builds up: find T20, repeat it, switch, then use it under pressure
-const CH_WEEK = {
-  1: { title: 'Triple 20 finden', tasks: [['score'], ['hit', 'T20'], ['co']] },
-  2: { title: 'Triple 20 wiederholen', tasks: [['score'], ['hitv', 'T20'], ['dbl', 'D16']] },
-  3: { title: 'Wechsel T20 / T19', tasks: [['score'], ['alt', 'T20,T19'], ['co']] },
-  4: { title: 'Doppel unter Druck', tasks: [['score'], ['dbl', 'D20'], ['press']] },
-  5: { title: 'Rundlauf T20 · T19 · T18', tasks: [['score'], ['alt', 'T20,T19,T18'], ['co']] },
-  6: { title: 'Kalt bleiben', tasks: [['score'], ['dbl', 'D8'], ['press']] },
-  0: { title: 'Wochenabschluss', tasks: [['score'], ['hitv', 'T19'], ['press']] }
-};
+const CH_STAGES = [
+  { title: 'Triple 20 finden', tasks: [['score'], ['hit', 'T20'], ['co']] },
+  { title: 'Triple 20 wiederholen', tasks: [['score'], ['hitv', 'T20'], ['dbl', 'D16']] },
+  { title: 'Wechsel T20 / T19', tasks: [['score'], ['alt', 'T20,T19'], ['co']] },
+  { title: 'Doppel unter Druck', tasks: [['score'], ['dbl', 'D20'], ['press']] },
+  { title: 'Rundlauf T20 · T19 · T18', tasks: [['score'], ['alt', 'T20,T19,T18'], ['co']] },
+  { title: 'Kalt bleiben', tasks: [['score'], ['dbl', 'D8'], ['press']] },
+  { title: 'Abschluss', tasks: [['hitv', 'T19'], ['press'], ['leg']] }
+];
 const CH_COL = { score: '#4F6D8F', hit: '#C8603E', hitv: '#C8603E', alt: '#C8603E', dbl: '#4F8F7A', co: '#3E7F99', press: '#8A4F7D', leg: '#E3A83C' };
 const CH_ICON = {
   score: '<rect x="5" y="13" width="3.5" height="6" fill="currentColor"/><rect x="10.25" y="9" width="3.5" height="10" fill="currentColor"/><rect x="15.5" y="5" width="3.5" height="14" fill="currentColor"/>',
@@ -3754,8 +3754,9 @@ const CH_AWARDS = [
   { k: 'double', name: 'Doppel-Meister', desc: 'Stufe im Doppel-Training', st: [2, 4, 6], val: (s) => s.tiers.dbl || 0 },
   { k: 'co', name: 'Checkout-König', desc: 'höchstes geschafftes Challenge-Finish', st: [40, 81, 121], val: (s) => s.maxCo || 0 },
   { k: 'ice', name: 'Eiskalt unter Druck', desc: 'geschaffte Druck-Aufgaben', st: [1, 5, 15], val: (s) => s.press || 0 },
-  { k: 'streak', name: 'Konstanz-Serie', desc: 'längste Serie in Tagen', st: [7, 30, 90], val: (s) => s.bestStreak || 0 },
-  { k: 'week', name: 'Wochen-Champion', desc: 'geschaffte Wochen-Challenges', st: [1, 4, 12], val: (s) => s.weeks || 0 }
+  { k: 'streak', name: 'Dranbleiber', desc: 'Trainingstage am Stück', st: [5, 10, 20], val: (s) => s.bestStreak || 0 },
+  { k: 'wgoal', name: 'Konstanz', desc: 'Wochen in Folge mit 3 Trainingstagen', st: [2, 4, 8], val: (s) => s.bestWeeks || 0 },
+  { k: 'week', name: 'Runden-Sieger', desc: 'geschaffte Abschluss-Challenges', st: [1, 4, 12], val: (s) => s.weeks || 0 }
 ];
 const dayKey = (t) => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const MEDAL = ['Bronze', 'Silber', 'Gold'], MEDAL_COL = ['#B87333', '#9AA3AD', '#D4A017'];
@@ -3788,17 +3789,25 @@ function chText(type, p, arg) {
   if (type === 'leg') return `501 Double Out in höchstens ${p.L} Darts`;
   return '';
 }
-function chToday(pid) {
-  const plan = CH_WEEK[new Date().getDay()];
-  return { title: plan.title, tasks: plan.tasks.map(([type, arg], i) => { const p = chParams(pid, type); return { i, type, arg: arg || '', p, text: chText(type, p, arg) }; }) };
+function chStageNow(s) {
+  // the stage advances on the next training day once every task of the current stage was played
+  const st = s.stage || 0, today = dayKey();
+  if (!s.stageDay || s.stageDay === today) return st;
+  const d = s.days[s.stageDay] || {}, n = CH_STAGES[st].tasks.length;
+  const played = [...Array(n)].every((_, i) => (d.tried || {})[i] || (d.done || {})[i]);
+  return played ? (st + 1) % CH_STAGES.length : st;
 }
-function chWeeklyOpen() { const d = new Date().getDay(); return d === 5 || d === 6 || d === 0; }
+function chFixStage(s) { const now = chStageNow(s); if (s.stageDay !== dayKey()) { if (now === 0 && (s.stage || 0) === CH_STAGES.length - 1) s.round = (s.round || 1) + 1; s.stage = now; s.stageDay = dayKey(); } }
+function chToday(pid) {
+  const s = chState(pid), si = chStageNow(s), plan = CH_STAGES[si];
+  return { stage: si, title: plan.title, tasks: plan.tasks.map(([type, arg], i) => { const p = chParams(pid, type); return { i, type, arg: arg || '', p, text: chText(type, p, arg) }; }) };
+}
 function chDay(pid) { const s = chState(pid), k = dayKey(); return s.days[k] = s.days[k] || { done: {}, tried: {} }; }
 
 // ---- play ----
 let ch = null, chStack = [], chTimer = null, chSize = 0, chSel = null, chDimN = -1;
 function chStart(pid, task) {
-  audio();
+  audio(); chFixStage(chState(pid));
   const t = task.type;
   ch = { pid, task, darts: [], visits: [], cur: [], t0: Date.now(), hits: 0, okVisits: 0, attempt: 1, rest: t === 'co' || t === 'press' ? task.p.R : t === 'leg' ? 501 : 0, legStart: 501, succ: false, over: false, bestRest: 999, tgI: 0 };
   chStack = []; showView('chal'); setTint(pid); renderChal(true);
@@ -3877,16 +3886,16 @@ function chEnd(ok) {
     const g = isWeekly ? 100 : 25; xp += g; why.push(`Ziel geschafft +${g}`);
     if (t === 'co' || t === 'press' || t === 'leg') s.maxCo = Math.max(s.maxCo || 0, t === 'leg' ? (ch.lastCo || 0) : ch.task.p.R);
     if (t === 'press') s.press = (s.press || 0) + 1;
-    if (isWeekly) { s.weekly[isoWeek()] = true; s.weeks = (s.weeks || 0) + 1; }
+    if (isWeekly) s.weeks = (s.weeks || 0) + 1;
   }
   // personal best per type & tier: fewer darts
   const bk = t + '@' + tier, darts = ch.darts.length;
   if (ok && (!s.best[bk] || darts < s.best[bk])) { if (s.best[bk]) { xp += 10; why.push('Bestleistung +10'); } s.best[bk] = darts; }
   // day / package / streak
-  if (!isWeekly) {
+  {
     day.tried[ch.task.i] = true;
     if (ok && !day.done[ch.task.i]) day.done[ch.task.i] = { text: ch.task.text, tier: tier };
-    if (ok && Object.keys(day.done).length === 3 && !day.pkg) { day.pkg = true; xp += 30; why.push('Tagespaket komplett +30'); }
+    if (ok && Object.keys(day.done).length === 3 && !day.pkg) { day.pkg = true; xp += 30; why.push('Etappe komplett +30'); }
   }
   chStreak(s);
   s.xp += xp; persist();
@@ -3897,14 +3906,22 @@ function chEnd(ok) {
   setTimeout(() => chResult(ok, ratio, xp, why, next, lvBefore, lvAfter, newAw), 500);
 }
 function chStreak(s) {
-  const today = dayKey(), y = dayKey(Date.now() - 864e5), y2 = dayKey(Date.now() - 2 * 864e5);
-  if (s.lastDay === today) return;
-  if (s.lastDay === y) s.streak = (s.streak || 0) + 1;
-  else if (s.lastDay === y2 && !s.pauses[isoWeek(Date.now() - 864e5)]) { s.pauses[isoWeek(Date.now() - 864e5)] = true; s.streak = (s.streak || 0) + 1; toast('Pausentag genutzt – Serie bleibt', '#2F7D4F'); }
-  else s.streak = 1;
-  s.lastDay = today; s.bestStreak = Math.max(s.bestStreak || 0, s.streak);
+  const today = dayKey(), y = dayKey(Date.now() - 864e5);
+  s.train = s.train || {}; s.train[today] = true;
+  if (s.lastDay !== today) { s.streak = s.lastDay === y ? (s.streak || 0) + 1 : 1; s.lastDay = today; }
+  s.bestStreak = Math.max(s.bestStreak || 0, s.streak);
+  const w = chWeekStreak(s); s.bestWeeks = Math.max(s.bestWeeks || 0, w);
 }
-function chStreakNow(s) { const y = dayKey(Date.now() - 864e5), y2 = dayKey(Date.now() - 2 * 864e5); return s.lastDay === dayKey() || s.lastDay === y || (s.lastDay === y2 && !s.pauses[isoWeek(Date.now() - 864e5)]) ? (s.streak || 0) : 0; }
+function chWeekDays(s, t) { const wk = isoWeek(t); return Object.keys(s.train || {}).filter(k => isoWeek(new Date(k + 'T12:00').getTime()) === wk).length; }
+function chWeekStreak(s) {
+  // consecutive weeks with at least 3 training days; the running week counts once it reached 3
+  let n = 0, t = Date.now();
+  if (chWeekDays(s, t) >= 3) n++;
+  t -= 7 * 864e5;
+  while (chWeekDays(s, t) >= 3) { n++; t -= 7 * 864e5; }
+  return n;
+}
+function chStreakNow(s) { const y = dayKey(Date.now() - 864e5); return s.lastDay === dayKey() || s.lastDay === y ? (s.streak || 0) : 0; }
 function chAwardStages(s) { const o = {}; for (const a of CH_AWARDS) { const v = a.val(s); o[a.k] = a.st.filter(x => v >= x).length; } return o; }
 function chResult(ok, ratio, xp, why, next, lv0, lv1, newAw) {
   if (!ch) return;
@@ -3926,7 +3943,7 @@ function chResult(ok, ratio, xp, why, next, lv0, lv1, newAw) {
     <button class="ghost-btn" data-cr="home">Zur Startseite</button>`, (sh) => sh.onclick = (e) => {
     const b = e.target.closest('[data-cr]'); if (!b) return; const a = b.dataset.cr, pid = ch.pid, ty = ch.task.type, i = ch.task.i; closeSheet();
     if (a === 'next' && nextTask) chStart(pid, chToday(pid).tasks[nextTask.i]);
-    else if (a === 'again') chStart(pid, ty === 'leg' ? chWeeklyTask(pid) : chToday(pid).tasks[i]);
+    else if (a === 'again') chStart(pid, chToday(pid).tasks[i]);
     else { ch = null; showTab('home'); }
   });
   if (lv1 > lv0) { toast(`Level ${lv1}!`, pl.color); }
@@ -3936,7 +3953,6 @@ function chUnlockText(lv0, lv1) {
   const u = []; for (const grp of Object.values(CH_UNLOCK)) for (const [k, l] of Object.entries(grp)) if (l > lv0 && l <= lv1) u.push(names[k]);
   return u.length ? `<br>Freigeschaltet: ${u.join(', ')}` : '';
 }
-function chWeeklyTask(pid) { const p = chParams(pid, 'leg'); return { i: 9, type: 'leg', arg: '', p, text: chText('leg', p) }; }
 function chLocked(key, val, pid) { const need = (CH_UNLOCK[key] || {})[val]; if (!need) return 0; const pl = P(pid); if (pl && pl[key] === val) return 0; return chLevel(chState(pid).xp) >= need ? 0 : need; }
 
 // ---- rendering ----
@@ -3973,35 +3989,33 @@ function chHomeHtml() {
   const R = 22, C = 2 * Math.PI * R;
   // week strip Mon..Sun of this week
   const now = new Date(), mon = new Date(now); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
-  const wk = [...Array(7)].map((_, i) => { const d = new Date(mon.getTime() + i * 864e5), k = dayKey(d.getTime()), dd = s.days[k], n = dd ? Object.keys(dd.done || {}).length : 0, today = k === dayKey(), future = d > now && !today;
-    return `<span class="wd ${today ? 'today' : ''}"><span class="wdl">${'MDMDFSS'[i]}</span><span class="wdd ${n >= 3 ? 'full' : n ? 'part' : future ? 'fut' : ''}">${n >= 3 ? '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg>' : n ? n : ''}</span></span>`; }).join('');
-  const wOpen = chWeeklyOpen(), wDone = s.weekly[isoWeek()], wt = chWeeklyTask(pid);
+  const wk = [...Array(7)].map((_, i) => { const d = new Date(mon.getTime() + i * 864e5), k = dayKey(d.getTime()), dd = s.days[k], n = dd ? Object.keys(dd.done || {}).length : 0, trained = (s.train || {})[k], today = k === dayKey(), future = d > now && !today;
+    return `<span class="wd ${today ? 'today' : ''}"><span class="wdl">${'MDMDFSS'[i]}</span><span class="wdd ${trained ? 'full' : future ? 'fut' : ''}">${trained ? '<svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg>' : ''}</span></span>`; }).join('');
   const items = plan.tasks.map(tk => { const dn_ = day.done[tk.i]; const t = dn_ && dn_.text ? Object.assign({}, tk, { text: dn_.text, p: Object.assign({}, tk.p, { tier: dn_.tier, eased: false }) }) : tk; return { key: String(tk.i), type: tk.type, t, done: !!dn_, tried: !!day.tried[tk.i] }; });
-  if (wOpen) items.push({ key: 'w', type: 'leg', t: wt, done: !!wDone, tried: false });
   if (!items.some(x => x.key === chSel)) chSel = (items.find(x => !x.done) || items[0]).key;
   const sel = items.find(x => x.key === chSel);
-  const SHORT = { score: 'Scoring', hit: 'Triple', hitv: 'Triple', alt: 'Triple', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: 'Woche' };
+  const SHORT = { score: 'Scoring', hit: 'Triple', hitv: 'Triple', alt: 'Triple', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: '501' };
   const circles = items.map(x => `<button class="chc ${x.done ? 'done' : x.tried ? 'tried' : ''} ${x.key === chSel ? 'sel' : ''}" data-chsel="${x.key}" style="--ac:${CH_COL[x.type]}" aria-pressed="${x.key === chSel}" aria-label="${CH_AREA[x.type]}${x.done ? ', geschafft' : ''}"><span class="chcd">${chIcon(x.type, 26)}${x.done ? '<span class="chck"><svg width="11" height="11" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg></span>' : ''}</span><span class="chcl">${SHORT[x.type]}</span></button>`).join('');
-  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><b>${sel.done && sel.key === 'w' ? 'Diese Woche geschafft' : esc(sel.t.text)}</b></span>${sel.done && sel.key === 'w' ? '' : `<button class="chgo" ${sel.key === 'w' ? 'data-chweek="1"' : `data-chtask="${sel.key}"`}>${sel.done ? 'Nochmal' : sel.tried ? 'Neuer Versuch' : 'Starten'}</button>`}</div>`;
+  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><b>${esc(sel.t.text)}</b></span><button class="chgo" data-chtask="${sel.key}">${sel.done ? 'Nochmal' : sel.tried ? 'Neuer Versuch' : 'Starten'}</button></div>`;
   return `<div class="card chal2">
     <div class="chhead">
-      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE</span><b class="chtitle">${esc(plan.title)}</b></span>
+      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}</span><b class="chtitle">${esc(plan.title)}</b></span>
         <span class="chring" role="img" aria-label="Level ${lv}, ${s.xp} von ${hi} XP"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="#F5C542" stroke-width="5" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${lv}</b></span></div>
       <div class="chweek">${wk}</div>
-      <div class="chmeta"><span>${streak ? `<b>${streak}</b> ${streak === 1 ? 'Tag' : 'Tage'} Serie` : 'Starte heute deine Serie'}</span><button class="chinfo" data-chinfo="1" aria-label="So funktionieren die Challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+      <div class="chmeta"><span>Diese Woche <b>${Math.min(3, chWeekDays(s))}/3</b> Trainingstage</span>${chWeekStreak(s) ? `<span><b>${chWeekStreak(s)}</b> ${chWeekStreak(s) === 1 ? 'Woche' : 'Wochen'} Serie</span>` : ''}<button class="chinfo" data-chinfo="1" aria-label="So funktionieren die Challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
     </div>
     <div class="chbody"><div class="chcircles">${circles}</div>${detail}</div>
   </div>`;
 }
 function chInfo() {
   openSheet(`<b style="font-size:20px">So funktionieren die Challenges</b>
-    <span><b>Jeden Tag 3 Aufgaben</b> (je 3–5 Minuten): Scoring, Präzision (Triple oder Doppel) und Checkout bzw. Druck. Du kannst sie einzeln spielen, in beliebiger Reihenfolge.</span>
-    <span><b>Die Woche baut auf:</b> Mo T20 finden · Di T20 wiederholen · Mi Wechsel T20/T19 · Do Doppel unter Druck · Fr Rundlauf T20/T19/T18 · Sa Kalt bleiben · So Wochenabschluss. Von Freitag bis Sonntag gibt es zusätzlich die <b>Wochen-Challenge</b>: ein 501 mit Dart-Limit.</span>
+    <span><b>Etappen statt Wochentage:</b> ${CH_STAGES.map((x, i) => `${i + 1}. ${x.title}`).join(' · ')}. Du machst immer dort weiter, wo du aufgehört hast – nichts verfällt, wenn du mal nicht spielst.</span>
+    <span><b>Pro Trainingstag eine Etappe</b> mit 3 Aufgaben (je 3–5 Minuten), in beliebiger Reihenfolge. Sobald du alle drei gespielt hast, öffnet sich beim nächsten Trainingstag die nächste Etappe. Die letzte Etappe endet mit einem 501 mit Dart-Limit, danach beginnt eine neue Runde.</span>
     <span><b>Schwierigkeit passt sich an</b>, getrennt pro Aufgabenart: geschafft → schwerer (klar geschafft → zwei Stufen), knapp verfehlt → gleiche Stufe mit mehr Versuchen, deutlich verfehlt → leichter.</span>
-    <span><b>XP und Level:</b> Spielen +10, Ziel geschafft +25, Bestleistung +10, Tagespaket komplett +30, Wochen-Challenge +100. Mit dem Level schaltest du Scheiben, Hintergründe und Walk-ons im Spieler-Thema frei.</span>
-    <span><b>Serie:</b> Jeder Tag mit mindestens einer gespielten Aufgabe zählt. Ein Pausentag pro Woche ist erlaubt, ohne dass die Serie reißt.</span>
-    <span><b>Awards</b> in Bronze, Silber und Gold: ${CH_AWARDS.map(a => a.name).join(', ')}. Höhere Stufen gibt es für schwerere Aufgaben, nicht nur für mehr Wiederholungen.</span>
-    <span class="small mut">Die Tages-Challenge gilt für den App-Besitzer. Wer das ist, legst du unter Einstellungen fest.</span>
+    <span><b>Wochenziel:</b> 3 Trainingstage pro Woche. Erreichst du es Woche für Woche, wächst deine Serie – ein Wochenende unterwegs schadet nicht.</span>
+    <span><b>XP und Level:</b> Spielen +10, Ziel geschafft +25, Bestleistung +10, Etappe komplett +30, Abschluss-501 +100. Mit dem Level schaltest du Scheiben, Hintergründe und Walk-ons frei.</span>
+    <span><b>Awards</b> in Bronze, Silber und Gold, u. a. für 5, 10 und 20 Trainingstage am Stück: ${CH_AWARDS.map(a => a.name).join(', ')}.</span>
+    <span class="small mut">Die Tages-Challenge gilt für den App-Besitzer (Einstellungen).</span>
     <button class="big-btn" data-dclose="1">Verstanden</button>`, (sh) => sh.onclick = (e) => { if (e.target.closest('[data-dclose]')) closeSheet(); });
 }
 function chAwardsHtml(pid) {
@@ -4014,7 +4028,6 @@ document.addEventListener('click', (e) => {
   const pp = e.target.closest('[data-owner]'); if (pp) { store.settings.owner = pp.dataset.owner; persist(); renderHome(); return; }
   const cs = e.target.closest('[data-chsel]'); if (cs) { chSel = cs.dataset.chsel; $('dailyBox').innerHTML = chHomeHtml(); return; }
   const tk = e.target.closest('[data-chtask]'); if (tk) { const pid = chPid(); chStart(pid, chToday(pid).tasks[Number(tk.dataset.chtask)]); return; }
-  const wk = e.target.closest('[data-chweek]'); if (wk) { const pid = chPid(); chStart(pid, chWeeklyTask(pid)); return; }
 });
 
 // ===== UI =====
