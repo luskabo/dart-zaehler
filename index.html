@@ -110,10 +110,12 @@ h2{margin:0;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.02em
 @media (min-width:700px){.mgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 .quick{position:relative;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--dark);color:var(--onDark);border-radius:24px;text-align:left;width:100%}
 .quick .small{opacity:.75}
+.actions .go{flex-direction:column;gap:0}.go .nsub{display:block;font-size:11px;font-weight:500;opacity:.75;line-height:1.1}
+.apphead{display:flex;align-items:center;gap:12px;padding-top:4px}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
 <section class="view withtabs" id="home">
-  <div><div class="mut small">Dart-Zähler</div><h1>Spielen</h1></div>
+  <div class="apphead"><span class="aic" id="appIcon" aria-hidden="true"></span><div><h1>Dart-Zähler</h1><div class="sub" id="homeSub">Spielen</div></div></div>
   <div id="resumeBox"></div>
   <div id="quick"></div>
   <h2>ALLE SPIELARTEN</h2>
@@ -1267,7 +1269,10 @@ const modeName = { S: 'Straight', D: 'Double', M: 'Master' };
 function segLabel(name) { return name === '–' ? '' : name; }
 
 // =================== HOME ===================
+const APP_ICON = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="0" fill="#E3A83C"/><g transform="translate(50 50) scale(0.82) translate(-55 -55)"><circle cx="50" cy="50" r="34" fill="#FFF8EC"/><circle cx="50" cy="50" r="34" fill="none" stroke="#2B2522" stroke-width="3.4000000000000004"/><circle cx="50" cy="50" r="17" fill="none" stroke="#2B2522" stroke-width="3.4000000000000004"/><circle cx="50" cy="50" r="5.44" fill="#C8402F"/><g transform="translate(51 49) rotate(-135)"><path d="M0 0 L-16 -1 L-16 1Z" fill="#8A929C"/><rect x="-33" y="-2.6" width="17" height="5.2" fill="#B8B0A6"/><rect x="-33" y="-2.6" width="3" height="5.2" fill="#2B2522"/><rect x="-40" y="-1" width="7.000000000000001" height="2" fill="#2B2522"/><path d="M-37 0 L-43 -11 L-51 -11 L-49 0Z" fill="#C8402F"/><path d="M-37 0 L-43 11 L-51 11 L-49 0Z" fill="#FFF8EC"/></g></g></svg>';
 function renderHome() {
+  if ($('appIcon') && !$('appIcon').innerHTML) $('appIcon').innerHTML = APP_ICON;
+  { const h = new Date().getHours(); $('homeSub').textContent = (h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend') + ' · Zeit für ein Spiel'; }
   const s = store.settings;
   // resume
   $('resumeBox').innerHTML = match && !match.over ? `<button class="card resume" id="resumeBtn">
@@ -1538,6 +1543,7 @@ function launch(mode, players, force) {
   if (!store.seenRules[mode]) { store.seenRules[mode] = 1; persist(); setTimeout(() => { const el = document.createElement('div'); el.className = 'toast hint'; el.innerHTML = `Regeln oben unter ${INFO_I}`; document.body.appendChild(el); setTimeout(() => el.remove(), 3200); }, 700); }
 }
 function startMatch(players) {
+  $('heard').textContent = '';
   const s = store.settings;
   let teams = null, sides = players;
   if (s.teams && players.length >= 4 && players.length % 2 === 0) {
@@ -2136,7 +2142,7 @@ function renderMatch() {
   if (!btns.length || boardSize !== boardGeometry(match.players.length > 1 ? 495 : 460) || !$('board').children.length) renderBoard();
   renderLive();
   $('undoBtn').disabled = !undoStack.length;
-  $('nextBtn').textContent = match.visit.length && match.visit.length < 3 ? 'Weiter (Rest daneben)' : 'Weiter';
+  $('nextBtn').innerHTML = match.visit.length && match.visit.length < 3 ? 'Weiter<small class="nsub">Rest daneben</small>' : 'Weiter';
 }
 function undo() {
   preSp = null;
@@ -2285,6 +2291,7 @@ function markSvg(n, color) {
 const crCur = () => cr.players[cr.cur];
 function crSnap() { crUndoStack.push(JSON.stringify(cr)); if (crUndoStack.length > 300) crUndoStack.shift(); }
 function startCricket(players) {
+  $('crHeard').textContent = '';
   const s = store.settings;
   const v = s.cricketVar || (s.cut ? 'cut' : 'std');
   cr = newCricket({ legsToWin: s.legsToWin, cut: v === 'cut', tactics: v === 'tactics' }, players.slice(0, 4));
@@ -2915,8 +2922,11 @@ function applyCrSpeech(text) {
   if (!r || !cr || cr.over || r.total !== undefined) { h.textContent = `„${text}“ nicht verstanden`; return; }
   if (r.cmd === 'undo') { crUndoFn(); h.textContent = '„Rückgängig“'; return; }
   if (r.cmd === 'next') { $('crNext').click(); return; }
-  h.textContent = `„${text}“ → ${r.darts.map(d => d.m === 0 ? '0' : dn(segOf(d.m, d.n).name)).join(' · ')}`;
-  for (const d of r.darts) { if (!cr || cr.over) break; crHit(d.m, d.n); }
+  const free = 3 - cr.visit.length;
+  if (free <= 0) { h.textContent = `„${text}“ – Aufnahme ist schon voll`; return; }
+  const ds = r.darts.slice(0, free);
+  h.textContent = `„${text}“ → ${ds.map(d => d.m === 0 ? '0' : dn(segOf(d.m, d.n).name)).join(' · ')}${r.darts.length > free ? ' (Rest ignoriert)' : ''}`;
+  for (const d of ds) { if (!cr || cr.over) break; crHit(d.m, d.n); }
 }
 function applySpeech(text) {
   if (!$('cricket').hidden) return applyCrSpeech(text);
@@ -2925,14 +2935,17 @@ function applySpeech(text) {
   if (r.cmd === 'undo') { undo(); $('heard').textContent = '„Rückgängig“'; return; }
   if (r.cmd === 'next') { $('nextBtn').click(); return; }
   if (r.total !== undefined) {
-    if (match.visit.length) commitNow();
+    if (match.visit.length) { $('heard').textContent = `„${text}“ – Summe nur vor dem ersten Dart`; return; }
     $('heard').textContent = `„${text}“ → ${r.total}`;
     if (r.total === match.restStart) { const d = [1, 2, 3].find(k => canFinish(r.total, k, match.cfg.outMode)) || 3; snapshot(); const ev = enterTotal(match, r.total, d); saveLocal(); handle(ev); }
     else submitTotal(r.total);
     return;
   }
-  $('heard').textContent = `„${text}“ → ${r.darts.map(d => d.m === 0 ? '0' : dn(segOf(d.m, d.n).name)).join(' · ')}`;
-  for (const d of r.darts) { if (!match || match.over) break; hit(d.m, d.n); if (legEvent) break; }
+  const free = 3 - match.visit.length;
+  if (match.visit.length >= 3 || free <= 0) { $('heard').textContent = `„${text}“ – Aufnahme ist schon voll`; return; }
+  const ds = r.darts.slice(0, free);
+  $('heard').textContent = `„${text}“ → ${ds.map(d => d.m === 0 ? '0' : dn(segOf(d.m, d.n).name)).join(' · ')}${r.darts.length > free ? ' (Rest ignoriert)' : ''}`;
+  for (const d of ds) { if (!match || match.over) break; hit(d.m, d.n); if (legEvent) break; }
 }
 function micClick() {
   if (!dict) return;
