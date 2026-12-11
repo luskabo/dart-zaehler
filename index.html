@@ -3414,7 +3414,7 @@ async function showShare(render, name, text, after, photo) {
   const url = canvas.toDataURL('image/jpeg', .9);
   openSheet(`<b style="font-size:20px">Teilen</b>
     <img src="${url}" alt="Vorschau" style="width:100%;max-height:46vh;object-fit:contain;border-radius:16px;background:var(--soft)">
-    <div class="xbtns"><button class="ghost-btn" data-sh="photo">${photo ? 'Anderes Foto' : '+ Foto hinzufügen'}</button>${photo ? '<button class="ghost-btn" data-sh="nophoto">Ohne Foto</button>' : ''}</div>
+    <div class="xbtns"><button class="ghost-btn" data-sh="photo" data-cam="1">Foto aufnehmen</button><button class="ghost-btn" data-sh="photo">Aus Galerie</button>${photo ? '<button class="ghost-btn" data-sh="nophoto">Ohne Foto</button>' : ''}</div>
     <button class="big-btn" data-sh="share">Teilen …</button>
     <a class="ghost-btn" data-sh="dl" href="${url}" download="${name}.jpg" style="background:var(--soft);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)">Bild speichern</a>
     <button class="ghost-btn" data-sh="close">Schließen</button>`, (sh) => sh.onclick = async (e) => {
@@ -3422,7 +3422,7 @@ async function showShare(render, name, text, after, photo) {
     if (b.dataset.sh === 'close') { closeSheet(); if (after) after(); return; }
     if (b.dataset.sh === 'nophoto') { showShare(render, name, text, after, null); return; }
     if (b.dataset.sh === 'photo') {
-      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if (b.dataset.cam) inp.setAttribute('capture', 'environment');
       inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; const im = await loadPhoto(f); if (im) showShare(render, name, text, after, im); else toast('Foto konnte nicht geladen werden', '#C8402F'); };
       inp.click(); return;
     }
@@ -3674,8 +3674,13 @@ async function newsLoad(k) {
     if (!its.length) throw new Error('feed');
     return its.map(n => ({ title: n.querySelector('title')?.textContent, link: n.querySelector('link')?.textContent, src: n.querySelector('source')?.textContent || '', at: Date.parse(n.querySelector('pubDate')?.textContent || '') }));
   };
+  const viaOwn = async () => {
+    const r = await fetch('news.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-store' });
+    if (!r.ok) throw new Error('none'); const j = await r.json(), arr = j[k] || [];
+    if (!arr.length) throw new Error('empty'); return arr.map(it => ({ title: it.t, link: it.link, src: it.src, at: it.at }));
+  };
   try {
-    let raw; try { raw = await viaJson(); } catch (e1) { raw = await viaXml(); }
+    let raw; try { raw = await viaOwn(); } catch (e0) { try { raw = await viaJson(); } catch (e1) { raw = await viaXml(); } }
     const items = raw.slice(0, 10).map(clean);
     try { localStorage.setItem('dznews:' + k, JSON.stringify({ at: Date.now(), items })); } catch (e) { }
     return items;
