@@ -4525,6 +4525,8 @@ function renderHome() {
     + tg('sounds', 'Töne und Vibration')
     + tg('turnJingle', 'Jingle bei Spielerwechsel')
     + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Spielt eine kurze Version des Walk-on-Sounds, wenn ein Spieler dran ist. Den Walk-on wählt jeder im Spieler-Thema.</span>`
+    + tg('callName', 'Namen beim Spielerwechsel ansagen')
+    + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Der Caller ruft den Spieler auf, der jetzt dran ist, bzw. „Lukas, du brauchst 81“. Aus: nur „You require 81“.</span>`
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Klangpaket</span><div class="seg">${Object.entries(PACKS).map(([k, p]) => `<button data-pack="${k}" aria-pressed="${(s.soundPack || 'electro') === k}">${p.name}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Antippen spielt die fünf Töne nacheinander: Single, Double, Triple, Bull, Bullseye. Sanft klingt wie eine Marimba, Holz wie ein kurzer Klick.</span></div>`
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Kachel-Design</span><div class="seg"><button data-tstyle="flat2" aria-pressed="${tStyle() === 'flat2'}">Standard</button><button data-tstyle="classic" aria-pressed="${tStyle() === 'classic'}">Verlauf</button><button data-tstyle="flat" aria-pressed="${tStyle() === 'flat'}">Bunt</button></div></div>`
     + tg('celebrate', 'Feiern bei 180, High Finish & Co.');
@@ -4958,7 +4960,8 @@ function sayNextCall() {
   const fin = r <= 170 && canFinish(r, 3, match.cfg.outMode) && match.opened[p];
   if (match.players.length > 1) turnJingle(thrower(match));
   const tid = thrower(match);
-  if (fin) callv('hi', [{ name: tid }, 'CALL_YOU_REQUIRE', { score: r }], `${nm}, du brauchst ${r}.`); else if (match.players.length > 1) callv('', [{ name: tid }], `${nm}.`);
+  const cn = store.settings.callName !== false;
+  if (fin) callv('hi', cn ? [{ name: tid }, 'CALL_YOU_REQUIRE', { score: r }] : ['CALL_YOU_REQUIRE', { score: r }], cn ? `${nm}, du brauchst ${r}.` : `Du brauchst ${r}.`); else if (match.players.length > 1 && cn) callv('', [{ name: tid }], `${nm}.`);
 }
 function afterVisitSwitch(delay) {
   // no full-screen flash: the background follows the player; just a soft pulse on the card
@@ -5566,7 +5569,7 @@ function crHandle(ev) {
     if (ev.marks >= 5) { if (ev.marks >= 7 && store.settings.celebrate) rainConfetti([P(ev.player).color, '#F5C542', '#FFFFFF'], 28); toast(ev.marks === 9 ? '9 Marks – Volle Ladung!' : ev.marks + ' Marks!', P(ev.player).color); sfx.ton(); }
     if (ev.marks === 9) callv('hi', ['EV_NINE_MARKS'], 'Nine marks!', 'en'); else if (ev.marks) callv('', [{ score: ev.marks }, 'EV_MARKS'], `${ev.marks} Marks.`);
     if (cr.players.length > 1) {
-      turnJingle(crCur()); callv('', [{ name: crCur() }], `${P(crCur()).name}.`);
+      turnJingle(crCur()); if (store.settings.callName !== false) callv('', [{ name: crCur() }], `${P(crCur()).name}.`);
     }
     return;
   }
@@ -5766,7 +5769,7 @@ function ptHandle(ev) {
 function afterPtSwitch() {
   if (!pt || pt.over || pt.players.length < 2) return;
   const p = P(ptCurP());
-  turnJingle(p.id); callv('', [{ name: p.id }], `${p.name}.`);
+  turnJingle(p.id); if (store.settings.callName !== false) callv('', [{ name: p.id }], `${p.name}.`);
   setTimeout(() => { const c = $('ptAct'); if (c) c.animate([{ transform: 'scale(.97)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'ease-out' }); }, 0);
 }
 function ptTable() {
@@ -6621,7 +6624,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 46, APP_DATE = '12.12.2026';
+const APP_VERSION = 47, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7375,6 +7378,7 @@ medal = function (b, ok, size) {
     <text x="${size / 2}" y="${size / 2 + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${ok ? '#fff' : 'var(--mut)'}" font-family="inherit">${esc(b.icon)}</text></svg>`;
 };
 shineMedal = function (b, size) { return medal(b, true, size); };
+if (store.settings.callName === undefined) { store.settings.callName = true; persist(); }
 // migrate removed walk-ons
 for (const pl of store.roster) if (pl.walk === 'gong' || pl.walk === 'drums') { pl.walk = pl.walk === 'drums' ? 'fill' : 'riff'; persist(); }
 // keep scroll position when theme / profile sheets re-render
