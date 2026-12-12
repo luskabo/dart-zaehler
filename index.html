@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 78, APP_DATE = '12.12.2026';
+const APP_VERSION = 79, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7936,7 +7936,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rxm]'); if (!b || !tr || tr.k !== 'reflex') return;
   const m = Number(b.dataset.rxm); if (m === tr.mode) return;
   const go = () => { store.settings.rxMode = m; persist(); clearInterval(tr.tick); tr.token = 0; startTr('reflex'); };
-  if (tr.round > 1 || tr.live || (tr.thrown && tr.thrown.length)) return trConfirm(`Zu „${m === 1 ? 'Letzter Dart' : 'Ganzer Weg'}“ wechseln?`, 'Das laufende Training wird abgebrochen und neu gestartet.', 'Wechseln und neu starten', go);
+  if (tr.round > 1 || tr.live || (tr.thrown && tr.thrown.length)) return trConfirm(`Zu „${m === 1 ? 'Letzter Dart' : 'Ganzer Weg'}“ wechseln?`, 'Das laufende Training wird beendet und neu gestartet.', 'Wechseln und neu starten', go);
   go();
 });
 (() => {
@@ -8057,7 +8057,7 @@ function trConfirm(title, text, yes, onYes) {
 const trRunning = () => tr && (tr.k === 'reflex' || tr.k === 'cow') && (tr.round > 1 || (tr.thrown && tr.thrown.length) || tr.live);
 const _trBackOrig = $('trBack').onclick;
 $('trBack').onclick = () => {
-  if (trRunning()) return trConfirm('Training abbrechen?', 'Das Ergebnis dieser Runde wird nicht gespeichert.', 'Abbrechen', () => { clearInterval(tr.tick); tr.token = 0; tr = null; renderTrain(); });
+  if (trRunning()) return trConfirm('Training beenden?', 'Das Ergebnis dieses Trainings wird nicht gespeichert.', 'Beenden', () => { clearInterval(tr.tick); tr.token = 0; tr = null; renderTrain(); });
   if (tr) clearInterval(tr.tick);
   return _trBackOrig();
 };
@@ -8148,7 +8148,7 @@ Object.assign(AW_COL, { bogey: '#8F5A2F', mem: '#2F7D6A', restk: '#4F6D8F' });
 const _trRunOld = trRunning;
 // extend running check and back label to the new head trainings
 $('trBack').onclick = (function (orig) { return () => {
-  if (tr && KOPF.has(tr.k) && tr.round >= 1) return trConfirm('Training abbrechen?', 'Das Ergebnis dieser Runde wird nicht gespeichert.', 'Abbrechen', () => { clearInterval(tr.tick); tr.token = 0; tr = null; renderTrain(); });
+  if (tr && KOPF.has(tr.k) && tr.round >= 1) return trConfirm('Training beenden?', 'Das Ergebnis dieses Trainings wird nicht gespeichert.', 'Beenden', () => { clearInterval(tr.tick); tr.token = 0; tr = null; renderTrain(); });
   if (tr) { clearInterval(tr.tick); tr.token = 0; tr = null; renderTrain(); return; }
   return orig();
 }; })($('trBack').onclick);
