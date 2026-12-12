@@ -3696,10 +3696,10 @@ const NEWS_FEEDS = {
 };
 const newsOk = (k, src) => { const s = (src || '').toLowerCase().trim(); return NEWS_NAMES[k].some(n => s === n || s.startsWith(n + ' ') || s.startsWith(n + ' -')); };
 let newsMore = false, newsBusy = {};
-function newsCache(k) { try { return JSON.parse(localStorage.getItem('dznews:' + k) || 'null'); } catch (e) { return null; } }
+function newsCache(k) { try { return JSON.parse(localStorage.getItem('dznews2:' + k) || 'null'); } catch (e) { return null; } }
 async function newsLoad(k) {
   const c = newsCache(k);
-  if (c && Date.now() - c.at < 60 * 60e3) return c.items;
+  if (c && Date.now() - c.at < 30 * 60e3) return c.items;
   if (newsBusy[k]) return c ? c.items : null; newsBusy[k] = true;
   const clean = (it) => { let t = it.title || '', src = it.src || ''; const i = t.lastIndexOf(' - '); if (i > 0) { src = src || t.slice(i + 3); t = t.slice(0, i); } return { t, src, link: it.link, at: it.at || Date.now() }; };
   const viaJson = async () => {
@@ -3720,8 +3720,8 @@ async function newsLoad(k) {
   };
   try {
     let raw; try { raw = await viaOwn(); } catch (e0) { raw = (await viaJson()).filter(it => { const t = it.title || '', i = t.lastIndexOf(' - '); return newsOk(k, i > 0 ? t.slice(i + 3) : it.src); }); if (!raw.length) throw new Error('empty'); }
-    const items = raw.slice(0, 10).map(clean);
-    try { localStorage.setItem('dznews:' + k, JSON.stringify({ at: Date.now(), items })); } catch (e) { }
+    const items = raw.filter(it => it && it.title).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 12).map(clean);
+    try { localStorage.setItem('dznews2:' + k, JSON.stringify({ at: Date.now(), items })); } catch (e) { }
     return items;
   } catch (e) { return c ? c.items : null; } finally { newsBusy[k] = false; }
 }
@@ -3744,7 +3744,7 @@ async function renderNews() {
 }
 document.addEventListener('click', (e) => {
   const n = e.target.closest('[data-news]'); if (n) { store.settings.newsLang = n.dataset.news; newsMore = false; persist(); renderNews(); return; }
-  const nr = e.target.closest('[data-newsretry]'); if (nr) { try { localStorage.removeItem('dznews:' + (store.settings.newsLang || 'de')); } catch (er) { } renderNews(); return; }
+  const nr = e.target.closest('[data-newsretry]'); if (nr) { try { localStorage.removeItem('dznews2:' + (store.settings.newsLang || 'de')); } catch (er) { } renderNews(); return; }
   const m = e.target.closest('[data-newsmore]'); if (m) { newsMore = !newsMore; renderNews(); return; }
   const x = e.target.closest('[data-x]'); if (x) { extrasClick(x); return; }
   const bt = e.target.closest('[data-bot]'); if (bt) { toggleBot(bt.dataset.bot); return; }
@@ -6593,7 +6593,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile, importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome, packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 32, APP_DATE = '12.12.2026';
+const APP_VERSION = 33, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();

@@ -26,7 +26,7 @@ jobs:
           }
           LANG = {'de': 'hl=de&gl=DE&ceid=DE:de', 'int': 'hl=en-GB&gl=GB&ceid=GB:en'}
           def feed(k):
-              q = 'darts (' + ' OR '.join('site:' + d for d in SITES[k]) + ')'
+              q = 'darts when:7d (' + ' OR '.join('site:' + d for d in SITES[k]) + ')'
               return 'https://news.google.com/rss/search?q=' + urllib.parse.quote(q) + '&' + LANG[k]
           FEEDS = {k: feed(k) for k in SITES}
           def allowed(k, url):
@@ -54,11 +54,14 @@ jobs:
                           at = int(parsedate_to_datetime(it.findtext('pubDate')).timestamp() * 1000)
                       except Exception:
                           at = out['at']
+                      if any(x['t'].lower() == t.lower() for x in items):
+                          continue
                       items.append({'t': t, 'src': src, 'link': (it.findtext('link') or '').strip(), 'at': at})
-                      if len(items) >= 10:
-                          break
               except Exception as e:
                   print('Feed', k, 'fehlgeschlagen:', e)
+              items.sort(key=lambda x: -x['at'])
+              fresh = [x for x in items if out['at'] - x['at'] < 7 * 864e5]
+              items = (fresh if len(fresh) >= 3 else items)[:15]
               out[k] = items or old.get(k, [])
           if all(out[k] == old.get(k) for k in FEEDS) and old.get('at'):
               out['at'] = old['at']
