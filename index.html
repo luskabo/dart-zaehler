@@ -180,6 +180,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 #trBody .chips .pav,#statsBody > .chips .pav{width:30px!important;height:30px!important;font-size:14px!important}#trBody .chips .chip,#statsBody > .chips .chip{min-height:44px;padding-left:6px}
 .bulloff{position:fixed;inset:0;z-index:70;background:var(--pbg,var(--bg));overflow:auto}.bo{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}.bohead{display:flex;align-items:center;gap:10px;color:#fff;border-radius:16px;padding:10px 14px;font-size:17px}.bosvg{width:min(86vw,360px);align-self:center;touch-action:manipulation;cursor:pointer}.borows{display:flex;flex-direction:column;gap:6px}
 .mgrid.flat:not(.flat2) .mtile .ill,.tgrid .mtile.ttile:not(.f2) .ill{inset:auto;left:8%;right:8%;top:4px;height:54%}.mgrid.flat:not(.flat2) .mtile .ill svg,.tgrid .mtile.ttile:not(.f2) .ill svg{width:100%;height:100%;transform:scale(1.55);transform-origin:50% 42%}
+.shine{display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--bc),0 6px 14px color-mix(in srgb,var(--bc) 35%,transparent)}.vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vcell,.bc{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:none;padding:4px 0}.vcell b{font-size:13px;line-height:1.2}.nxt{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 10px;width:100%}.prog2{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.prog2 i{display:block;height:100%}.prog2.sm{width:40px;height:4px}.bcat{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--line)}.bgrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}.bc span{font-size:11px;line-height:1.2;font-weight:700}.bc.off .medal{opacity:.55}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -6609,7 +6610,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 42, APP_DATE = '12.12.2026';
+const APP_VERSION = 43, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7312,6 +7313,43 @@ addYear = function (pid, at, won, s, opp) {
   for (const p of store.roster) { const have = store.badges[p.id] = store.badges[p.id] || {}; for (const b of badgeList(p.id)) if (b.ok && b.id.startsWith('b_') && !have[b.id]) have[b.id] = Date.now(); }
   store.settings.beginBadges = 1; persist();
 })();
+// =================== BADGE SHOWCASE + CATEGORIES ===================
+const BADGE_CATS = [
+  ['Einstieg', (id) => id.startsWith('b_')],
+  ['Scoring', (id) => ['first180', 't180x10', 'ton50'].includes(id)],
+  ['Finish', (id) => ['hf', 'co170', 'bullfinish', 'madhouse', 'co40', 'leg15', 'leg9'].includes(id)],
+  ['Besondere Würfe', (id) => ['wasch', 'shanghai', 'tribull'].includes(id)],
+  ['Ausdauer', (id) => ['wins10', 'darts1000'].includes(id)],
+  ['Training & Cricket', () => true]
+];
+function whenTxt(t) { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? 'heute' : d === 1 ? 'gestern' : new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + '.'; }
+function restTxt(b) { const n = Math.max(0, Math.ceil(b.goal - b.cur)); if (b.goal === 1) return 'noch offen'; return `noch ${String(n).replace('.', ',')}`; }
+function shineMedal(b, size) { return `<span class="shine" style="--bc:${b.col}">${medal(b, true, size)}</span>`; }
+function badgeCardHtml(pid) {
+  const bl = badgeList(pid), have = (store.badges || {})[pid] || {}, got = bl.filter(b => b.ok);
+  const recent = got.filter(b => have[b.id]).sort((a, b) => have[b.id] - have[a.id]).slice(0, 3);
+  const next = bl.filter(b => !b.ok && b.cur > 0).sort((a, b) => b.cur / b.goal - a.cur / a.goal).slice(0, 2);
+  const used = new Set(); const cats = BADGE_CATS.map(([n, f]) => { const l = bl.filter(b => !used.has(b.id) && f(b.id)); l.forEach(b => used.add(b.id)); return [n, l]; }).filter(([, l]) => l.length);
+  return `<div style="display:flex;justify-content:space-between;align-items:baseline"><b>Abzeichen</b><span class="small mut">${got.length} von ${bl.length}</span></div>
+    ${recent.length ? `<span class="small mut" style="font-weight:700">ZULETZT VERDIENT</span><div class="vit">${recent.map(b => `<button class="vcell" data-bdg="${b.id}">${shineMedal(b, 60)}<b>${esc(b.name)}</b><span class="small mut">${whenTxt(have[b.id])}</span></button>`).join('')}</div>` : ''}
+    ${next.length ? `<span class="small mut" style="font-weight:700">ALS NÄCHSTES</span>${next.map(b => `<button class="nxt" data-bdg="${b.id}">${medal(b, false, 40)}<span style="flex:1;display:flex;flex-direction:column;gap:4px;text-align:left"><span><b>${esc(b.name)}</b> <span class="small mut">· ${restTxt(b)}</span></span><span class="prog2"><i style="width:${Math.min(100, Math.round(b.cur / b.goal * 100))}%;background:${b.col}"></i></span></span></button>`).join('')}` : ''}
+    ${cats.map(([n, l]) => { const g = l.filter(b => b.ok).length; return `<div class="bcat"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:14px">${n}</b><span class="small mut">${g} / ${l.length}</span></div><span class="prog2"><i style="width:${Math.round(g / l.length * 100)}%;background:var(--ink)"></i></span>
+      <div class="bgrid4">${l.map(b => `<button class="bc ${b.ok ? '' : 'off'}" data-bdg="${b.id}">${b.ok ? shineMedal(b, 46) : medal(b, false, 46)}<span>${esc(b.name)}</span>${b.ok || b.goal === 1 ? '' : `<span class="prog2 sm"><i style="width:${Math.min(100, Math.round(b.cur / b.goal * 100))}%;background:${b.col}"></i></span>`}</button>`).join('')}</div></div>`; }).join('')}
+    <span class="small mut">Antippen zeigt, wofür es das Abzeichen gibt.</span>`;
+}
+function openBadge(pid, id) {
+  const b = badgeList(pid).find(x => x.id === id), t = ((store.badges || {})[pid] || {})[id]; if (!b) return;
+  openSheet(`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding-top:6px">${b.ok ? shineMedal(b, 84) : medal(b, false, 84)}<b style="font-size:22px">${esc(b.name)}</b><span>${esc(b.desc)}</span>
+    <span class="small mut">${b.ok ? 'Verdient ' + (t ? (whenTxt(t) === 'heute' || whenTxt(t) === 'gestern' ? whenTxt(t) : 'am ' + whenTxt(t)) : '') : b.goal > 1 ? `Fortschritt: ${String(Math.min(b.cur, b.goal)).replace('.', ',')} von ${String(b.goal).replace('.', ',')}` : 'Noch nicht geschafft'}</span></div>
+    <button class="ghost-btn" data-close style="background:var(--soft)">OK</button>`, (sh) => sh.querySelector('[data-close]').onclick = closeSheet);
+}
+const _renderStatsB = renderStats;
+renderStats = function () {
+  _renderStatsB();
+  const sp = document.querySelector('#statsBody [data-sp][aria-pressed="true"]'), g = document.querySelector('#statsBody .bgrid'); if (!sp || !g) return;
+  const card = g.closest('.card'); card.innerHTML = badgeCardHtml(sp.dataset.sp); card.dataset.bpid = sp.dataset.sp;
+};
+$('statsBody').addEventListener('click', (e) => { const b = e.target.closest('[data-bdg]'); if (!b) return; const c = b.closest('[data-bpid]'); if (c) openBadge(c.dataset.bpid, b.dataset.bdg); });
 Object.assign(window, { badgeList: (x) => badgeList(x), checkBadges: (x) => checkBadges(x), applyTheme, openTheme: (x) => openTheme(x), setTint: (x) => setTint(x), tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
 renderHome();
 
