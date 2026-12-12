@@ -4526,7 +4526,7 @@ function renderHome() {
     + tg('turnJingle', 'Jingle bei Spielerwechsel')
     + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Spielt eine kurze Version des Walk-on-Sounds, wenn ein Spieler dran ist. Den Walk-on wählt jeder im Spieler-Thema.</span>`
     + tg('callName', 'Namen beim Spielerwechsel ansagen')
-    + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Der Caller ruft den Spieler auf, der jetzt dran ist, bzw. „Lukas, du brauchst 81“. Aus: nur „You require 81“.</span>`
+    + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Der Caller ruft den Spieler auf, der jetzt dran ist, bzw. „Lukas, you require 81“. Aus: nur „You require 81“.</span>`
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Klangpaket</span><div class="seg">${Object.entries(PACKS).map(([k, p]) => `<button data-pack="${k}" aria-pressed="${(s.soundPack || 'electro') === k}">${p.name}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Antippen spielt die fünf Töne nacheinander: Single, Double, Triple, Bull, Bullseye. Sanft klingt wie eine Marimba, Holz wie ein kurzer Klick.</span></div>`
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Kachel-Design</span><div class="seg"><button data-tstyle="flat2" aria-pressed="${tStyle() === 'flat2'}">Standard</button><button data-tstyle="classic" aria-pressed="${tStyle() === 'classic'}">Verlauf</button><button data-tstyle="flat" aria-pressed="${tStyle() === 'flat'}">Bunt</button></div></div>`
     + tg('celebrate', 'Feiern bei 180, High Finish & Co.');
@@ -5922,7 +5922,7 @@ $('trBody').addEventListener('click', (e) => {
   if (d.h !== undefined) {
     trUndo.push(JSON.stringify(tr));
     tr.darts++;
-    if (d.h === '1') { tr.hits++; tr.i++; sfx.preview(2); buzz(10); } else sfx.dart(0);
+    if (d.h === '1') { const tgt = TARGETS21[tr.i]; try { sfx.dart(tr.k === 'dbl' ? 2 : 1, tgt); } catch (er) { } tr.hits++; tr.i++; buzz(10); } else sfx.dart(0);
     if (tr.i >= 21) {
       const secs = Math.round((Date.now() - tr.t0) / 1000);
       return trFinish(`${tr.darts} Darts · Quote ${Math.round(tr.hits / tr.darts * 100)} % · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} min`, tr.darts, (a, b2) => a < b2);
@@ -6624,7 +6624,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 47, APP_DATE = '12.12.2026';
+const APP_VERSION = 48, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7075,7 +7075,7 @@ $('trBody').addEventListener('click', (e) => {
   if (!tr) return;
   if (b.dataset.fh === 'u') { if (trUndo.length) { tr = JSON.parse(trUndo.pop()); renderTrain(); } return; }
   trUndo.push(JSON.stringify(tr));
-  if (tr.k === 'focus') { tr.darts++; if (b.dataset.fh === '1') { tr.hits++; sfx.preview(2); buzz(10); } else sfx.dart(0); if (tr.darts >= 30) return focusDone(); }
+  if (tr.k === 'focus') { tr.darts++; if (b.dataset.fh === '1') { tr.hits++; const n = tr.d === 'DB' || tr.d === 'D25' ? 25 : Number(tr.d.slice(1)) || 20; try { sfx.dart(2, n); } catch (er) { } buzz(10); } else sfx.dart(0); if (tr.darts >= 30) return focusDone(); }
   else { tr.n++; if (b.dataset.fh === '1') { tr.hits++; sfx.ton(); } else sfx.bust(); if (tr.n >= 10) return focusDone(); }
   renderTrain();
 });
