@@ -182,6 +182,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .mgrid.flat:not(.flat2) .mtile .ill,.tgrid .mtile.ttile:not(.f2) .ill{inset:auto;left:8%;right:8%;top:4px;height:54%}.mgrid.flat:not(.flat2) .mtile .ill svg,.tgrid .mtile.ttile:not(.f2) .ill svg{width:100%;height:100%;transform:scale(1.55);transform-origin:50% 42%}
 .shine{display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--bc),0 6px 14px color-mix(in srgb,var(--bc) 35%,transparent)}.vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vcell,.bc{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:none;padding:4px 0}.vcell b{font-size:13px;line-height:1.2}.nxt{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 10px;width:100%}.prog2{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.prog2 i{display:block;height:100%}.prog2.sm{width:40px;height:4px}.bcat{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--line)}.bgrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}.bc span{font-size:11px;line-height:1.2;font-weight:700}.bc.off .medal{opacity:.55}
 .bpill{background:var(--dark);color:var(--onDark);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700}.bc.off .medal2{opacity:1}.medal2{display:block;flex:none}
+.itr{background:#2B2522;color:#FFF8EC;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px}.itag{align-self:flex-start;background:#E3A83C;color:#2B2522;border-radius:9px;padding:3px 10px;font-size:12px;font-weight:800}.ihead{display:flex;align-items:center;gap:12px}.imut{color:#C9BBAA;font-size:13px;font-weight:500}.iex{display:flex;align-items:center;gap:10px;background:rgba(255,248,236,.08);border-radius:14px;padding:10px 12px;color:#FFF8EC;width:100%}.iex b{font-size:15px}.iico{width:38px;height:38px;border-radius:50%;background:rgba(255,248,236,.12);display:flex;align-items:center;justify-content:center;flex:none;color:#E3A83C}.igo{background:#E3A83C;color:#2B2522;border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px;flex:none}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -4638,7 +4639,7 @@ const ILL2 = {
 const TR_ICON2 = {
   atc: ILL2.atc,
   dbl: g2Svg(`<circle cx="50" cy="50" r="30" fill="${G2K}"/><circle cx="50" cy="50" r="26" fill="${G2R}"/><circle cx="50" cy="50" r="21" fill="${G2W}"/><circle cx="50" cy="50" r="12" fill="${G2K}"/><circle cx="50" cy="50" r="9" fill="${G2W}"/><circle cx="50" cy="50" r="3.5" fill="${G2R}"/>${fTxt(88, 22, 'D', 16, G2W)}`),
-  bob: g2Svg(`<path d="M16 66 A34 34 0 0 1 84 66" fill="none" stroke="${G2W}" stroke-width="9" stroke-linecap="butt"/><path d="M16 66 A34 34 0 0 1 30 39" fill="none" stroke="${G2K}" stroke-width="9" stroke-linecap="butt"/>${fTxt(50, 72, '27', 26, G2W)}`),
+  bob: g2Svg(`<path d="M16 66 A34 34 0 0 1 84 66" fill="none" stroke="${G2W}" stroke-width="9" stroke-linecap="butt"/><path d="M16 66.6 A34 34 0 0 1 30 39" fill="none" stroke="${G2K}" stroke-width="10.4" stroke-linecap="butt"/>${fTxt(50, 72, '27', 26, G2W)}`),
   rest: g2Svg(`<rect x="18" y="24" width="64" height="50" fill="${G2K}"/>${fTxt(50, 45, '170', 15, G2W)}${g2L('M30 52 H70', G2W, 1.6)}${fTxt(50, 68, '− 60', 13, G2W)}`)
 };
 const WO = (a) => `rgba(255,255,255,${a})`;
@@ -6624,7 +6625,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 48, APP_DATE = '12.12.2026';
+const APP_VERSION = 49, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7020,10 +7021,18 @@ function weakDouble(pid) {
 function coRests(dk) { const n = dk === 'DB' || dk === 'D25' ? 25 : Number(dk.slice(1)); const v = 2 * n; return [v, v + 20, v + 40, v + 57, v + 60].filter(x => x <= 170 && x > 1); }
 function tipHtml(pid) {
   const w = pid && weakDouble(pid); if (!w) return '';
-  const lab = (k) => k === 'DB' || k === 'D25' ? 'Bull' : k;
-  return `<div class="card tip2"><b>${lab(w.weak.k)} ist dein Sorgenkind</b><span class="small mut">${Math.round(w.weak.q * 100)} % Trefferquote, dein bestes Doppel ${lab(w.best.k)} hat ${Math.round(w.best.q * 100)} %.</span>
-    <button class="ghost-btn" data-focus="${w.weak.k}" style="background:var(--soft)">Doppel-Training ${lab(w.weak.k)} · 30 Darts</button>
-    <button class="ghost-btn" data-fco="${w.weak.k}" style="background:var(--soft)">Checkouts über ${lab(w.weak.k)} (${coRests(w.weak.k).slice(0, 3).join(', ')} …)</button></div>`;
+  const lab = (k) => k === 'DB' || k === 'D25' ? 'Bull' : k, k = w.weak.k, q = Math.round(w.weak.q * 100);
+  const bF = (trData(pid, 'focus:' + k) || {}).best, bC = (trData(pid, 'fco:' + k) || {}).best;
+  const r = 30, C = 2 * Math.PI * r;
+  const icoT = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>';
+  const icoC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>';
+  return `<div class="itr">
+    <span class="itag">Individualtraining</span>
+    <div class="ihead"><svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" fill="none" stroke="rgba(255,248,236,.15)" stroke-width="6"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="#E4572E" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * Math.max(.04, w.weak.q)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/><circle cx="38" cy="38" r="23" fill="#FFF8EC"/><text x="38" y="44" text-anchor="middle" font-size="${lab(k).length > 3 ? 14 : 17}" font-weight="800" fill="#2B2522">${lab(k)}</text></svg>
+      <span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:18px;line-height:1.2">${lab(k)} ist dein Sorgenkind</b><span class="imut">Nur ${q} % Treffer. Dein bestes Doppel ${lab(w.best.k)}: ${Math.round(w.best.q * 100)} %</span></span></div>
+    <button class="iex" data-focus="${k}"><span class="iico">${icoT}</span><span style="flex:1;display:flex;flex-direction:column;text-align:left"><b>Doppel-Drill ${lab(k)}</b><span class="imut">30 Darts${bF !== undefined ? ' · Best: ' + bF : ''}</span></span><span class="igo">Starten</span></button>
+    <button class="iex" data-fco="${k}"><span class="iico">${icoC}</span><span style="flex:1;display:flex;flex-direction:column;text-align:left"><b>Checkouts über ${lab(k)}</b><span class="imut">10 Aufgaben · ${coRests(k).slice(0, 3).join(', ')} …${bC !== undefined ? ' · Best: ' + bC : ''}</span></span><span class="igo">Starten</span></button>
+  </div>`;
 }
 const _renderTrainF = renderTrain;
 renderTrain = function () {
@@ -7284,7 +7293,7 @@ renderHome = function () {
   if ($('thmRow')) return;
   const k = [...document.querySelectorAll('#settings .tg > span')].find(s => s.textContent.trim() === 'Kachel-Design'); if (!k) return;
   const m = store.settings.theme || 'auto';
-  k.parentElement.insertAdjacentHTML('beforebegin', `<div class="tg" id="thmRow" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Darstellung</span><div class="seg">${[['auto', 'Wie Handy'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-thm="${v}" aria-pressed="${m === v}">${l}</button>`).join('')}</div></div>`);
+  k.parentElement.insertAdjacentHTML('beforebegin', `<div class="tg" id="thmRow" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Darstellung</span><div class="seg">${[['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-thm="${v}" aria-pressed="${m === v}">${l}</button>`).join('')}</div></div>`);
 };
 applyTheme();
 // =================== ATC ICON (colorful set) ===================
