@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 73, APP_DATE = '12.12.2026';
+const APP_VERSION = 74, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7904,7 +7904,7 @@ function rxNext() {
     countdown(start, () => {
       rxSet('rxMsg', '');
       later(450, () => { tr.thrown.push(d1); rxPin(d1, '#8A929C'); tr.rest -= rxVal(d1); rxChips(); sfx.dart(d1[0] === 'T' ? 3 : 1, +d1.slice(1)); });
-      later(1150, () => { tr.thrown.push(d2); rxPin(d2, '#8A929C'); tr.rest -= rxVal(d2); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); rxSet('rxMsg', 'Rechne den Rest und checke aus!'); clock(); });
+      later(2950, () => { tr.thrown.push(d2); rxPin(d2, '#8A929C'); tr.rest -= rxVal(d2); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); rxSet('rxMsg', 'Rechne den Rest und checke aus!'); clock(); });
     });
   } else {
     const pool = [121, 100, 96, 81, 170, 110, 64, 141, 76, 57, 132, 90, 40, 61, 107, 98, 115, 72, 87, 160];
