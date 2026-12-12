@@ -54,7 +54,7 @@ jobs:
                           at = int(parsedate_to_datetime(it.findtext('pubDate')).timestamp() * 1000)
                       except Exception:
                           at = out['at']
-                      if any(x['t'].lower() == t.lower() for x in items):
+                      if 'dart' not in t.lower() or any(x['t'].lower() == t.lower() for x in items):
                           continue
                       items.append({'t': t, 'src': src, 'link': (it.findtext('link') or '').strip(), 'at': at})
               except Exception as e:
