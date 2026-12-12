@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dart-Zähler</title>
+<title>Steel Dart Counter</title>
 <meta name="theme-color" content="#F7F3EE">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Dart-Zähler">
+<meta name="apple-mobile-web-app-title" content="Steel Dart Counter">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pjs-400.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/pjs-500.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/pjs-600.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/pjs-700.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/pjs-800.woff2) format('woff2')}</style>
 <style>
@@ -113,6 +113,7 @@ h2{margin:0;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.02em
 .chc .chcd{width:66px;height:66px;background:none!important;box-shadow:none!important;filter:none!important;border-radius:50%}.chc .chcd svg{display:block}
 .chc.sel .chcd{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ac)!important}
 .chal2.won .chhead{background:#2F7D4F}.chal2.won .wd.today .wdd{box-shadow:0 0 0 2px #FFF8EC}
+.chgo.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.chtag{align-self:center;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mut)}.chtag.rated{background:#2B2522;color:#FFF8EC}
 .chdone.miss{color:#A3560B;background:#F3E3CC}.shareico{position:absolute;right:16px;top:18px;width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--ink)}#sheet{position:relative}
 .chdone{flex:none;font-size:13px;font-weight:800;color:#2F7D4F;padding:8px 12px;border-radius:12px;background:#E3F1E8}.chlinks{display:flex;justify-content:space-between;gap:10px;padding:0 4px}.chlink{font-size:12px;font-weight:700;color:var(--mut);min-height:30px}.chdet .chtx{gap:2px}
 .infolist{display:flex;flex-direction:column;gap:10px}.infolist span{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:14px;line-height:1.4}.infolist b{font-size:13px}
@@ -141,7 +142,7 @@ h2{margin:0;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.02em
 .chck{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:#2F7D4F;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--card)}
 .chcl{font-size:11px;font-weight:700;color:var(--mut)}.chc.sel .chcl{color:var(--ink)}
 .chdet{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--soft)}
-.chgo{flex:none;padding:10px 16px;border-radius:12px;background:var(--ac);color:#fff;font-weight:800;font-size:14px}
+.chgo{flex:none;white-space:nowrap;padding:10px 16px;border-radius:12px;background:var(--ac);color:#fff;font-weight:800;font-size:14px}
 .chtask{display:flex;align-items:center;gap:12px;padding:10px 6px;border-top:1px solid var(--line);text-align:left;width:100%}.chtask:first-child{border-top:0}
 .chic{width:40px;height:40px;border-radius:12px;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .chk2{font-size:11px;font-weight:700;color:var(--ac);letter-spacing:.02em}.chtask .chtx b{font-size:14px;line-height:1.3;font-weight:600}
@@ -166,11 +167,11 @@ h2{margin:0;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.02em
 body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}body.botturn #actCard::after{content:'Computer wirft …';position:absolute;left:18px;bottom:8px;font-size:12px;font-weight:700;opacity:.85}
 
 .actions .go{flex-direction:column;gap:0}.go .nsub{display:block;font-size:11px;font-weight:500;opacity:.75;line-height:1.1}
-.apphead{display:flex;align-items:center;gap:12px;padding-top:4px}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
+.apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
 <section class="view withtabs" id="home">
-  <div class="apphead"><span class="aic" id="appIcon" aria-hidden="true"></span><div><h1>Dart-Zähler</h1><div class="sub" id="homeSub">Spielen</div></div></div>
+  <div class="apphead"><span class="aic" id="appIcon" aria-hidden="true"></span><h1 class="wm" aria-label="Steel Dart Counter"><span class="wm1"><b>steel</b> dart</span><span class="wm2">c<svg class="wmo" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#FFF8EC" stroke="currentColor" stroke-width="2.2"/><circle cx="13" cy="13" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13" cy="13" r="2.3" fill="#C8402F"/></svg>unter</span></h1><span id="homeSub" hidden></span></div>
   <div id="resumeBox"></div>
   <div id="quick"></div>
   <div id="dailyBox"></div>
@@ -3450,12 +3451,25 @@ async function cardBase(bg, motifSvg, photo) {
     g.fillStyle = gr; g.fillRect(0, 300, 1080, 321);
     const tg = g.createLinearGradient(0, 0, 0, 180); tg.addColorStop(0, 'rgba(0,0,0,.45)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = tg; g.fillRect(0, 0, 1080, 180);
   } else if (motifSvg) { const im = await svgImg(motifSvg); if (im) g.drawImage(im, 0, 0, 1080, 1080); }
-  g.fillStyle = CREAM; g.globalAlpha = .85; g.font = '700 34px "Plus Jakarta Sans", system-ui, sans-serif'; g.fillText('DART-ZÄHLER', 72, 110); g.globalAlpha = 1;
+  drawWordmark(g, 72, 96, 1);
   if (photo) { g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; }
   return { c, g };
 }
 function loadPhoto(file) {
   return new Promise((res) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = u; });
+}
+function drawWordmark(g, x, y, sc) {
+  // small "steel dart" above lowercase "c(bull)unter", semibold, bull raised
+  g.save(); g.font = `700 ${18 * sc}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  g.fillStyle = '#E3A83C'; g.fillText('steel', x + 1 * sc, y - 30 * sc);
+  const sw = g.measureText('steel ').width; g.fillStyle = CREAM; g.fillText('dart', x + 1 * sc + sw, y - 30 * sc);
+  g.font = `600 ${48 * sc}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  const base = y + 14 * sc; g.fillText('c', x, base); const cx = x + g.measureText('c').width + 1 * sc;
+  const r = 13.8 * sc, bx = cx + r, by = base - 16.5 * sc;
+  g.beginPath(); g.arc(bx, by, r, 0, 7); g.fillStyle = CREAM; g.fill(); g.lineWidth = 2.8 * sc; g.strokeStyle = '#2B2522'; g.stroke();
+  g.beginPath(); g.arc(bx, by, r * .47, 0, 7); g.lineWidth = 2.1 * sc; g.stroke(); g.beginPath(); g.arc(bx, by, r * .21, 0, 7); g.fillStyle = '#C8402F'; g.fill();
+  g.fillStyle = CREAM; g.fillText('unter', bx + r + 1.5 * sc, base);
+  g.restore();
 }
 function fitText(g, text, max, size, weight) {
   let s = size; do { g.font = `${weight || 800} ${s}px "Plus Jakarta Sans", system-ui, sans-serif`; s -= 4; } while (g.measureText(text).width > max && s > 20);
@@ -3496,7 +3510,7 @@ async function showShare(render, name, text, after, photo) {
 // ---- result card (X01 match) ----
 async function shareResult(m) {
   const w = P(m.winner) || P(m.players[0]);
-  showShare((ph) => drawResult(m, w, ph), 'dart-ergebnis', `${w.name} gewinnt ${m.cfg.start} – gespielt mit Dart-Zähler`, () => { if (legEvent && match) showLegEnd(legEvent); });
+  showShare((ph) => drawResult(m, w, ph), 'dart-ergebnis', `${w.name} gewinnt ${m.cfg.start} – gespielt mit Steel Dart Counter`, () => { if (legEvent && match) showLegEnd(legEvent); });
 }
 async function drawResult(m, w, ph) {
   const { c, g } = await cardBase(w.color, ILL2.x01, ph);
@@ -3525,7 +3539,7 @@ async function drawResult(m, w, ph) {
 const HL_TXT = { '180': ['180', 'ONE HUNDRED AND EIGHTY'], high: ['HIGH FINISH', ''], shanghai: ['SHANGHAI', ''], wasch: ['WASCH-', 'MASCHINE'], tribull: ['3 × BULL', 'THREE IN THE BULL'] };
 async function shareHighlight(kind, val, pid) {
   const p = P(pid) || { name: '', color: '#2B2522' }, [a, b] = HL_TXT[kind] || ['', ''];
-  showShare((ph) => drawHighlight(kind, val, p, ph), 'dart-highlight', `${p.name}: ${a}${b && kind !== '180' ? b : ''}${kind === 'high' ? ' ' + val : ''} – Dart-Zähler`);
+  showShare((ph) => drawHighlight(kind, val, p, ph), 'dart-highlight', `${p.name}: ${a}${b && kind !== '180' ? b : ''}${kind === 'high' ? ' ' + val : ''} – Steel Dart Counter`);
 }
 async function drawHighlight(kind, val, p, ph) {
   const { c, g } = await cardBase(p.color, kind === 'shanghai' ? ILL2.shanghai : ILL2.x01, ph);
@@ -3550,7 +3564,7 @@ function shareChip(kind, val, pid) {
 // ---- stats card ----
 async function shareStats(pid) {
   const p = P(pid), c0 = store.career[pid] || blankStats();
-  showShare((ph) => drawStats(p, c0, ph), 'dart-statistik', `${p.name}: Ø ${fmt1(avg3(c0))} – Dart-Zähler`);
+  showShare((ph) => drawStats(p, c0, ph), 'dart-statistik', `${p.name}: Ø ${fmt1(avg3(c0))} – Steel Dart Counter`);
 }
 async function drawStats(p, c0, ph) {
   const { c, g } = await cardBase(p.color, ILL2.countup, ph);
@@ -3577,9 +3591,9 @@ function backupData() {
   return JSON.stringify({ app: 'dart-zaehler', v: 1, at: Date.now(), store, match, cr, pt, names });
 }
 async function makeBackup() {
-  const json = backupData(), name = 'dart-zaehler-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
+  const json = backupData(), name = 'steel-dart-counter-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
   const blob = new Blob([json], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Dart-Zähler Sicherung' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Steel Dart Counter Sicherung' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('Sicherung gespeichert', '#2F7D4F');
 }
@@ -3588,7 +3602,7 @@ function loadBackup() {
   inp.onchange = async () => {
     const f = inp.files && inp.files[0]; if (!f) return;
     let d; try { d = JSON.parse(await f.text()); } catch (e) { d = null; }
-    if (!d || d.app !== 'dart-zaehler' || !d.store) { toast('Das ist keine Dart-Zähler-Sicherung', '#C8402F'); return; }
+    if (!d || d.app !== 'dart-zaehler' || !d.store) { toast('Das ist keine Sicherung von Steel Dart Counter', '#C8402F'); return; }
     openSheet(`<b style="font-size:20px">Sicherung einlesen?</b><span class="mut">Vom ${fmtDate(d.at)}: ${(d.store.roster || []).length} Spieler. Alles, was jetzt in der App ist, wird ersetzt.</span>
       <button class="big-btn" data-bk="yes">Einlesen</button><button class="ghost-btn" data-bk="no">Abbrechen</button>`, (sh) => sh.onclick = (e) => {
       const b = e.target.closest('[data-bk]'); if (!b) return; closeSheet(); if (b.dataset.bk !== 'yes') return;
@@ -3622,7 +3636,7 @@ async function extrasClick(b) {
   const x = b.dataset.x;
   if (x === 'backup') return makeBackup();
   if (x === 'restore') return loadBackup();
-  if (x === 'reco') { try { await navigator.share({ title: 'Dart-Zähler', text: 'Dart-Zähler – die App fürs Steeldart-Board:', url: appUrl() }); } catch (e) { if (!e || e.name !== 'AbortError') { try { await navigator.clipboard.writeText(appUrl()); toast('Link kopiert', '#2F7D4F'); } catch (e2) { } } } }
+  if (x === 'reco') { try { await navigator.share({ title: 'Steel Dart Counter', text: 'Steel Dart Counter – die App fürs Steeldart-Board:', url: appUrl() }); } catch (e) { if (!e || e.name !== 'AbortError') { try { await navigator.clipboard.writeText(appUrl()); toast('Link kopiert', '#2F7D4F'); } catch (e2) { } } } }
 }
 // ---- computer opponent in X01 ----
 let botTimer = null;
@@ -4000,7 +4014,7 @@ function bigWin(a, b) {
 }
 function shareStage(pid) {
   const s = chState(pid), day = s.days[dayKey()] || { done: {} }, plan = chToday(pid), p = P(pid), lv = chLevel(s.xp);
-  showShare((ph) => drawStage(p, s, day, plan, lv, ph), 'dart-etappe', `${p.name}: Etappe ${plan.stage + 1} „${plan.title}“ geschafft – Dart-Zähler`);
+  showShare((ph) => drawStage(p, s, day, plan, lv, ph), 'dart-etappe', `${p.name}: Etappe ${plan.stage + 1} „${plan.title}“ geschafft – Steel Dart Counter`);
 }
 async function drawStage(p, s, day, plan, lv, ph) {
   const { c, g } = await cardBase('#2F7D4F', null, ph);
@@ -4042,7 +4056,7 @@ function renderChal(force) {
   if (t === 'co' || t === 'press') { big = String(ch.rest); sub = 'Rest · Double Out'; prog = `Versuch ${ch.attempt} von ${p.A}`; }
   if (t === 'leg') { big = String(ch.rest); sub = '501 · Double Out'; prog = `${ch.darts.length} von ${p.L} Darts`; }
   const route = (t === 'co' || t === 'press' || t === 'leg') && ch.rest <= 170 ? (routes(ch.rest, 3 - ch.cur.length, 'D', curPrefFor(ch.pid))[0] || []).map(dn).join(' · ') : '';
-  $('chHead').innerHTML = `<span class="small mut" style="font-weight:700">${esc(ch.task.text)}</span><span class="v" style="color:${pc}">${big}</span><span class="small mut">${sub}</span><span class="small" style="font-weight:700">${prog}${route ? ' · Weg: ' + route : ''}</span>`;
+  $('chHead').innerHTML = `<span class="chtag ${ch.practice ? '' : 'rated'}">${ch.practice ? 'Übung · ohne Wertung' : 'Gewertet · 1 Versuch pro Tag'}</span><span class="small mut" style="font-weight:700">${esc(ch.task.text)}</span><span class="v" style="color:${pc}">${big}</span><span class="small mut">${sub}</span><span class="small" style="font-weight:700">${prog}${route ? ' · Weg: ' + route : ''}</span>`;
   const rt0 = (t === 'co' || t === 'press' || t === 'leg') && ch.rest <= 170 ? (routes(ch.rest, 3 - ch.cur.length, 'D', curPrefFor(ch.pid))[0] || [])[0] : null, hl = tg || rt0;
   const S = boardGeometry(470), tn = hl ? (hl === 'Bull' || hl === '25' ? 25 : Number(hl.slice(1))) : 0;
   chctx.dim = tn && tn !== 25 ? new Set(ORDER.filter(n => n !== tn)) : null;
@@ -4072,12 +4086,12 @@ function chHomeHtml() {
   const SHORT = { score: 'Scoring', hit: 'Triple', hitv: 'Triple', alt: 'Triple', dbl: 'Doppel', co: 'Checkout', press: 'Druck', leg: '501' };
   const circles = items.map(x => `<button class="chc ${x.key === chSel ? 'sel' : ''}" data-chsel="${x.key}" style="--ac:${CH_COL[x.type]}" aria-pressed="${x.key === chSel}" aria-label="${CH_AREA[x.type]}${x.done ? ', geschafft' : ''}"><span class="chcd">${plaque(x.type, (x.done && (day.done[x.key] || {}).short) || chShort(x.type, x.t.p, x.t.arg), x.done ? 'done' : x.tried ? 'tried' : 'open', x.t.p.tier)}</span><span class="chcl">${SHORT[x.type]}</span></button>`).join('');
   const played = sel.done || sel.tried, dd0 = day.done[sel.key] || {}, tr0 = (day.res || {})[sel.key];
-  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><b>${esc(sel.t.text)}</b>${played ? `<span class="small mut">${esc(dd0.stat || tr0 || '')}</span>` : ''}</span>${sel.done ? `<span class="chdone">Geschafft</span>` : sel.tried ? `<span class="chdone miss">Verfehlt</span>` : `<button class="chgo" data-chtask="${sel.key}">Starten</button>`}</div>${played ? `<div class="chlinks"><button class="chlink" data-chtask="${sel.key}">Nochmal üben (ohne Wertung)</button></div>` : `<div class="chlinks"><span class="small mut">Eine gewertete Runde pro Tag – danach nur noch Übung.</span></div>`}`;
+  const detail = `<div class="chdet" style="--ac:${CH_COL[sel.type]}"><span class="chtx"><b>${esc(sel.t.text)}</b></span>${played ? `<button class="chgo sec" data-chtask="${sel.key}">Üben</button>` : `<button class="chgo" data-chtask="${sel.key}">Starten</button>`}</div>`;
   const allPlayed = plan.tasks.every(tk => day.done[tk.i] || day.tried[tk.i]), nextT = CH_STAGES[(plan.stage + 1) % CH_STAGES.length].title;
   if (won && !day.homeCele) { day.homeCele = true; persist(); setTimeout(() => { if (store.settings.celebrate && !$('home').hidden) rainConfetti([pl.color, '#F5C542', '#FFFFFF'], 30); }, 400); }
   return `<div class="card chal2 ${won ? 'won' : ''}">
     <div class="chhead">
-      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}</span><b class="chtitle">${won ? `Etappe ${plan.stage + 1} geschafft!` : esc(plan.title)}</b>${won || allPlayed ? `<span class="chsub">${won ? 'Alle drei Aufgaben gemeistert.' : `${nDone} von 3 geschafft – Etappe beendet.`} Nächster Trainingstag: ${esc(nextT)}</span>` : ''}</span>
+      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}</span><b class="chtitle">${won ? `Etappe ${plan.stage + 1} geschafft!` : esc(plan.title)}</b></span>
         <span class="chring" role="img" aria-label="Level ${lv}, ${s.xp} von ${hi} XP"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="#F5C542" stroke-width="5" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${lv}</b></span></div>
       <div class="chweek">${wk}</div>
       <div class="chmeta"><span>Diese Woche <b>${Math.min(3, chWeekDays(s))}/3</b> Trainingstage</span>${chWeekStreak(s) ? `<span><b>${chWeekStreak(s)}</b> ${chWeekStreak(s) === 1 ? 'Woche' : 'Wochen'} Serie</span>` : ''}${won ? `<button class="chinfo" data-chshare="1" aria-label="Etappe teilen" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg></button>` : ''}<button class="chinfo" data-chinfo="1" aria-label="So funktionieren die Challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
@@ -4382,7 +4396,6 @@ function renderHome() {
   if ($('botBox')) $('botBox').innerHTML = botCardHtml();
   renderNews();
   if ($('appIcon') && !$('appIcon').innerHTML) $('appIcon').innerHTML = APP_ICON;
-  { const h = new Date().getHours(); $('homeSub').textContent = (h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend') + ' · Zeit für ein Spiel'; }
   const s = store.settings;
   // resume
   $('resumeBox').innerHTML = match && !match.over ? `<button class="card resume" id="resumeBtn">

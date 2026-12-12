@@ -1,7 +1,7 @@
 {
- "name": "Dart-Zähler",
- "short_name": "Dart-Zähler",
- "description": "Dart-Zähler für das Steeldart-Board: Spiele, Training, Statistik und Caller-Stimme.",
+ "name": "Steel Dart Counter",
+ "short_name": "Dart Counter",
+ "description": "Steel Dart Counter: Scoring, Spielvarianten, Training, Challenges und Statistik für das Steeldart-Board.",
  "lang": "de",
  "start_url": "./",
  "scope": "./",

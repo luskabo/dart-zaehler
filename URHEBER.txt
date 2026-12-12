@@ -1,4 +1,4 @@
-Dart-Zähler
+Steel Dart Counter
 
 Konzept, Gestaltung und Produktentscheidungen: Lukas Bofinger
 Umsetzung: mit Claude (Anthropic)
@@ -8,6 +8,6 @@ Schrift: Plus Jakarta Sans, SIL Open Font License 1.1;
          (Lizenztext: fonts/OFL.txt)
 
 QR-Code: qrcode-generator, MIT-Lizenz; Copyright (c) 2009 Kazuhiko Arase
-Dart-News: Schlagzeilen von Google News, abgerufen über rss2json.com
+Dart-News: Schlagzeilen öffentlich-rechtlicher Sender und Sportredaktionen über Google News
 
 Lizenz: CC BY-NC 4.0, siehe LICENSE
