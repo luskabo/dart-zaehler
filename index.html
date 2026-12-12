@@ -175,6 +175,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .legstrip{background:#FAEEDA;color:#633806;border-radius:12px;padding:8px 12px;font-size:13px}.legstrip table{width:100%;border-collapse:collapse}.legstrip td,.legstrip th{text-align:left;padding:2px 4px;font-weight:600}.legstrip th{font-weight:700;opacity:.75;font-size:12px}
 .h2h{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.h2h:last-child{border:0}.h2hbar{height:8px;border-radius:4px;display:flex;overflow:hidden;background:var(--soft)}.h2hbar i{display:block}.wl{display:inline-flex;gap:3px}.wl b{width:18px;height:18px;border-radius:5px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
 .bopt{display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap}.bullp{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card)}.bullp.cur{outline:2px solid #E3A83C}.bgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tip2{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.brk{display:grid;gap:8px;align-items:center}.brc{display:flex;flex-direction:column;gap:8px;justify-content:space-around;height:100%}.brm{background:var(--card);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;border:1px solid var(--line)}.brm.now{outline:2px solid #E3A83C}.brm .w{font-weight:800}.brm .l{opacity:.45;text-decoration:line-through}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -740,7 +741,7 @@ function blankStats() {
   return { darts: 0, points: 0, f9pts: 0, f9darts: 0, t100: 0, t140: 0, t180: 0, coChances: 0, coHits: 0, highCO: 0, bestLeg: 0, legsWon: 0, segs: {}, ev: {} };
 }
 function startLeg(m) {
-  for (const p of m.players) { m.rest[p] = m.cfg.start; m.opened[p] = m.cfg.inMode === 'S'; m.legVisits[p] = []; }
+  for (const p of m.players) { m.rest[p] = (m.cfg.hc && m.cfg.hc[p]) || m.cfg.start; m.opened[p] = m.cfg.inMode === 'S'; m.legVisits[p] = []; }
   m.cur = m.legStarter; m.restStart = m.rest[m.players[m.cur]]; m.visit = [];
 }
 function curP(m) { return m.players[m.cur]; }
@@ -815,7 +816,7 @@ function endVisit(m, bust, checkout) {
     if (lastD.name === 'Bull') bump('bullfinish'); if (lastD.name === 'D1') bump('madhouse');
     st.legsWon++;
     const legDarts = lv.reduce((t, v) => t + v.darts.length, 0);
-    if (m.cfg.start === 501 && !lv.some(v => v.agg)) st.bestLeg = st.bestLeg ? Math.min(st.bestLeg, legDarts) : legDarts;
+    if (((m.cfg.hc && m.cfg.hc[p]) || m.cfg.start) === 501 && !lv.some(v => v.agg)) st.bestLeg = st.bestLeg ? Math.min(st.bestLeg, legDarts) : legDarts;
     const coVal = m.restStart;
     m.rest[p] = 0; m.restStart = 0;
     m.legs[p]++;
@@ -4687,6 +4688,7 @@ function startMatch(players) {
     sides = teams.map(t => t.id);
   }
   match = newMatch({ start: s.start, inMode: s.inMode, outMode: s.outMode, legsToWin: s.legsToWin, setsToWin: s.setsToWin }, sides, teams);
+  if (!teams && typeof hcFor === 'function') { const hc = hcFor(sides); if (hc) { match.cfg.hc = hc; startLeg(match); } }
   undoStack = []; drag = null; legEvent = null; clearTimeout(autoTimer);
   saveLocal(); showView('match'); renderMatch(); keepAwake(true); audio();
   const p = P(thrower(match));
@@ -6590,10 +6592,10 @@ async function handleHash() {
   window.addEventListener('hashchange', handleHash);
 })();
 
-Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile, importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome, packData, unpackData });
+Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 33, APP_DATE = '12.12.2026';
+const APP_VERSION = 34, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -6880,6 +6882,268 @@ launch = function (mode, players, force, bulled) {
   };
   draw();
 };
+
+// =================== PHOTO AVATARS ===================
+function photoOf(p) { return p && p.id && (store.photos || {})[p.id]; }
+const _avF = av;
+av = function (p, size, extra) {
+  const ph = photoOf(p); if (!ph) return _avF(p, size, extra);
+  size = size || 20;
+  return `<span class="pav" aria-hidden="true" style="width:${size}px;height:${size}px;background:${p.color} center/cover no-repeat url(${ph});box-shadow:0 0 0 ${size >= 40 ? 3 : 2}px ${p.color};${extra || ''}"></span>`;
+};
+async function pickPhoto(pid, cam, after) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if (cam) inp.setAttribute('capture', 'user');
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const img = new Image(); img.src = URL.createObjectURL(f); try { await img.decode(); } catch (e) { toast('Foto konnte nicht geladen werden', '#C8402F'); return; }
+    const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 160;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 160, 160);
+    store.photos = store.photos || {}; store.photos[pid] = c.toDataURL('image/jpeg', .82); persist();
+    URL.revokeObjectURL(img.src); if (after) after(); renderHome();
+  };
+  inp.click();
+}
+function photoRow(pid) {
+  return `<h2>FOTO</h2><div class="chips"><button class="chip" data-phc="${pid}">Foto aufnehmen</button><button class="chip" data-phg="${pid}">Aus Galerie</button>${photoOf({ id: pid }) ? `<button class="chip" data-phx="${pid}">Entfernen</button>` : ''}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-phc],[data-phg],[data-phx]'); if (!b) return;
+  e.stopPropagation();
+  const pid = b.dataset.phc || b.dataset.phg || b.dataset.phx;
+  const again = () => { if ($('myName')) openProfile(); else if (typeof openTheme === 'function') openTheme(pid); };
+  if (b.dataset.phx) { delete store.photos[pid]; persist(); renderHome(); again(); return; }
+  pickPhoto(pid, !!b.dataset.phc, again);
+}, true);
+// add photo row to profile sheet and player sheet
+const _openProfileF = openProfile;
+openProfile = function () { _openProfileF(); const h = $('sheet').querySelector('h2'); if (h && !$('sheet').querySelector('[data-phg]')) { const p = meP(); h.insertAdjacentHTML('beforebegin', photoRow(p.id)); } };
+if (typeof openTheme === 'function') {
+  const _openThemeF = openTheme;
+  openTheme = function (pid) { _openThemeF(pid); const sh = $('sheet'), p = P(pid); if (!p || p.bot || sh.querySelector('[data-phg]')) return; const h = sh.querySelector('h2'); if (h) h.insertAdjacentHTML('beforebegin', photoRow(pid)); };
+}
+function cardPhoto(g, p, x, y, r) {
+  const ph = photoOf(p); if (!ph) return Promise.resolve();
+  return new Promise(res => { const im = new Image(); im.onload = () => { g.save(); g.beginPath(); g.arc(x, y, r + 6, 0, 7); g.fillStyle = p.color; g.fill(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.drawImage(im, x - r, y - r, 2 * r, 2 * r); g.restore(); res(); }; im.onerror = res; im.src = ph; });
+}
+const _drawResultP = drawResult;
+drawResult = async function (m, w, ph) { const c = await _drawResultP(m, w, ph); if (photoOf(w)) await cardPhoto(c.getContext('2d'), w, 930, 700, 66); return c; };
+
+// =================== HANDICAP ===================
+const HC_STEPS = [101, 201, 301, 401, 501, 601, 701, 801, 901, 1001];
+function hcAuto(ids) {
+  const s = store.settings.start, avs = ids.map(id => { const c = store.career[id]; return c && c.darts >= 60 ? avg3(c) : null; });
+  const known = avs.filter(x => x), mx = known.length ? Math.max(...known) : 0, out = {};
+  ids.forEach((id, i) => { if (!avs[i] || !mx) { out[id] = s; return; } const v = Math.max(101, Math.round(s * avs[i] / mx / 50) * 50 + 1); out[id] = Math.min(s, v); });
+  return out;
+}
+function hcFor(ids) {
+  const mode = store.settings.hcMode || 'equal'; if (mode === 'equal' || ids.length < 2) return null;
+  const s = store.settings.start, hc = mode === 'auto' ? hcAuto(ids) : Object.fromEntries(ids.map(id => [id, ((store.hc || {})[id]) || s]));
+  if (ids.every(id => hc[id] === s)) return null;
+  setTimeout(() => toast('Handicap: ' + ids.filter(id => hc[id] !== s).map(id => `${P(id).name} ${hc[id]}`).join(', '), '#2B2522'), 900);
+  return hc;
+}
+function hcHtml() {
+  const s = store.settings, mode = s.hcMode || 'equal', ids = store.selected.filter(id => !(P(id) || {}).bot);
+  if ((s.mode || 'x01') !== 'x01' || ids.length < 2 || s.teams && ids.length >= 4) return '';
+  const auto = mode === 'auto' ? hcAuto(ids) : null;
+  return `<div style="display:flex;flex-direction:column;gap:6px" id="hcBox"><h2>HANDICAP</h2><div class="seg" role="group">${[['equal', 'Gleich'], ['manual', 'Von Hand'], ['auto', 'Automatisch']].map(([v, l]) => `<button data-hcm="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div>
+    ${mode === 'manual' ? ids.map(id => { const cur = (store.hc || {})[id] || s.start; return `<div class="row" style="gap:8px">${av(P(id), 22)}<span style="flex:1">${esc(P(id).name)}</span><div class="stepper"><button data-hcd="${id}" data-d="-1" aria-label="Weniger">−</button><b>${cur}</b><button data-hcd="${id}" data-d="1" aria-label="Mehr">+</button></div></div>`; }).join('') : ''}
+    ${auto ? `<span class="small mut">${ids.map(id => `${esc(P(id).name)} ${auto[id]}`).join(' · ')}. Nach Ø berechnet, mindestens 20 Aufnahmen nötig.</span>` : mode === 'manual' ? '<span class="small mut">Schwächere starten mit weniger Punkten.</span>' : ''}</div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hcm],[data-hcd]'); if (!b) return; e.stopPropagation();
+  if (b.dataset.hcm) store.settings.hcMode = b.dataset.hcm;
+  else { store.hc = store.hc || {}; const id = b.dataset.hcd, cur = store.hc[id] || store.settings.start; let i = HC_STEPS.indexOf(cur); if (i < 0) i = HC_STEPS.findIndex(x => x >= cur); i = Math.max(0, Math.min(HC_STEPS.length - 1, i + Number(b.dataset.d))); store.hc[id] = HC_STEPS[i]; }
+  persist(); renderHome();
+}, true);
+
+// =================== TRAINING FROM WEAKNESS ===================
+function weakDouble(pid) {
+  const d = (store.career[pid] || {}).dbl || {}, list = Object.entries(d).filter(([, v]) => v[0] >= 8).map(([k, v]) => ({ k, a: v[0], h: v[1], q: v[1] / v[0] }));
+  if (list.length < 2) return null;
+  list.sort((a, b) => a.q - b.q); return { weak: list[0], best: list[list.length - 1] };
+}
+function coRests(dk) { const n = dk === 'DB' || dk === 'D25' ? 25 : Number(dk.slice(1)); const v = 2 * n; return [v, v + 20, v + 40, v + 57, v + 60].filter(x => x <= 170 && x > 1); }
+function tipHtml(pid) {
+  const w = pid && weakDouble(pid); if (!w) return '';
+  const lab = (k) => k === 'DB' || k === 'D25' ? 'Bull' : k;
+  return `<div class="card tip2"><b>${lab(w.weak.k)} ist dein Sorgenkind</b><span class="small mut">${Math.round(w.weak.q * 100)} % Trefferquote, dein bestes Doppel ${lab(w.best.k)} hat ${Math.round(w.best.q * 100)} %.</span>
+    <button class="ghost-btn" data-focus="${w.weak.k}" style="background:var(--soft)">Doppel-Training ${lab(w.weak.k)} · 30 Darts</button>
+    <button class="ghost-btn" data-fco="${w.weak.k}" style="background:var(--soft)">Checkouts über ${lab(w.weak.k)} (${coRests(w.weak.k).slice(0, 3).join(', ')} …)</button></div>`;
+}
+const _renderTrainF = renderTrain;
+renderTrain = function () {
+  if (tr && (tr.k === 'focus' || tr.k === 'fco')) return renderFocus();
+  _renderTrainF();
+  if (!tr) { const h = $('trBody').querySelector('.tgrid'); if (h) h.insertAdjacentHTML('beforebegin', tipHtml(trPid)); }
+};
+function renderFocus() {
+  const body = $('trBody'), pc = P(trPid).color, lab = tr.d === 'DB' || tr.d === 'D25' ? 'Bull' : tr.d;
+  $('tabs').hidden = true; $('train').querySelector('.mbar').hidden = false; setTint(trPid);
+  if (tr.k === 'focus') {
+    $('trInfo').textContent = `Doppel ${lab} · ${P(trPid).name}`;
+    body.innerHTML = `<div class="card tgt"><span class="small mut" style="font-weight:700">Dart ${Math.min(30, tr.darts + 1)} von 30</span><span class="v" style="color:${pc}">${lab}</span><span class="small mut">nur das Doppel zählt</span></div>
+      <div class="kpis card" style="padding:12px"><div><b>${tr.hits}</b><span>Treffer</span></div><div><b>${tr.darts ? Math.round(tr.hits / tr.darts * 100) : 0} %</b><span>Quote</span></div><div><b>${30 - tr.darts}</b><span>übrig</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto"><button class="hitbtn" data-fh="1">Getroffen</button>
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="missbtn" data-fh="u" ${trUndo.length ? '' : 'disabled'}>Zurück</button><button class="missbtn" data-fh="0">Daneben</button></div></div>`;
+  } else {
+    $('trInfo').textContent = `Checkouts über ${lab} · ${P(trPid).name}`;
+    body.innerHTML = `<div class="card tgt"><span class="small mut" style="font-weight:700">Aufgabe ${tr.n + 1} von 10 · 3 Darts</span><span class="v" style="color:${pc}">${tr.rests[tr.n]}</span><span class="small mut">ausmachen, Finish über ${lab}</span></div>
+      <div class="kpis card" style="padding:12px"><div><b>${tr.hits}</b><span>geschafft</span></div><div><b>${tr.n ? Math.round(tr.hits / tr.n * 100) : 0} %</b><span>Quote</span></div><div><b>${10 - tr.n}</b><span>übrig</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto"><button class="hitbtn" data-fh="1">Ausgemacht</button>
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="missbtn" data-fh="u" ${trUndo.length ? '' : 'disabled'}>Zurück</button><button class="missbtn" data-fh="0">Nicht geschafft</button></div></div>`;
+  }
+}
+function focusDone() {
+  const k = (tr.k === 'focus' ? 'focus:' : 'fco:') + tr.d, cur = trData(trPid, k) || {}, val = tr.hits;
+  const best = cur.best === undefined || val > cur.best;
+  store.training[trPid][k] = { best: best ? val : cur.best, last: val, count: (cur.count || 0) + 1 }; persist();
+  const lab = tr.d === 'DB' || tr.d === 'D25' ? 'Bull' : tr.d, n = tr.k === 'focus' ? 30 : 10;
+  if (best && cur.best !== undefined) { toast('Neuer Bestwert!', P(trPid).color); sfx.big(); } else sfx.gong();
+  const kind = tr.k;
+  openSheet(`<b style="font-size:24px">${kind === 'focus' ? 'Doppel ' + lab : 'Checkouts über ' + lab} geschafft</b><span><b>${val} von ${n}</b> · ${Math.round(val / n * 100)} %</span>
+    <span class="small mut">${best ? 'Das ist dein neuer Bestwert.' : 'Bestwert: ' + cur.best + ' von ' + n}</span>
+    <button class="big-btn" data-ff="again">Nochmal</button><button class="ghost-btn" data-ff="menu" style="background:var(--soft)">Andere Übung</button>`, (sh) => sh.onclick = (e) => {
+    const b = e.target.closest('[data-ff]'); if (!b) return; closeSheet();
+    if (b.dataset.ff === 'again') startFocus(kind, tr.d); else { tr = null; renderTrain(); }
+  });
+}
+function startFocus(kind, d) {
+  trUndo = [];
+  const rs = coRests(d); const rests = [...Array(10)].map((_, i) => rs[i % rs.length]).sort(() => Math.random() - .5);
+  tr = kind === 'focus' ? { k: 'focus', d, darts: 0, hits: 0 } : { k: 'fco', d, n: 0, hits: 0, rests };
+  audio(); renderTrain();
+}
+$('trBody').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-focus],[data-fco],[data-fh]'); if (!b) return;
+  if (b.dataset.focus) { startFocus('focus', b.dataset.focus); return; }
+  if (b.dataset.fco) { startFocus('fco', b.dataset.fco); return; }
+  if (!tr) return;
+  if (b.dataset.fh === 'u') { if (trUndo.length) { tr = JSON.parse(trUndo.pop()); renderTrain(); } return; }
+  trUndo.push(JSON.stringify(tr));
+  if (tr.k === 'focus') { tr.darts++; if (b.dataset.fh === '1') { tr.hits++; sfx.preview(2); buzz(10); } else sfx.dart(0); if (tr.darts >= 30) return focusDone(); }
+  else { tr.n++; if (b.dataset.fh === '1') { tr.hits++; sfx.ton(); } else sfx.bust(); if (tr.n >= 10) return focusDone(); }
+  renderTrain();
+});
+
+// =================== TOURNAMENT ===================
+function tourActive() { return store.tour && !store.tour.over; }
+function tourBuild(ids, seeded) {
+  let ps = ids.slice();
+  if (seeded) ps.sort((a, b) => avg3(store.career[b] || blankStats()) - avg3(store.career[a] || blankStats())); else ps.sort(() => Math.random() - .5);
+  let size = 2; while (size < ps.length) size *= 2;
+  // standard seeding order so top seeds meet late; byes go to top seeds
+  let order = [0, 1]; while (order.length < size) { const n = order.length * 2; order = order.flatMap(x => [x, n - 1 - x]); }
+  const slots = order.map(i => ps[i] || null);
+  const r0 = []; for (let i = 0; i < size; i += 2) r0.push({ a: slots[i], b: slots[i + 1], w: null });
+  const rounds = [r0]; let n = size / 2; while (n > 1) { n /= 2; rounds.push([...Array(n)].map(() => ({ a: null, b: null, w: null }))); }
+  const t = { ids: ps, rounds, over: false, at: Date.now(), cfg: { start: store.settings.start, legs: store.settings.legsToWin } };
+  tourAdvance(t); return t;
+}
+function tourAdvance(t) {
+  let ch = true;
+  while (ch) {
+    ch = false;
+    t.rounds.forEach((r, ri) => r.forEach((m, mi) => {
+      if (!m.w && ri === 0 && (m.a && !m.b || m.b && !m.a)) { m.w = m.a || m.b; m.bye = true; ch = true; }
+      if (m.w && ri + 1 < t.rounds.length) { const nx = t.rounds[ri + 1][Math.floor(mi / 2)], slot = mi % 2 ? 'b' : 'a'; if (nx[slot] !== m.w) { nx[slot] = m.w; ch = true; } }
+    }));
+  }
+  const fin = t.rounds[t.rounds.length - 1][0]; if (fin.w) t.over = true;
+}
+function tourNext(t) { for (let ri = 0; ri < t.rounds.length; ri++) for (let mi = 0; mi < t.rounds[ri].length; mi++) { const m = t.rounds[ri][mi]; if (!m.w && m.a && m.b) return { ri, mi, m }; } return null; }
+function roundName(t, ri) { const left = t.rounds.length - ri; return left === 1 ? 'Finale' : left === 2 ? 'Halbfinale' : left === 3 ? 'Viertelfinale' : 'Runde ' + (ri + 1); }
+function bracketHtml(t) {
+  const nx = tourNext(t);
+  return `<div class="brk" style="grid-template-columns:repeat(${t.rounds.length},minmax(0,1fr))">${t.rounds.map((r, ri) => `<div class="brc"><span class="small mut">${roundName(t, ri)}</span>${r.map((m, mi) => `<div class="brm ${nx && nx.ri === ri && nx.mi === mi ? 'now' : ''}">${['a', 'b'].map(s => { const id = m[s]; return `<span class="${m.w && m.w === id ? 'w' : m.w ? 'l' : ''}">${id ? esc(P(id).name) : (m.bye && !id ? 'Freilos' : '–')}</span>`; }).join('')}</div>`).join('')}</div>`).join('')}</div>`;
+}
+function openTour() {
+  const t = store.tour; if (!t) return;
+  const nx = tourNext(t), champ = t.over ? t.rounds[t.rounds.length - 1][0].w : null;
+  openSheet(`<div class="top"><b style="font-size:20px">${champ ? 'Turniersieger' : 'Turnier'}</b><button class="ghost-btn" data-close style="background:var(--soft)">Schließen</button></div>
+    ${champ ? `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${av(P(champ), 72)}<b style="font-size:26px">${esc(P(champ).name)}</b><span class="small mut">gewinnt das Turnier</span></div>` : ''}
+    ${bracketHtml(t)}
+    ${nx ? `<div class="card" style="outline:2px solid #E3A83C;display:flex;flex-direction:column;gap:2px"><span class="small mut">${roundName(t, nx.ri)}</span><b>${esc(P(nx.m.a).name)} gegen ${esc(P(nx.m.b).name)}</b></div><button class="big-btn" data-tgo>Spiel starten</button>` : ''}
+    ${champ ? '<button class="big-btn" data-tshare>Turniersieg teilen</button>' : ''}
+    <button class="ghost-btn" data-tend style="background:var(--soft)">${champ ? 'Turnier abschließen' : 'Turnier abbrechen'}</button>`, (sh) => sh.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-close')) { closeSheet(); return; }
+    if (b.hasAttribute('data-tgo')) { closeSheet(); store.settings.mode = 'x01'; Object.assign(store.settings, { start: t.cfg.start, legsToWin: t.cfg.legs }); persist(); launch('x01', [nx.m.a, nx.m.b], true); return; }
+    if (b.hasAttribute('data-tshare')) { shareTour(champ); return; }
+    if (b.hasAttribute('data-tend')) { if (!champ && !confirm('Turnier wirklich abbrechen?')) return; store.tour = null; persist(); closeSheet(); renderHome(); }
+  });
+}
+function shareTour(champ) {
+  const p = P(champ), t = store.tour;
+  showShare(async (ph) => {
+    const { c, g } = await cardBase(p.color, ILL2.x01, ph);
+    const F = (wt, px) => `${wt} ${px}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    g.fillStyle = CREAM; g.globalAlpha = .85; g.font = F(700, 36); g.fillText(`Turnier · ${t.ids.length} Spieler · ${t.cfg.start}`, 72, 650); g.globalAlpha = 1;
+    g.font = F(800, 92); g.fillStyle = '#F5C542'; g.fillText('TURNIERSIEGER', 72, 760); g.fillStyle = CREAM;
+    fitText(g, p.name, 936, 140); g.fillText(p.name, 72, 900);
+    const fin = t.rounds[t.rounds.length - 1][0], opp = fin.a === champ ? fin.b : fin.a;
+    g.font = F(700, 44); g.fillText(`Finale gegen ${P(opp).name}`, 72, 980);
+    g.globalAlpha = .75; g.font = F(600, 32); let tt = 'Teilnehmer: ' + t.ids.map(id => P(id).name).join(', '); while (g.measureText(tt).width > 936 && tt.length > 10) tt = tt.slice(0, -2) + '…'; g.fillText(tt, 72, 1060); g.globalAlpha = 1;
+    if (photoOf(p)) await cardPhoto(g, p, 930, 820, 70);
+    footer(g, 'Turnier'); return c;
+  }, 'dart-turnier', `${p.name} gewinnt das Turnier – Steel Dart Counter`);
+}
+function startTourSetup() {
+  const ids = store.selected.filter(id => !(P(id) || {}).bot);
+  if (ids.length < 3) { toast('Für ein Turnier mindestens 3 Spieler auswählen', '#6E625A'); return; }
+  if (ids.length > 8) { toast('Höchstens 8 Spieler im Turnier', '#6E625A'); return; }
+  openSheet(`<b style="font-size:20px">Turnier mit ${ids.length} Spielern</b><span class="small mut">${ids.map(id => esc(P(id).name)).join(', ')} · ${store.settings.start} · First to ${store.settings.legsToWin} Leg${store.settings.legsToWin > 1 ? 's' : ''}</span>
+    <button class="big-btn" data-ts="rand">Auslosen</button><button class="ghost-btn" data-ts="seed" style="background:var(--soft)">Nach Stärke setzen (Ø)</button><button class="ghost-btn" data-close>Abbrechen</button>`, (sh) => sh.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ts) { store.tour = tourBuild(ids, b.dataset.ts === 'seed'); persist(); openTour(); } else closeSheet();
+  });
+}
+// record tournament results
+const _finishMatchT = finishMatch;
+finishMatch = function (abandon) {
+  const m = match, r = _finishMatchT(abandon);
+  if (m && !abandon && m.winner && tourActive()) {
+    const t = store.tour, nx = tourNext(t);
+    if (nx && m.players.length === 2 && m.players.includes(nx.m.a) && m.players.includes(nx.m.b)) {
+      nx.m.w = m.winner; nx.m.score = m.players.map(id => m.legs[id]); tourAdvance(t); persist(); m.tour = true;
+      if (t.over) setTimeout(() => winFx('match', m.winner), 2500);
+    }
+  }
+  return r;
+};
+const _showLegEndT = showLegEnd;
+showLegEnd = function (ev) {
+  _showLegEndT(ev);
+  if (ev.type !== 'match' || !store.tour) return;
+  setTimeout(() => {
+    if (!match || !match.tour || !store.tour) return;
+    const sh = $('sheet'), rm = sh.querySelector('[data-act="rematch"]'); if (rm) rm.remove();
+    const t = sh.querySelector('.t'); if (!t || sh.querySelector('[data-tnext]')) return;
+    t.insertAdjacentHTML('afterend', `<button class="big-btn" data-tnext>${store.tour.over ? 'Siegerehrung' : 'Weiter im Turnier'}</button>`);
+    sh.querySelector('[data-tnext]').onclick = (e) => { e.stopPropagation(); closeSheet(); match = null; persist(); showTab('home'); openTour(); };
+  }, 0);
+};
+// home: tournament card + start button in setup
+const _renderHomeT = renderHome;
+renderHome = function () {
+  _renderHomeT();
+  const rb = $('resumeBox');
+  if (rb && store.tour && !$('tourCard')) {
+    const t = store.tour, nx = tourNext(t), champ = t.over ? t.rounds[t.rounds.length - 1][0].w : null;
+    rb.insertAdjacentHTML('afterbegin', `<button class="card resume" id="tourCard" style="margin-bottom:8px"><span class="av" style="background:#2B2522"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5C542" stroke-width="2.2" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM4 5h4v2a2 2 0 0 1-4 0zM16 5h4v2a2 2 0 0 1-4 0zM12 13v4M8 20h8"/></svg></span><span style="flex:1;display:flex;flex-direction:column;text-align:left"><b>${champ ? 'Turnier beendet' : 'Turnier läuft'}</b><span class="small mut">${champ ? esc(P(champ).name) + ' hat gewonnen' : nx ? roundName(t, nx.ri) + ': ' + esc(P(nx.m.a).name) + ' gegen ' + esc(P(nx.m.b).name) : ''}</span></span><span class="small mut">›</span></button>`);
+    $('tourCard').onclick = openTour;
+  }
+  const bo = $('bullOpt');
+  if (bo) {
+    const n = store.selected.filter(id => !(P(id) || {}).bot).length;
+    if ((store.settings.mode || 'x01') === 'x01' && n >= 3 && !tourActive()) bo.insertAdjacentHTML('beforeend', `<button class="ghost-btn" data-tour style="background:var(--soft);width:100%;margin-bottom:8px">Als Turnier spielen (${n} Spieler)</button>`);
+    const tb = bo.querySelector('[data-tour]'); if (tb) tb.onclick = startTourSetup;
+  }
+  const op = $('opts'); if (op && !$('hcBox')) { const h = hcHtml(); if (h) op.insertAdjacentHTML('beforeend', h); }
+};
+Object.assign(window, { tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
+renderHome();
 
 }
 </script>
