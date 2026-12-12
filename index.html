@@ -6609,7 +6609,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 41, APP_DATE = '12.12.2026';
+const APP_VERSION = 42, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7272,7 +7272,47 @@ renderHome = function () {
   k.parentElement.insertAdjacentHTML('beforebegin', `<div class="tg" id="thmRow" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Darstellung</span><div class="seg">${[['auto', 'Wie Handy'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-thm="${v}" aria-pressed="${m === v}">${l}</button>`).join('')}</div></div>`);
 };
 applyTheme();
-Object.assign(window, { applyTheme, openTheme: (x) => openTheme(x), setTint: (x) => setTint(x), tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
+// =================== ATC ICON (colorful set) ===================
+ILL.atc = fSvg(`${fLs(50, 44, 30)}${[...Array(21)].map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 21, x = 50 + 28 * Math.cos(a), y = 44 + 28 * Math.sin(a); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i < 13 ? 4.6 : 3.3}" fill="${i < 13 ? FY : 'rgba(255,255,255,.6)'}"/>`; }).join('')}<circle cx="50" cy="44" r="10" fill="${FR}"/><circle cx="50" cy="44" r="4" fill="${FW}"/>`);
+if (typeof TR_ICON === 'object') TR_ICON.atc = ILL.atc;
+// =================== BEGINNER BADGES ===================
+const BEGIN = [
+  ['b_first', 'Erste Schritte', 'Erstes Spiel beendet', '1.', '#4F8F7A', (x) => [(x.c.matches || 0) + (x.cr.matches || 0) + (x.yg || 0) ? 1 : 0, 1]],
+  ['b_leg', 'Erstes Leg', 'Ein Leg gewonnen', 'Leg', '#2F7D4F', (x) => [(x.c.legsWon || 0) + (x.cr.legsWon || 0) ? 1 : 0, 1]],
+  ['b_60', 'Gut dabei', 'Eine Aufnahme mit 60 oder mehr', '60', '#3E7F99', (x) => [(x.c.hiVisit || 0) >= 60 || (x.c.t100 || 0) + (x.c.t140 || 0) + (x.c.t180 || 0) > 0 ? 1 : 0, 1]],
+  ['b_ton', 'Erste Ton', 'Eine Aufnahme mit 100 oder mehr', '100', '#2F4AA0', (x) => [(x.c.t100 || 0) + (x.c.t140 || 0) + (x.c.t180 || 0) ? 1 : 0, 1]],
+  ['b_co', 'Ausgemacht', 'Der erste Checkout', 'D', '#B5402A', (x) => [(x.c.coHits || 0) + (x.c.legsWon || 0) ? 1 : 0, 1]],
+  ['b_bull', 'Ins Schwarze', 'Erstes Bull oder Bullseye', 'B', '#8A5A3C', (x) => [((x.c.segs || {})['25'] || 0) + ((x.c.segs || {}).Bull || 0) ? 1 : 0, 1]],
+  ['b_tri', 'Triple!', 'Das erste Triple', 'T', '#C8603E', (x) => [Object.keys(x.c.segs || {}).some(k => /^T\d+$/.test(k) && x.c.segs[k] > 0) ? 1 : 0, 1]],
+  ['b_round', 'Rundgang', 'Jede Zahl von 1 bis 20 einmal getroffen', '1–20', '#7B4FC4', (x) => { const s = x.c.segs || {}; let n = 0; for (let i = 1; i <= 20; i++) if ((s['S' + i] || 0) + (s['D' + i] || 0) + (s['T' + i] || 0)) n++; return [n, 20]; }],
+  ['b_10', 'Stammgast', '10 Spiele gespielt', '10', '#4E6275', (x) => [(x.c.matches || 0) + (x.cr.matches || 0), 10]],
+  ['b_100d', 'Warmgeworfen', '100 Darts geworfen', '100D', '#9A7410', (x) => [x.c.darts || 0, 100]],
+  ['b_avg40', 'Ø 40', 'Ein X01-Spiel mit Ø ab 40', 'Ø40', '#4F6D8F', (x) => [Math.floor(x.c.bestAvg || 0), 40]],
+  ['b_days3', 'Dran geblieben', 'An 3 Tagen in Folge gespielt', '3', '#C8402F', (x) => [x.streak || 0, 3]]
+];
+for (const b of BEGIN.slice().reverse()) if (!BADGES.some(x => x[0] === b[0])) BADGES.unshift(b);
+function playStreak(pid) {
+  const days = new Set((store.playDays || {})[pid] || []); let best = 0, cur = 0;
+  const list = [...days].sort(); let prev = null;
+  for (const d of list) { const t = Date.parse(d + 'T12:00:00'); cur = prev && t - prev < 1.5 * 864e5 ? cur + 1 : 1; best = Math.max(best, cur); prev = t; }
+  return best;
+}
+const _badgeCtxF = badgeCtx;
+badgeCtx = function (pid) { const x = _badgeCtxF(pid); x.streak = playStreak(pid); const y = ((store.year || {})[new Date().getFullYear()] || {})[pid]; x.yg = y ? y.games : 0; return x; };
+const _addYearF = addYear;
+addYear = function (pid, at, won, s, opp) {
+  _addYearF(pid, at, won, s, opp);
+  store.playDays = store.playDays || {}; const d = dayKey(at || Date.now()), l = store.playDays[pid] = store.playDays[pid] || [];
+  if (!l.includes(d)) { l.push(d); store.playDays[pid] = l.slice(-60); }
+};
+// backfill silently for existing players so they don't get a flood of toasts
+(() => {
+  if (store.settings.beginBadges) return;
+  store.badges = store.badges || {};
+  for (const p of store.roster) { const have = store.badges[p.id] = store.badges[p.id] || {}; for (const b of badgeList(p.id)) if (b.ok && b.id.startsWith('b_') && !have[b.id]) have[b.id] = Date.now(); }
+  store.settings.beginBadges = 1; persist();
+})();
+Object.assign(window, { badgeList: (x) => badgeList(x), checkBadges: (x) => checkBadges(x), applyTheme, openTheme: (x) => openTheme(x), setTint: (x) => setTint(x), tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
 renderHome();
 
 }
