@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 76, APP_DATE = '12.12.2026';
+const APP_VERSION = 77, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7856,13 +7856,13 @@ const RX = { N: [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9,
 const rxPt = (r, a) => [r * Math.sin(a), -r * Math.cos(a)];
 const rxArc = (r1, r2, a1, a2) => { const [x1, y1] = rxPt(r2, a1), [x2, y2] = rxPt(r2, a2), [x3, y3] = rxPt(r1, a2), [x4, y4] = rxPt(r1, a1); return `M${x1.toFixed(2)},${y1.toFixed(2)} A${r2},${r2} 0 0 1 ${x2.toFixed(2)},${y2.toFixed(2)} L${x3.toFixed(2)},${y3.toFixed(2)} A${r1},${r1} 0 0 0 ${x4.toFixed(2)},${y4.toFixed(2)} Z`; };
 const rxVal = (v) => ({ S: 1, D: 2, T: 3 }[v[0]]) * (+v.slice(1)), rxName = (v) => v === 'D25' ? 'Bull' : v === 'S25' ? '25' : v;
-function rxBoard(onThrow) {
-  onThrow = onThrow || rxThrow;
+function rxBoard(onThrow, opt) {
+  onThrow = onThrow || rxThrow; opt = opt || {};
   const R = RX.R; let h = '<circle r="112.5" fill="#2B2522"/>';
   RX.N.forEach((n, i) => {
     const a1 = (i * 18 - 9) * Math.PI / 180, a2 = (i * 18 + 9) * Math.PI / 180, dk = i % 2 === 0, S = dk ? '#2B2522' : '#F3E9D6', C = dk ? '#C8402F' : '#2F7D4F';
     h += `<path d="${rxArc(R.ob, R.ti, a1, a2)}" fill="${S}" data-v="S${n}"/><path d="${rxArc(R.ti, R.to, a1, a2)}" fill="${C}" data-v="T${n}"/><path d="${rxArc(R.to, R.di, a1, a2)}" fill="${S}" data-v="S${n}"/><path d="${rxArc(R.di, R.do, a1, a2)}" fill="${C}" data-v="D${n}"/>`;
-    const [x, y] = rxPt(107.5, i * 18 * Math.PI / 180); h += `<text x="${x.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F6F1E8" pointer-events="none">${n}</text>`;
+    const [x, y] = rxPt(107.5, i * 18 * Math.PI / 180); if (!opt.noNums) h += `<text x="${x.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F6F1E8" pointer-events="none">${n}</text>`;
   });
   h += `<circle r="${R.ob}" fill="#2F7D4F" data-v="S25"/><circle r="${R.bull}" fill="#C8402F" data-v="D25"/><g id="rxPins" pointer-events="none"></g><path id="rxHi" d="" fill="rgba(255,255,255,.45)" stroke="#fff" stroke-width="1.5" pointer-events="none"/>`;
   const svg = $('rxB'); svg.innerHTML = h;
@@ -8062,6 +8062,96 @@ $('trBack').onclick = () => {
 };
 const _renderTrainBk = renderTrain;
 renderTrain = function () { _renderTrainBk(); const b = $('trBack'); if (b) b.textContent = tr && (tr.k === 'reflex' || tr.k === 'cow') ? '‹ Beenden' : '‹ Zurück'; };
+// ---- v77: "Bogey oder nicht" + "Doppel-Gedächtnis" ----
+const KOPF = new Set(['reflex', 'cow', 'bogey', 'mem']);
+const BOGEYS = new Set([169, 168, 166, 165, 163, 162, 159]);
+TRAININGS.push({ k: 'bogey', name: 'Bogey oder nicht', desc: 'Finish möglich? Schnell entscheiden', color: '#8F5A2F', icon: '?' });
+TRAININGS.push({ k: 'mem', name: 'Doppel-Gedächtnis', desc: 'Doppel ohne Zahlen finden', color: '#2F7D6A', icon: 'D' });
+TR_COL_OLD.bogey = '#8F5A2F'; TR_COL_OLD.mem = '#2F7D6A';
+TR_ICON_OLD.bogey = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="8" y="10" width="32" height="22" rx="4"/><path d="M16 40 L24 32 L32 40"/></svg>';
+TR_ICON_OLD.mem = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="12"/><path d="M24 7 A17 17 0 0 1 36 12 L32.5 15.5 A12 12 0 0 0 24 12 Z" fill="#fff"/></svg>';
+TR_ICON.bogey = fSvg(`${fLsr(18, 22, 64, 40)}<rect x="18" y="22" width="64" height="40" rx="4" fill="${FK}"/>${fTxt(50, 50, '169', 18, FW)}<circle cx="72" cy="30" r="9" fill="${FR}"/>${fTxt(72, 34.5, '?', 13, FW)}`);
+TR_ICON2.bogey = g2Svg(`<rect x="16" y="26" width="68" height="44" fill="${G2K}"/>${fTxt(50, 56, '169', 20, G2W)}<circle cx="76" cy="30" r="10" fill="${G2R}"/>${fTxt(76, 35, '?', 14, G2W)}`);
+const memSvg = (W, K, R, G) => `<circle cx="50" cy="46" r="26" fill="${K}"/><circle cx="50" cy="46" r="22" fill="${W}"/><circle cx="50" cy="46" r="17" fill="${K}"/><circle cx="50" cy="46" r="13" fill="${W}"/><circle cx="50" cy="46" r="4" fill="${R}"/><path d="M50 20 A26 26 0 0 1 66 25.5 L63.5 29 A22 22 0 0 0 50 24 Z" fill="${G}"/>`;
+TR_ICON.mem = fSvg(`${fLs(50, 46, 26)}${memSvg(FW, FK, FR, FG)}`);
+TR_ICON2.mem = g2Svg(memSvg(G2W, G2K, G2R, G2R).replace(/cy="46"/g, 'cy="50"').replace('M50 20 A26 26 0 0 1 66 25.5 L63.5 29 A22 22 0 0 0 50 24 Z', 'M50 24 A26 26 0 0 1 66 29.5 L63.5 33 A22 22 0 0 0 50 28 Z'));
+RULES['tr-bogey'] = ['Bogey oder nicht', 'Ist der Rest mit drei Darts auscheckbar?', ['Ein Rest erscheint.', 'Tippe so schnell wie möglich „Finish“ oder „Kein Finish“.', 'Bogey-Zahlen ohne Finish: 169, 168, 166, 165, 163, 162, 159 und alles über 170.'], '15 Aufgaben, Punkte für richtige und schnelle Antworten.', 'Tipp: Die sieben Bogeys auswendig lernen.'];
+RULES['tr-mem'] = ['Doppel-Gedächtnis', 'Die Lage der Doppel ohne Zahlen finden.', ['Oben steht ein Doppel, z. B. D16.', 'Die Scheibe hat keine Zahlen: Tippe das Doppel an der richtigen Stelle.'], '15 Aufgaben, Punkte für richtige und schnelle Treffer.', 'Tipp: Merk dir die Nachbarn, z. B. 16 liegt zwischen 8 und 7.'];
+const _bestTextK = bestText;
+bestText = function (k, b) { if (k === 'bogey' || k === 'mem') return b ? `Bestwert ${b.best} Punkte` : 'noch kein Ergebnis'; return _bestTextK(k, b); };
+const _startTrK = startTr;
+startTr = function (k) {
+  if (k !== 'bogey' && k !== 'mem') return _startTrK(k);
+  trUndo = []; tr = { k, round: 0, pts: 0, hits: 0, sum: 0, token: Math.random(), live: false }; audio(); renderTrain(); kNext();
+};
+const _renderTrainK = renderTrain;
+renderTrain = function () {
+  if (!tr || (tr.k !== 'bogey' && tr.k !== 'mem')) return _renderTrainK();
+  $('tabs').hidden = true; $('train').querySelector('.mbar').hidden = false; setTint(trPid);
+  $('trInfo').textContent = `${TRAININGS.find(t => t.k === tr.k).name} · ${esc(P(trPid).name)}`;
+  const bk = $('trBack'); if (bk) bk.textContent = '‹ Beenden';
+  if ($('kBody') && $('trBody').dataset.k === tr.k) return;
+  $('trBody').dataset.k = tr.k;
+  if (tr.k === 'bogey') {
+    $('trBody').innerHTML = `<div id="kBody" style="display:flex;flex-direction:column;gap:12px;flex:1">
+      <div style="display:flex;justify-content:space-between" class="small mut"><span id="rxScore"></span><span id="rxClk">0,0 s</span></div>
+      <div class="card" style="text-align:center;padding:26px 10px"><div class="small mut" style="font-weight:700">Rest</div><div id="rxRest" style="font-size:96px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums">–</div></div>
+      <div class="rxmsg" id="rxMsg"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto"><button class="big-btn" data-bg="1" style="background:#2F7D4F;min-height:84px;font-size:20px">Finish</button><button class="big-btn" data-bg="0" style="background:#C8402F;min-height:84px;font-size:20px">Kein Finish</button></div></div>`;
+    $('kBody').onclick = (e) => { const b = e.target.closest('[data-bg]'); if (b) kAnswer(b.dataset.bg === '1'); };
+  } else {
+    $('trBody').innerHTML = `<div id="kBody"><div class="rxhd"><div class="small mut" id="rxScore" style="align-self:center"></div><div style="text-align:center"><div class="small mut" style="font-weight:700">Finde</div><div class="rxrest" id="rxRest">–</div></div><div class="rxtm small mut" id="rxClk">0,0 s</div></div>
+      <div class="rxwrap"><svg id="rxB" viewBox="-114 -114 228 228" aria-label="Dartscheibe ohne Zahlen"></svg><div class="rxbub" id="rxBub" hidden></div></div><div class="rxmsg" id="rxMsg"></div></div>`;
+    rxBoard((v) => kAnswer(v), { noNums: true });
+  }
+};
+function kNext() {
+  if (!tr || (tr.k !== 'bogey' && tr.k !== 'mem')) return;
+  clearInterval(tr.tick); const tok = tr.token;
+  if (tr.round >= 15) return trFinish(`<b>${tr.pts} Punkte</b> · ${tr.hits} von 15 richtig${tr.hits ? ` · Ø ${String(Math.round(tr.sum / tr.hits * 100) / 100).replace('.', ',')} s` : ''}`, tr.pts, (a, b) => a > b);
+  tr.round++; rxSet('rxScore', `Aufgabe ${tr.round} / 15 · ${tr.pts} Punkte`); rxSet('rxMsg', ''); rxSet('rxClk', '0,0 s');
+  if (tr.k === 'bogey') {
+    const r = Math.random(); let v;
+    if (r < .4) v = [...BOGEYS][Math.floor(Math.random() * 7)]; else if (r < .55) v = 171 + Math.floor(Math.random() * 20); else do { v = 100 + Math.floor(Math.random() * 71); } while (BOGEYS.has(v));
+    tr.val = v; tr.ans = v <= 170 && !BOGEYS.has(v); rxSet('rxRest', v);
+  } else {
+    const n = [...Array(20).keys()].map(x => x + 1).concat([25]); let t; do { t = n[Math.floor(Math.random() * n.length)]; } while (t === tr.val);
+    tr.val = t; rxSet('rxRest', t === 25 ? 'Bull' : 'D' + t); const g = $('rxPins'); if (g) g.innerHTML = '';
+  }
+  tr.live = true; tr.t0 = performance.now();
+  tr.tick = setInterval(() => rxSet('rxClk', (Math.round((performance.now() - tr.t0) / 100) / 10).toFixed(1).replace('.', ',') + ' s'), 100);
+}
+function kAnswer(a) {
+  if (!tr || !tr.live) return;
+  tr.live = false; clearInterval(tr.tick); const t = (performance.now() - tr.t0) / 1000, tok = tr.token;
+  rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s');
+  let ok, txt;
+  if (tr.k === 'bogey') { ok = a === tr.ans; txt = ok ? `Richtig! ${t.toFixed(2).replace('.', ',')} s` : (tr.ans ? `Doch: ${tr.val} ist auscheckbar` : `Nein: ${tr.val} ${tr.val > 170 ? 'ist über 170' : 'ist ein Bogey'}`); }
+  else {
+    const want = 'D' + tr.val; ok = a === want;
+    try { sfx.dart(a[0] === 'T' ? 3 : a[0] === 'D' ? 2 : 1, +a.slice(1)); } catch (e) { }
+    rxPin(a, ok ? '#E3A83C' : '#C8402F');
+    if (!ok) { const i = RX.N.indexOf(tr.val); const hi = $('rxHi'); if (hi && tr.val !== 25) { hi.setAttribute('d', rxArc(RX.R.di, RX.R.do, (i * 18 - 9) * Math.PI / 180, (i * 18 + 9) * Math.PI / 180)); setTimeout(() => hi.setAttribute('d', ''), 1400); } }
+    txt = ok ? `Richtig! ${t.toFixed(2).replace('.', ',')} s` : `${rxName(a)} – gesucht war ${tr.val === 25 ? 'Bull' : 'D' + tr.val}`;
+  }
+  if (ok) { const p = Math.max(20, Math.round(100 - Math.max(0, t - (tr.k === 'bogey' ? .5 : .8)) * 35)); tr.pts += p; tr.hits++; tr.sum += t; sfx.ton(); txt += ` · +${p}`; } else sfx.bust();
+  rxSet('rxMsg', txt);
+  setTimeout(() => { if (tr && tr.token === tok) kNext(); }, ok ? 900 : 1700);
+}
+CH_AWARDS.push({ k: 'bogey', name: 'Bogey-Jäger', desc: 'Bestwert in Bogey oder nicht', st: [900, 1150, 1350], val: (s) => { const p = chPidOf(s), d = p && trData(p, 'bogey'); return d ? d.best || 0 : 0; } });
+CH_AWARDS.push({ k: 'mem', name: 'Scheibenkenner', desc: 'Bestwert im Doppel-Gedächtnis', st: [800, 1050, 1250], val: (s) => { const p = chPidOf(s), d = p && trData(p, 'mem'); return d ? d.best || 0 : 0; } });
+CH_AWARDS.push({ k: 'restk', name: 'Rechenkünstler', desc: 'Bestwert in Rest rechnen', st: [7, 9, 10], val: (s) => { const p = chPidOf(s), d = p && trData(p, 'rest'); return d ? d.best || 0 : 0; } });
+Object.assign(AW_UNIT, { bogey: (n) => `${n} Punkte in Bogey oder nicht`, mem: (n) => `${n} Punkte im Doppel-Gedächtnis`, restk: (n) => `${n} von 10 richtig in Rest rechnen` });
+Object.assign(AW_WHY, { bogey: 'Für deinen Bestwert im Kopf-Training Bogey oder nicht.', mem: 'Für deinen Bestwert im Kopf-Training Doppel-Gedächtnis.', restk: 'Für deinen Bestwert im Kopf-Training Rest rechnen.' });
+Object.assign(AW_COL, { bogey: '#8F5A2F', mem: '#2F7D6A', restk: '#4F6D8F' });
+const _trRunOld = trRunning;
+// extend running check and back label to the new head trainings
+$('trBack').onclick = (function (orig) { return () => {
+  if (tr && KOPF.has(tr.k) && (tr.round > 1 || tr.live)) return trConfirm('Training abbrechen?', 'Das Ergebnis dieser Runde wird nicht gespeichert.', 'Abbrechen', () => { clearInterval(tr.tick); tr.token = 0; tr = null; renderTrain(); });
+  if (tr) { clearInterval(tr.tick); tr.token = 0; tr = null; renderTrain(); return; }
+  return orig();
+}; })($('trBack').onclick);
+Object.assign(window, { kAnswer: (a) => kAnswer(a) });
 
 }
 </script>
