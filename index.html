@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 83, APP_DATE = '12.12.2026';
+const APP_VERSION = 84, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8294,6 +8294,107 @@ Object.assign(window, { DRILLS, coMinDarts: (r) => coMinDarts(r), drillSubmit: (
   CH_AWARDS.push({ k: ak, name, desc, st, val: (s) => { const p = chPidOf(s), d = p && trData(p, k); return d && d.best !== undefined ? Math.max(0, conv(d.best)) : 0; } });
   AW_UNIT[ak] = unit; AW_WHY[ak] = `Für deinen Bestwert im Board-Training ${DRILLS[k].name}.`; AW_COL[ak] = DRILLS[k].color;
 });
+// ---- v84: training overview by purpose + colour families, richer drill screen ----
+const TR_CATS = [
+  ['DOPPEL & FINISH', ['dbl', 'bob', 'g420', 'c121', 'catch40']],
+  ['SCORING & TRIPLES', ['tgt', 'priest', 'a1', 'paw']],
+  ['RUND UMS BOARD', ['atc', 'jdc']],
+  ['IM KOPF', ['reflex', 'cow', 'bogey', 'mem', 'rest']]
+];
+// colour families with real variation (hue shifts inside a family)
+const TR_PAL = {
+  dbl: '#2F7D4F', bob: '#1F6E6A', g420: '#4E8A3A', c121: '#24584A', catch40: '#3F8F7A',
+  tgt: '#C8402F', priest: '#A8324A', a1: '#D2662F', paw: '#8E3A2A',
+  atc: '#2B6FA8', jdc: '#3B4F9A',
+  reflex: '#6A4A9A', cow: '#4A5A9A', bogey: '#8A4A8A', mem: '#5A3F7A', rest: '#7A5AA8'
+};
+for (const t of TRAININGS) if (TR_PAL[t.k]) { t.color = TR_PAL[t.k]; TR_COL_OLD[t.k] = TR_PAL[t.k]; if (DRILLS[t.k]) DRILLS[t.k].color = TR_PAL[t.k]; }
+for (const [k, c] of Object.entries(TR_PAL)) if (typeof AW_COL === 'object' && AW_COL['tr_' + k]) AW_COL['tr_' + k] = c;
+const _trFinishAt = trFinish;
+trFinish = function (summary, best, better) { const k = tr && tr.k, p = trPid; const r = _trFinishAt(summary, best, better); try { const d = store.training[p][k]; if (d) { d.at = Date.now(); persist(); } } catch (e) { } return r; };
+const _renderTrainCat = renderTrain;
+renderTrain = function () {
+  _renderTrainCat();
+  if (tr) return;
+  const body = $('trBody'), tiles = {};
+  body.querySelectorAll('[data-tr]').forEach(el => { tiles[el.dataset.tr] = el; });
+  if (!Object.keys(tiles).length || body.querySelector('.trcat')) return;
+  body.querySelectorAll('.tgrid, h2.trsec').forEach(el => el.remove());
+  const host = document.createElement('div'); host.className = 'trcat';
+  const data = (store.training || {})[trPid] || {};
+  const recent = Object.entries(data).filter(([k, v]) => v && tiles[k] && (v.at || v.count)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0) || (b[1].count || 0) - (a[1].count || 0)).slice(0, 3);
+  let h = '';
+  if (recent.length) h += `<h2 class="trsec">ZULETZT GESPIELT</h2><div class="trrec">${recent.map(([k, v]) => { const t = TRAININGS.find(x => x.k === k); return `<button data-tr="${k}" style="--c:${t.color}"><b>${esc(t.name)}</b><span>${esc(bestText(k, v).replace('Bestwert ', 'Best '))}</span></button>`; }).join('')}</div>`;
+  host.innerHTML = h;
+  for (const [name, keys] of TR_CATS) {
+    const ks = keys.filter(k => tiles[k]); if (!ks.length) continue;
+    host.insertAdjacentHTML('beforeend', `<h2 class="trsec">${name}<span>${ks.length}</span></h2>`);
+    const g = document.createElement('div'); g.className = 'tgrid tgc';
+    ks.forEach(k => { const el = tiles[k]; el.style.setProperty('--c', TR_PAL[k] || el.style.getPropertyValue('--c')); g.appendChild(el); delete tiles[k]; });
+    host.appendChild(g);
+  }
+  const left = Object.values(tiles); if (left.length) { const g = document.createElement('div'); g.className = 'tgrid tgc'; left.forEach(el => g.appendChild(el)); host.appendChild(g); }
+  const anchor = body.querySelector('.itr') || body.querySelector('.chips');
+  const after = anchor ? (anchor.closest('div') || anchor) : null;
+  if (after && after.parentElement === body) after.after(host); else body.appendChild(host);
+};
+// ---- drill screen: mini board, instruction, progress, stand, effect labels, rules ----
+function miniBoard(hl) {
+  const R = { ob: 9, ti: 27, to: 32, di: 42, do: 47 }, N = RX.N;
+  let h = '<circle r="50" fill="#2B2522"/>';
+  N.forEach((n, i) => {
+    const a1 = (i * 18 - 9) * Math.PI / 180, a2 = (i * 18 + 9) * Math.PI / 180, dk = i % 2 === 0, S = dk ? '#3A3431' : '#EDE3D0', C = dk ? '#B14A3C' : '#3E7F58';
+    h += `<path d="${rxArc(R.ob, R.ti, a1, a2)}" fill="${S}"/><path d="${rxArc(R.ti, R.to, a1, a2)}" fill="${C}"/><path d="${rxArc(R.to, R.di, a1, a2)}" fill="${S}"/><path d="${rxArc(R.di, R.do, a1, a2)}" fill="${C}"/>`;
+  });
+  h += `<circle r="${R.ob}" fill="#3E7F58"/><circle r="4" fill="#B14A3C"/>`;
+  if ((hl || []).length) h += '<circle r="50" fill="rgba(20,16,14,.55)"/>';
+  const mark = (n, ring) => {
+    if (n === 25) return `<circle r="${ring === 'D' ? 4.5 : R.ob}" fill="${ring === 'D' ? '#E3A83C' : 'none'}" stroke="#F5C542" stroke-width="2.2"/>`;
+    const i = N.indexOf(n); if (i < 0) return ''; const a1 = (i * 18 - 9) * Math.PI / 180, a2 = (i * 18 + 9) * Math.PI / 180;
+    const rr = ring === 'D' ? [R.di, R.do] : ring === 'T' ? [R.ti, R.to] : ring === 'S' ? [R.to, R.di] : [R.ob, R.do];
+    return `<path d="${rxArc(rr[0], rr[1], a1, a2)}" fill="#FFD24A" stroke="#fff" stroke-width="1.6"/>${ring === 'S' ? `<path d="${rxArc(R.ob, R.ti, a1, a2)}" fill="#FFD24A" stroke="#fff" stroke-width="1.6"/>` : ''}`;
+  };
+  (hl || []).forEach(([n, ring]) => { h += mark(n, ring); });
+  return `<svg viewBox="-51 -51 102 102" width="96" height="96" aria-hidden="true" style="flex:none">${h}</svg>`;
+}
+const DRILL_UI = {
+  c121: (t) => ({ hl: [], instr: `Checke ${t.target} mit höchstens 9 Darts aus.`, prog: [t.n, 10], stand: ['Bestes Finish', t.best || '–'] }),
+  catch40: (t) => ({ hl: [], instr: `Checke ${61 + t.n} mit höchstens 6 Darts aus.`, prog: [t.n, 40], stand: ['Punkte', t.pts], eff: (v) => v ? '+' + (CATCH_PTS[v] || 0) : '0' }),
+  g420: (t) => { const d = t.n < 20 ? t.n + 1 : 25; return { hl: [[d, 'D']], instr: `Wirf 3 Darts auf ${d === 25 ? 'das Bullseye' : 'die Doppel-' + d}.`, prog: [t.n, 21], stand: ['Stand', t.rest], eff: (v) => v ? '−' + v * (d === 25 ? 50 : 2 * d) : 'keiner' }; },
+  jdc: (t) => { const p = DRILLS.jdc.plan(t.n); if (p.kind === 'sh') return { hl: [[p.num, 'all']], instr: `Shanghai: 3 Darts auf die ${p.num}. Single, Double und Triple geben 100 Bonus.`, prog: [t.n, 19], stand: ['Punkte', t.pts] }; const ds = [0, 1, 2].map(i => Math.min(25, p.from + i > 20 ? 25 : p.from + i)); return { hl: ds.map(d => [d, 'D']), instr: 'Je 1 Dart auf die drei Doppel. Jeder Treffer 50 Punkte.', prog: [t.n, 19], stand: ['Punkte', t.pts] }; },
+  a1: (t) => { const g = DRILLS.a1.T[t.n]; return { hl: [[g, g === 25 ? 'B' : 'S']], instr: `3 Darts auf ${g === 25 ? 'das Bull' : 'das große Single-Feld der ' + g}. Erfolg ab 2 Treffern.`, prog: [t.n, 9], stand: ['Erfolge', t.ok], eff: (v) => v >= 2 ? 'Erfolg' : 'weiter' }; },
+  priest: (t) => ({ hl: [[10 + t.n, 'T']], instr: `3 Darts auf die Triple-${10 + t.n}. Triple 3 Punkte, Single 1.`, prog: [t.n, 11], stand: ['Punkte', t.pts] }),
+  paw: (t) => ({ hl: [[t.n + 1, 'all']], instr: `3 Darts auf die ${t.n + 1}. Single 1, Double 2, Triple 3 Punkte.`, prog: [t.n, 20], stand: ['Punkte', t.pts] }),
+  tgt: (t) => { const m = { T20: [20, 'T'], T19: [19, 'T'], D20: [20, 'D'], D16: [16, 'D'], Bull: [25, 'B'] }[t.target] || [20, 'T']; return { hl: [m], instr: `3 Darts auf ${t.target === 'Bull' ? 'das Bull (25 und 50 zählen)' : t.target}.`, prog: [t.n, 33], stand: ['Treffer', t.hits] }; }
+};
+const _renderTrainUI = renderTrain;
+renderTrain = function () {
+  _renderTrainUI();
+  if (!tr || !DRILLS[tr.k] || !DRILL_UI[tr.k]) return;
+  const body = $('trBody'), card = body.querySelector('.card.tgt'); if (!card || body.querySelector('.dhead')) return;
+  const d = DRILLS[tr.k], c = d.cur(tr), u = DRILL_UI[tr.k](tr), pc = d.color;
+  const segs = Math.min(u.prog[1], 40);
+  const bar = `<div class="dbar">${[...Array(segs).keys()].map(i => { const at = Math.floor(i * u.prog[1] / segs); return `<span class="${at < u.prog[0] ? 'd' : at === u.prog[0] ? 'n' : ''}"></span>`; }).join('')}</div>`;
+  card.outerHTML = `<div class="card dhead">${miniBoard(u.hl)}<div style="min-width:0"><div class="small mut" style="font-weight:800;letter-spacing:.06em">${esc(c.top.split(' · ')[0].toUpperCase())}</div><div class="dbig" style="color:${pc}">${esc(c.big)}</div><div class="small" style="margin-top:2px">${esc(u.instr)}</div></div></div>${bar}
+    <div class="card dstand"><span class="small mut" style="font-weight:800">${esc(String(u.stand[0]).toUpperCase())}</span><b>${esc(String(u.stand[1]))}</b></div>
+    <div class="small mut" style="text-align:center">${esc(c.sub)}</div>`;
+  if (u.eff) body.querySelectorAll('[data-dv]').forEach(b => { if (b.dataset.dv === 'u') return; const v = Number(b.dataset.dv); b.innerHTML = `${b.textContent}<small class="deff">${esc(u.eff(v))}</small>`; });
+  const r = RULES['tr-' + tr.k];
+  if (r) body.insertAdjacentHTML('beforeend', `<details class="dhow"><summary>So geht's</summary><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="small mut">${esc(r[3])}</p></details>`);
+};
+(() => { const st = document.createElement('style'); st.textContent = `
+.trcat .tgc .mtile.ttile{aspect-ratio:1.3}
+.trcat .tgc .mtile.ttile:not(.f2) .ill{height:46%}
+.trsec{display:flex;justify-content:space-between;align-items:baseline}.trsec span{font-size:11px;color:var(--mut);font-weight:700}
+.trrec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trrec button{background:var(--card);border-radius:14px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:3px;border-left:5px solid var(--c);box-shadow:0 1px 3px rgba(43,37,34,.08)}
+.trrec b{font-size:13px;line-height:1.15}.trrec span{font-size:11px;color:var(--mut);font-weight:600}
+.dhead{display:flex;gap:12px;align-items:center;padding:12px}
+.dbig{font-size:40px;font-weight:800;line-height:1.05;word-break:break-word}
+.dbar{display:flex;gap:2px;margin:2px 0}.dbar span{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}.dbar span.d{background:#2F7D4F}.dbar span.n{background:var(--ink)}
+.dstand{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}.dstand b{font-size:30px}
+.deff{display:block;font-size:11px;font-weight:600;opacity:.75;margin-top:2px}
+.dhow{background:var(--card);border-radius:14px;padding:10px 14px}.dhow summary{font-weight:700;cursor:pointer}.dhow ul{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.45}`; document.head.appendChild(st); })();
 
 }
 </script>
