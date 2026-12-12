@@ -6649,7 +6649,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 60, APP_DATE = '12.12.2026';
+const APP_VERSION = 61, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7506,6 +7506,7 @@ HL_TXT.nine = ['9-DARTER', 'PERFEKTES LEG']; HL_TXT.bigfish = ['BIG FISH', 'CHEC
 .pshield{display:flex;flex-direction:column;align-items:center;background:#2B2522;padding:14px 20px 10px;border-radius:8px;transform:rotate(-2deg);box-shadow:4px 6px 0 #C8402F,7px 11px 12px rgba(43,37,34,.3);animation:pop .45s cubic-bezier(.25,1.5,.45,1) both}
 .pshield .a{font-size:20px;font-weight:800;letter-spacing:.18em;color:#E3A83C;line-height:1}
 .pshield .b{font-size:clamp(28px,9vw,36px);font-weight:800;color:#F6F1E8;line-height:1.05;margin-top:2px}
+.bfx.onpad{background:radial-gradient(ellipse at center,rgba(246,241,232,.94) 0 42%,rgba(246,241,232,0) 72%)}
 @keyframes stout{to{transform:translate(-50%,-20px);opacity:0}}`;
   document.head.appendChild(st);
 })();
@@ -7610,12 +7611,12 @@ celebrate = function (kind, val, pid, info) {
       });
       setTimeout(() => { const fx = boardFx(`<div class="pshield" style="margin-top:${(hb.width * .2).toFixed(0)}px"><span class="a">TRIPLE</span><span class="b">HAT-TRICK</span></div>`, '', 1450); sparksIn(fx, 22, PAPER); }, 1500);
     } else {
-      const fx = boardFx(`<div class="pshield"><span class="a">TRIPLE</span><span class="b">HAT-TRICK</span></div>`, '', 1900); sparksIn(fx, 22, PAPER);
+      const fx = boardFx(`<div class="pp" style="gap:0"><span class="prow" style="margin:0 0 -6px;position:relative;z-index:2">${ns.map(n => `<span class="ptag" style="background:#C8402F;color:#fff;font-size:16px;box-shadow:2px 3px 0 #2B2522">T${n}</span>`).join('')}</span><div class="pshield"><span class="a">TRIPLE</span><span class="b">HAT-TRICK</span></div></div>`, '', 2100); sparksIn(fx, 22, PAPER);
     }
   }
   if (kind === 'ton40') bannerFx(`${val} POINTS`, `TON-${val - 100}`, '#C8402F');
   if (kind === 'lastdart') bannerFx('CHECKOUT', 'LAST DART!', '#E3A83C', 1500);
-  if (kind === 'bullseye') { bullDarts([50, 50], ['ripple', 'sparks', 'glow']); setTimeout(() => boardFx(`<div class="pp" style="margin-top:58%"><span class="ptag" style="font-size:15px;padding:6px 14px">DOUBLE BULL</span></div>`, '', 1300), 900); }
+  if (kind === 'bullseye') { bullDarts([50, 50], ['ripple', 'sparks', 'glow']); setTimeout(() => boardFx(`<div class="pp" style="margin-top:58%"><span class="ptag" style="font-size:15px;padding:6px 14px">DOUBLE BULL</span></div>`, 'nobg', 1300), 900); }
 };
 function curStreak(pid) {
   const days = new Set((store.playDays || {})[pid] || []); let n = 0, t = Date.now();
@@ -7629,7 +7630,7 @@ function triBull(val, pid) {
   if (!store.settings.celebrate) return;
   const n50 = Math.max(0, Math.min(3, Math.round(val / 25) - 3)), hits = [50, 50, 50].map((v, i) => i < n50 ? 50 : 25).sort(() => Math.random() - .5);
   bullDarts(hits, ['confetti', 'gold', 'wave']);
-  setTimeout(() => boardFx(`<div class="pp" style="margin-top:58%"><span class="ptag" style="font-size:15px;padding:6px 14px">${val === 150 ? 'THREE BULLSEYES' : 'THREE IN THE BULL'}</span></div><span class="bcap low" style="top:84%">${esc(line('bull', WN))}</span>`, '', 1700), 1100);
+  setTimeout(() => boardFx(`<div class="pp" style="margin-top:58%"><span class="ptag" style="font-size:15px;padding:6px 14px">${val === 150 ? 'THREE BULLSEYES' : 'THREE IN THE BULL'}</span></div><span class="bcap low" style="top:84%">${esc(line('bull', WN))}</span>`, 'nobg', 1700), 1100);
 }
 // streak toast once per day after a match
 const _finish3 = finishMatch;
@@ -7668,6 +7669,7 @@ function bullDarts(kinds, pool) {
   const vb = 'transform-box:view-box', ring = (a, b, c) => `<path fill="${c}" fill-rule="evenodd" d="M${cx - b},${cy} a${b},${b} 0 1 0 ${2 * b},0 a${b},${b} 0 1 0 ${-2 * b},0 Z M${cx - a},${cy} a${a},${a} 0 1 0 ${2 * a},0 a${a},${a} 0 1 0 ${-2 * a},0 Z"/>`;
   const rots = [-28, -62, -45].sort(() => Math.random() - .5);
   let back = '', darts = '', front = '';
+  if (!b1) back += `<circle cx="${cx}" cy="${cy}" r="${r25 * 1.9}" fill="#F6F1E8" opacity=".92"/><circle cx="${cx + 3 * k}" cy="${cy + 5 * k}" r="${r25}" fill="rgba(43,37,34,.25)"/><circle cx="${cx}" cy="${cy}" r="${r25}" fill="#2F7D4F"/><circle cx="${cx}" cy="${cy}" r="${r50}" fill="#C8402F"/>`;
   kinds.forEach((v, i) => {
     const a = Math.random() * Math.PI * 2, rr = v === 50 ? Math.random() * r50 * .55 : r50 * 1.3 + Math.random() * (r25 * .82 - r50 * 1.3);
     const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, rot = rots[i % 3] + (Math.random() * 10 - 5);
@@ -7723,6 +7725,8 @@ function bullDarts(kinds, pool) {
   }
   return el;
 }
+const _boardFxP = boardFx;
+boardFx = function (html, cls, ms) { const host = fxHost(), pad = host && !host.querySelector('[data-bull]'); return _boardFxP(html, (cls || '') + (pad && !/nobg/.test(cls || '') ? ' onpad' : ''), ms); };
 const _rainP = rainConfetti;
 rainConfetti = function (cols, n) { return _rainP(PAPER, n); };
 // ---- v57: celebration level (Aus / Dezent / Normal / Party) ----
