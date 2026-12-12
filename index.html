@@ -176,6 +176,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .h2h{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.h2h:last-child{border:0}.h2hbar{height:8px;border-radius:4px;display:flex;overflow:hidden;background:var(--soft)}.h2hbar i{display:block}.wl{display:inline-flex;gap:3px}.wl b{width:18px;height:18px;border-radius:5px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
 .bopt{display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap}.bullp{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card)}.bullp.cur{outline:2px solid #E3A83C}.bgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tip2{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.brk{display:grid;gap:8px;align-items:center}.brc{display:flex;flex-direction:column;gap:8px;justify-content:space-around;height:100%}.brm{background:var(--card);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;border:1px solid var(--line)}.brm.now{outline:2px solid #E3A83C}.brm .w{font-weight:800}.brm .l{opacity:.45;text-decoration:line-through}
+.prow .pav{width:34px!important;height:34px!important;font-size:15px!important;flex:none}.oth .pav{width:24px!important;height:24px!important}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -6595,7 +6596,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 34, APP_DATE = '12.12.2026';
+const APP_VERSION = 35, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -6899,12 +6900,13 @@ async function pickPhoto(pid, cam, after) {
     const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 160;
     c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 160, 160);
     store.photos = store.photos || {}; store.photos[pid] = c.toDataURL('image/jpeg', .82); persist();
-    URL.revokeObjectURL(img.src); if (after) after(); renderHome();
+    URL.revokeObjectURL(img.src); renderHome(); if (after) after(); toast('Foto gespeichert', P(pid).color);
   };
   inp.click();
 }
 function photoRow(pid) {
-  return `<h2>FOTO</h2><div class="chips"><button class="chip" data-phc="${pid}">Foto aufnehmen</button><button class="chip" data-phg="${pid}">Aus Galerie</button>${photoOf({ id: pid }) ? `<button class="chip" data-phx="${pid}">Entfernen</button>` : ''}</div>`;
+  const pp = P(pid), ph = photoOf(pp);
+  return `<h2>FOTO</h2><div class="row" style="gap:12px;align-items:center">${ph ? av(pp, 64) : `<span class="pav" aria-hidden="true" style="width:64px;height:64px;background:var(--soft);color:var(--mut);font-size:12px;box-shadow:0 0 0 3px ${pp.color}">kein Foto</span>`}<div class="chips" style="flex:1"><button class="chip" data-phc="${pid}">Foto aufnehmen</button><button class="chip" data-phg="${pid}">Aus Galerie</button>${photoOf({ id: pid }) ? `<button class="chip" data-phx="${pid}">Entfernen</button>` : ''}</div></div>`;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-phc],[data-phg],[data-phx]'); if (!b) return;
@@ -7141,6 +7143,60 @@ renderHome = function () {
     const tb = bo.querySelector('[data-tour]'); if (tb) tb.onclick = startTourSetup;
   }
   const op = $('opts'); if (op && !$('hcBox')) { const h = hcHtml(); if (h) op.insertAdjacentHTML('beforeend', h); }
+};
+// =================== BIGGER AVATARS ===================
+const _renderStatsP = renderStats;
+renderStats = function () {
+  _renderStatsP();
+  const sp = document.querySelector('#statsBody [data-sp][aria-pressed="true"]'); if (!sp) return;
+  const p = P(sp.dataset.sp), head = document.querySelector('#statsBody .scard .row > .av'); if (head && p) head.outerHTML = av(p, 56, 'flex:none');
+};
+// =================== HEATMAP OF THIS LEG / MATCH / TOURNAMENT ===================
+function legSegs(m, side) { const o = {}; for (const v of (m.legVisits[side] || [])) for (const d of (v.darts || [])) if (d && d !== '–') o[d] = (o[d] || 0) + 1; return o; }
+function matchSegs(m, side) { const o = {}; for (const id of (m.members ? m.members[side] : [side])) for (const [k, v] of Object.entries((m.stats[id] || {}).segs || {})) o[k] = (o[k] || 0) + v; return o; }
+function heatSheet(title, sets, back) {
+  let pi = 0, si = 0;
+  const draw = () => {
+    const s = sets[si], ent = s.data[pi] || s.data[0], n = Object.values(ent.segs).reduce((a, b) => a + b, 0);
+    openSheet(`<div class="top"><b style="font-size:20px">${title}</b><button class="ghost-btn" data-hb style="background:var(--soft)">${back ? 'Zurück' : 'Schließen'}</button></div>
+      ${sets.length > 1 ? `<div class="seg">${sets.map((x, i) => `<button data-hs="${i}" aria-pressed="${i === si}">${x.label}</button>`).join('')}</div>` : ''}
+      <div class="chips">${s.data.map((d, i) => `<button class="chip ${i === pi ? 'on' : ''}" data-hp="${i}" aria-pressed="${i === pi}">${av(P(d.id), 20, 'margin-right:6px')}${esc(P(d.id).name)}</button>`).join('')}</div>
+      <div style="display:flex;justify-content:center">${heatSvg(ent.segs, P(ent.id).color, 300)}</div>
+      <span class="small mut" style="text-align:center">${n} Darts · gilt nur für ${s.label === 'Dieses Leg' ? 'dieses Leg' : s.label === 'Turnier' ? 'dieses Turnier' : 'dieses Spiel'}</span>`, (sh) => sh.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.hs) { si = Number(b.dataset.hs); draw(); return; }
+      if (b.dataset.hp) { pi = Number(b.dataset.hp); draw(); return; }
+      if (b.hasAttribute('data-hb')) { if (back) back(); else closeSheet(); }
+    });
+  };
+  draw();
+}
+const _showLegEndH = showLegEnd;
+showLegEnd = function (ev) {
+  _showLegEndH(ev);
+  const m = match; if (!m) return;
+  const sides = m.players, sh = $('sheet'), t = sh.querySelector('table.t'); if (!t || sh.querySelector('[data-heatbtn]')) return;
+  t.insertAdjacentHTML('afterend', '<button class="ghost-btn" data-heatbtn style="background:var(--soft)">Wurfbild ansehen</button>');
+  sh.querySelector('[data-heatbtn]').onclick = (e) => {
+    e.stopPropagation();
+    const sets = [{ label: 'Dieses Leg', data: sides.map(s => ({ id: s, segs: legSegs(m, s) })) }, { label: 'Ganzes Spiel', data: sides.map(s => ({ id: s, segs: matchSegs(m, s) })) }];
+    heatSheet('Wurfbild', sets, () => showLegEnd(ev));
+  };
+};
+// accumulate tournament heatmap
+const _finishMatchHM = finishMatch;
+finishMatch = function (abandon) {
+  const m = match, r = _finishMatchHM(abandon);
+  if (m && m.tour && store.tour) { const t = store.tour; t.segs = t.segs || {}; for (const s of m.players) { const o = t.segs[s] = t.segs[s] || {}; for (const [k, v] of Object.entries(matchSegs(m, s))) o[k] = (o[k] || 0) + v; } persist(); }
+  return r;
+};
+const _openTourH = openTour;
+openTour = function () {
+  _openTourH();
+  const t = store.tour; if (!t || !t.segs || !Object.keys(t.segs).length) return;
+  const sh = $('sheet'), end = sh.querySelector('[data-tend]'); if (!end) return;
+  end.insertAdjacentHTML('beforebegin', '<button class="ghost-btn" data-theat style="background:var(--soft)">Wurfbild des Turniers</button>');
+  sh.querySelector('[data-theat]').onclick = (e) => { e.stopPropagation(); heatSheet('Wurfbild', [{ label: 'Turnier', data: t.ids.filter(id => t.segs[id]).map(id => ({ id, segs: t.segs[id] })) }], openTour); };
 };
 Object.assign(window, { tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
 renderHome();
