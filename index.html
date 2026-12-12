@@ -6009,11 +6009,28 @@ function checkBadges(pids) {
   }
   if (!fresh.length) return;
   persist();
-  fresh.forEach(([pid, b], i) => setTimeout(() => {
-    const el = document.createElement('div'); el.className = 'badgetoast';
+  setTimeout(() => badgeCard(fresh), 900);
+}
+function badgeCard(fresh) {
+  document.querySelectorAll('.badgecard,.badgetoast').forEach(o => o.remove());
+  if (fresh.length === 1) {
+    const [pid, b] = fresh[0], el = document.createElement('div'); el.className = 'badgetoast';
     el.innerHTML = `${medal(b, true, 44)}<span style="display:flex;flex-direction:column"><span class="small" style="opacity:.8">Abzeichen für ${esc(P(pid).name)}</span><b>${esc(b.name)}</b></span>`;
-    document.body.appendChild(el); setTimeout(() => el.remove(), 3200); sfx.ton();
-  }, 900 + i * 1600));
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3200); sfx.ton(); return;
+  }
+  const by = {}; fresh.forEach(([pid, b]) => (by[pid] = by[pid] || []).push(b));
+  const pids = Object.keys(by), multi = pids.length > 1;
+  let h = `<div class="bc-h">${fresh.length} NEUE ABZEICHEN${multi ? '' : ' · ' + esc(P(pids[0]).name.toUpperCase())}</div>`, i = 0;
+  for (const pid of pids) {
+    if (multi) h += `<div class="bc-p">${esc(P(pid).name)}</div>`;
+    const list = by[pid], show = list.slice(0, multi ? 3 : 4);
+    for (const b of show) h += `<div class="bc-r" style="animation-delay:${(.08 + i++ * .13).toFixed(2)}s">${medal(b, true, 38)}<span>${esc(b.name)}</span></div>`;
+    if (list.length > show.length) h += `<div class="bc-more">+${list.length - show.length} weitere</div>`;
+  }
+  h += '<div class="bc-x">Tippen zum Schließen</div>';
+  const el = document.createElement('div'); el.className = 'badgecard'; el.innerHTML = h;
+  el.onclick = () => el.remove();
+  document.body.appendChild(el); setTimeout(() => el.remove(), 5200); sfx.ton();
 }
 function medal(b, ok, size) {
   size = size || 58;
@@ -6632,7 +6649,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 55, APP_DATE = '12.12.2026';
+const APP_VERSION = 56, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7468,6 +7485,14 @@ HL_TXT.nine = ['9-DARTER', 'PERFEKTES LEG']; HL_TXT.bigfish = ['BIG FISH', 'CHEC
 .stoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;background:#2c2a33;color:#f3f0ea;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:88vw;animation:stin .35s cubic-bezier(.2,1.4,.4,1) both,stout .4s 2.6s ease forwards}
 .stoast svg{flex:0 0 auto}
 @keyframes stin{0%{transform:translate(-50%,-30px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+.badgecard{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:85;width:min(340px,90vw);background:#2c2a33;color:#f3f0ea;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:stin .35s cubic-bezier(.2,1.4,.4,1) both,stout .4s 4.8s ease forwards}
+.bc-h{font-size:12px;font-weight:700;letter-spacing:.12em;color:#E3A83C;margin-bottom:2px}
+.bc-p{font-size:12px;font-weight:700;color:rgba(255,255,255,.65);margin-top:6px}
+.bc-r{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:15px;font-weight:700;opacity:0;transform:translateY(-8px);animation:bcin .35s cubic-bezier(.2,1.4,.4,1) forwards}
+.bc-r+.bc-r{border-top:1px solid rgba(255,255,255,.1)}
+.bc-more{font-size:13px;color:rgba(255,255,255,.7);padding:4px 0 0 50px}
+.bc-x{font-size:11px;color:rgba(255,255,255,.5);text-align:right;margin-top:4px}
+@keyframes bcin{to{opacity:1;transform:none}}
 @keyframes stout{to{transform:translate(-50%,-20px);opacity:0}}`;
   document.head.appendChild(st);
 })();
@@ -7611,7 +7636,7 @@ finishMatch = function (abandon) {
   } catch (e) { }
   return r;
 };
-Object.assign(window, { legSpecial, visitRecord, smallToast, bannerFx, celebrate: (...a) => celebrate(...a), finishMatch: (a) => finishMatch(a) });
+Object.assign(window, { badgeCard: (f) => badgeCard(f), legSpecial, visitRecord, smallToast, bannerFx, celebrate: (...a) => celebrate(...a), finishMatch: (a) => finishMatch(a) });
 
 }
 </script>
