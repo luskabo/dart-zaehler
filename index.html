@@ -179,6 +179,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .prow .pav{width:34px!important;height:34px!important;font-size:15px!important;flex:none}.oth .pav{width:24px!important;height:24px!important}
 #trBody .chips .pav,#statsBody > .chips .pav{width:30px!important;height:30px!important;font-size:14px!important}#trBody .chips .chip,#statsBody > .chips .chip{min-height:44px;padding-left:6px}
 .bulloff{position:fixed;inset:0;z-index:70;background:var(--pbg,var(--bg));overflow:auto}.bo{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}.bohead{display:flex;align-items:center;gap:10px;color:#fff;border-radius:16px;padding:10px 14px;font-size:17px}.bosvg{width:min(86vw,360px);align-self:center;touch-action:manipulation;cursor:pointer}.borows{display:flex;flex-direction:column;gap:6px}
+.mgrid.flat:not(.flat2) .mtile .ill,.tgrid .mtile.ttile:not(.f2) .ill{inset:auto;left:8%;right:8%;top:4px;height:54%}.mgrid.flat:not(.flat2) .mtile .ill svg,.tgrid .mtile.ttile:not(.f2) .ill svg{width:100%;height:100%;transform:scale(1.55);transform-origin:50% 42%}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -6608,7 +6609,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 40, APP_DATE = '12.12.2026';
+const APP_VERSION = 41, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7243,7 +7244,35 @@ if (typeof openTheme === 'function') {
   const _openThemePh = openTheme;
   openTheme = function (pid) { _openThemePh(pid); const pp = P(pid), nm = $('sheet').querySelector('.thprev b'); if (nm && photoOf(pp) && !nm.querySelector('.pav')) nm.insertAdjacentHTML('afterbegin', av(pp, 34, 'margin-right:8px;vertical-align:middle;display:inline-flex')); };
 }
-Object.assign(window, { openTheme: (x) => openTheme(x), setTint: (x) => setTint(x), tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
+// =================== DARK / LIGHT MODE ===================
+function applyTheme() {
+  const mode = store.settings.theme || 'auto';
+  for (const sh of document.styleSheets) {
+    let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+    for (const r of rules) {
+      if (!(r instanceof CSSMediaRule)) continue;
+      if (r._orig === undefined) { if (!/prefers-color-scheme:\s*dark/.test(r.media.mediaText)) continue; r._orig = r.media.mediaText; }
+      r.media.mediaText = mode === 'auto' ? r._orig : mode === 'dark' ? 'all' : 'not all';
+    }
+  }
+  document.documentElement.style.colorScheme = mode === 'auto' ? '' : mode;
+  const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  let mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', dark ? '#1E1A18' : '#F7F3EE');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-thm]'); if (!b) return; e.stopPropagation();
+  store.settings.theme = b.dataset.thm; persist(); applyTheme(); renderHome();
+}, true);
+const _renderHomeDM = renderHome;
+renderHome = function () {
+  _renderHomeDM();
+  if ($('thmRow')) return;
+  const k = [...document.querySelectorAll('#settings .tg > span')].find(s => s.textContent.trim() === 'Kachel-Design'); if (!k) return;
+  const m = store.settings.theme || 'auto';
+  k.parentElement.insertAdjacentHTML('beforebegin', `<div class="tg" id="thmRow" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Darstellung</span><div class="seg">${[['auto', 'Wie Handy'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-thm="${v}" aria-pressed="${m === v}">${l}</button>`).join('')}</div></div>`);
+};
+applyTheme();
+Object.assign(window, { applyTheme, openTheme: (x) => openTheme(x), setTint: (x) => setTint(x), tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
 renderHome();
 
 }
