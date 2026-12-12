@@ -1,4 +1,4 @@
-Steel Dart Counter
+Pally – Dart Counter
 
 Konzept, Gestaltung und Produktentscheidungen: Lukas Bofinger
 Umsetzung: mit Claude (Anthropic)

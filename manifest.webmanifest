@@ -1,7 +1,7 @@
 {
- "name": "Steel Dart Counter",
- "short_name": "Dart Counter",
- "description": "Steel Dart Counter: Scoring, Spielvarianten, Training, Challenges und Statistik für das Steeldart-Board.",
+ "name": "Pally – Dart Counter",
+ "short_name": "Pally",
+ "description": "Pally: Dart Counter mit Scoring, Spielvarianten, Training, Challenges und Statistik für das Steeldart-Board.",
  "lang": "de",
  "start_url": "./",
  "scope": "./",

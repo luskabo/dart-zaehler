@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Steel Dart Counter</title>
+<title>Pally – Dart Counter</title>
 <meta name="theme-color" content="#F7F3EE">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Steel Dart Counter">
+<meta name="apple-mobile-web-app-title" content="Pally">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pjs-400.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/pjs-500.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/pjs-600.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/pjs-700.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/pjs-800.woff2) format('woff2')}</style>
 <style>
@@ -185,11 +185,12 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .itr{background:#2B2522;color:#FFF8EC;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px}.itag{align-self:flex-start;background:#E3A83C;color:#2B2522;border-radius:9px;padding:3px 10px;font-size:12px;font-weight:800}.ihead{display:flex;align-items:center;gap:12px}.imut{color:#C9BBAA;font-size:13px;font-weight:500}.iex{display:flex;align-items:center;gap:10px;background:rgba(255,248,236,.08);border-radius:14px;padding:10px 12px;color:#FFF8EC;width:100%}.iex b{font-size:15px}.iico{width:38px;height:38px;border-radius:50%;background:rgba(255,248,236,.12);display:flex;align-items:center;justify-content:center;flex:none;color:#E3A83C}.igo{background:#E3A83C;color:#2B2522;border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px;flex:none}
 .awtiers{display:flex;flex-direction:column;gap:8px}.awt{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:10px 12px}.awdot{width:26px;height:26px;border-radius:50%;flex:none}
 @keyframes rain2{0%{transform:translate(0,0) rotate(0);opacity:0}4%{opacity:.95}62%{opacity:.9}86%{opacity:0}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.pwm{margin:0;display:flex;align-items:center;gap:10px;color:var(--ink);--rim:#2B2522}.pwmb{width:58px;height:58px;flex:none}.pwmt{display:flex;flex-direction:column;gap:3px}.pwmt b{font-size:38px;font-weight:800;line-height:.9;letter-spacing:-.02em}.pwmt span{font-size:9.5px;font-weight:800;letter-spacing:.3em;color:#B9822A}@media (prefers-color-scheme:dark){.pwm{--rim:#100D0C}.pwmt span{color:#E3A83C}}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
 <section class="view withtabs" id="home">
-  <div class="apphead"><span class="aic" id="appIcon" aria-hidden="true" hidden></span><h1 class="wm" aria-label="Steel Dart Counter"><span class="wm1"><b>steel</b> dart</span><span class="wm2">c<svg class="wmo" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#FFF8EC" stroke="#2B2522" stroke-width="2.2"/><circle cx="13" cy="13" r="5.2" fill="none" stroke="#2B2522" stroke-width="1.6"/><circle cx="13" cy="13" r="2.3" fill="#C8402F"/></svg>unter</span></h1><span id="homeSub" hidden></span></div>
+  <div class="apphead"><span class="aic" id="appIcon" aria-hidden="true" hidden></span><h1 class="pwm" aria-label="Pally – Dart Counter"><svg class="pwmb" viewBox="16 16 70 70" aria-hidden="true"><circle cx="50" cy="50" r="30" fill="var(--rim,#2B2522)"/><circle cx="50" cy="50" r="26.4" fill="#C8402F"/><circle cx="50" cy="50" r="22.8" fill="#FFF8EC"/><circle cx="50" cy="50" r="16.8" fill="#2F7D4F"/><circle cx="50" cy="50" r="13.2" fill="#FFF8EC"/><circle cx="50" cy="50" r="4.8" fill="#C8402F"/><g transform="translate(51.2 48.8) rotate(-132)"><polygon points="-1.02,-.45 -4.93,-.85 -4.93,.85 -1.02,.45" fill="#3A3633"/><polygon points="-1.02,-.45 -4.93,-.85 -4.93,-.25 -1.02,-.1" fill="#5A5550"/><rect x="-32.3" y="-0.95" width="12.92" height="1.9" rx="0.95" fill="#1E1A18"/><path d="M-5.61,-1.55 L-15.81,-1.95 C-17.17,-1.95 -18.02,-1.1 -19.89,-0.95 L-19.89,0.95 C-18.02,1.1 -17.17,1.95 -15.81,1.95 L-5.61,1.55 Q-4.76,1.55 -4.76,0 Q-4.76,-1.55 -5.61,-1.55 Z" fill="#E3A83C"/><path d="M-5.95,-0.698 L-15.725,-0.877 Q-17.34,-0.78 -18.36,-0.38" stroke="#F6D58A" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M-29.75,0 L-35.7,-6.3 L-40.8,-6.93 L-39.95,0 Z" fill="#C8402F"/><path d="M-29.75,0 L-35.7,4.2 L-40.8,4.62 L-39.95,0 Z" fill="#9E2F22"/><path d="M-30.175,0 L-35.7,-4.4 L-40.8,-4.76 L-39.95,0 Z" fill="#E5574A"/><path d="M-30.175,0 L-39.95,0" stroke="#7E2419" stroke-width=".5"/></g></svg><span class="pwmt"><b>pally</b><span>DART COUNTER</span></span></h1><span id="homeSub" hidden></span></div>
   <div id="resumeBox"></div>
   <div id="quick"></div>
   <div id="dailyBox"></div>
@@ -3476,24 +3477,22 @@ async function cardBase(bg, motifSvg, photo) {
     g.fillStyle = gr; g.fillRect(0, 300, 1080, 321);
     const tg = g.createLinearGradient(0, 0, 0, 180); tg.addColorStop(0, 'rgba(0,0,0,.45)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = tg; g.fillRect(0, 0, 1080, 180);
   } else if (motifSvg) { const im = await svgImg(motifSvg); if (im) g.drawImage(im, 0, 0, 1080, 1080); }
-  drawWordmark(g, 72, 96, 1);
+  await drawWordmark(g, 72, 96, 1);
   if (photo) { g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; }
   return { c, g };
 }
 function loadPhoto(file) {
   return new Promise((res) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = u; });
 }
-function drawWordmark(g, x, y, sc) {
-  // small "steel dart" above lowercase "c(bull)unter", semibold, bull raised
-  g.save(); g.font = `700 ${18 * sc}px "Plus Jakarta Sans", system-ui, sans-serif`;
-  g.fillStyle = '#E3A83C'; g.fillText('steel', x + 1 * sc, y - 30 * sc);
-  const sw = g.measureText('steel ').width; g.fillStyle = CREAM; g.fillText('dart', x + 1 * sc + sw, y - 30 * sc);
-  g.font = `600 ${48 * sc}px "Plus Jakarta Sans", system-ui, sans-serif`;
-  const base = y + 14 * sc; g.fillText('c', x, base); const cx = x + g.measureText('c').width + 1 * sc;
-  const r = 13.8 * sc, bx = cx + r, by = base - 16.5 * sc;
-  g.beginPath(); g.arc(bx, by, r, 0, 7); g.fillStyle = CREAM; g.fill(); g.lineWidth = 2.8 * sc; g.strokeStyle = '#2B2522'; g.stroke();
-  g.beginPath(); g.arc(bx, by, r * .47, 0, 7); g.lineWidth = 2.1 * sc; g.stroke(); g.beginPath(); g.arc(bx, by, r * .21, 0, 7); g.fillStyle = '#C8402F'; g.fill();
-  g.fillStyle = CREAM; g.fillText('unter', bx + r + 1.5 * sc, base);
+const PALLY_BOARD = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 70 70" width="140" height="140"><circle cx="50" cy="50" r="30" fill="#1A1614"/><circle cx="50" cy="50" r="26.4" fill="#C8402F"/><circle cx="50" cy="50" r="22.8" fill="#FFF8EC"/><circle cx="50" cy="50" r="16.8" fill="#2F7D4F"/><circle cx="50" cy="50" r="13.2" fill="#FFF8EC"/><circle cx="50" cy="50" r="4.8" fill="#C8402F"/><g transform="translate(51.2 48.8) rotate(-132)"><polygon points="-1.02,-.45 -4.93,-.85 -4.93,.85 -1.02,.45" fill="#3A3633"/><polygon points="-1.02,-.45 -4.93,-.85 -4.93,-.25 -1.02,-.1" fill="#5A5550"/><rect x="-32.3" y="-0.95" width="12.92" height="1.9" rx="0.95" fill="#1E1A18"/><path d="M-5.61,-1.55 L-15.81,-1.95 C-17.17,-1.95 -18.02,-1.1 -19.89,-0.95 L-19.89,0.95 C-18.02,1.1 -17.17,1.95 -15.81,1.95 L-5.61,1.55 Q-4.76,1.55 -4.76,0 Q-4.76,-1.55 -5.61,-1.55 Z" fill="#E3A83C"/><path d="M-5.95,-0.698 L-15.725,-0.877 Q-17.34,-0.78 -18.36,-0.38" stroke="#F6D58A" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M-29.75,0 L-35.7,-6.3 L-40.8,-6.93 L-39.95,0 Z" fill="#C8402F"/><path d="M-29.75,0 L-35.7,4.2 L-40.8,4.62 L-39.95,0 Z" fill="#9E2F22"/><path d="M-30.175,0 L-35.7,-4.4 L-40.8,-4.76 L-39.95,0 Z" fill="#E5574A"/><path d="M-30.175,0 L-39.95,0" stroke="#7E2419" stroke-width=".5"/></g></svg>`;
+async function drawWordmark(g, x, y, sc) {
+  // board icon + "pally" + DART COUNTER, cream on the card
+  const im = await svgImg(PALLY_BOARD), S = 70 * sc;
+  if (im) g.drawImage(im, x, y - 48 * sc, S, S);
+  g.save(); g.fillStyle = CREAM;
+  g.font = `800 ${46 * sc}px "Plus Jakarta Sans", system-ui, sans-serif`; g.fillText('pally', x + S + 12 * sc, y + 4 * sc);
+  g.font = `800 ${12 * sc}px "Plus Jakarta Sans", system-ui, sans-serif`; g.fillStyle = '#E3A83C';
+  const t = 'DART COUNTER'; let cx = x + S + 14 * sc; for (const ch of t) { g.fillText(ch, cx, y + 22 * sc); cx += g.measureText(ch).width + 3.4 * sc; }
   g.restore();
 }
 function fitText(g, text, max, size, weight) {
@@ -3535,7 +3534,7 @@ async function showShare(render, name, text, after, photo) {
 // ---- result card (X01 match) ----
 async function shareResult(m) {
   const w = P(m.winner) || P(m.players[0]);
-  showShare((ph) => drawResult(m, w, ph), 'dart-ergebnis', `${w.name} gewinnt ${m.cfg.start} – gespielt mit Steel Dart Counter`, () => { if (legEvent && match) showLegEnd(legEvent); });
+  showShare((ph) => drawResult(m, w, ph), 'dart-ergebnis', `${w.name} gewinnt ${m.cfg.start} – gespielt mit Pally`, () => { if (legEvent && match) showLegEnd(legEvent); });
 }
 async function drawResult(m, w, ph) {
   const { c, g } = await cardBase(w.color, ILL2.x01, ph);
@@ -3564,7 +3563,7 @@ async function drawResult(m, w, ph) {
 const HL_TXT = { '180': ['180', 'ONE HUNDRED AND EIGHTY'], high: ['HIGH FINISH', ''], shanghai: ['SHANGHAI', ''], wasch: ['WASCH-', 'MASCHINE'], tribull: ['3 × BULL', 'THREE IN THE BULL'] };
 async function shareHighlight(kind, val, pid) {
   const p = P(pid) || { name: '', color: '#2B2522' }, [a, b] = HL_TXT[kind] || ['', ''];
-  showShare((ph) => drawHighlight(kind, val, p, ph), 'dart-highlight', `${p.name}: ${a}${b && kind !== '180' ? b : ''}${kind === 'high' ? ' ' + val : ''} – Steel Dart Counter`);
+  showShare((ph) => drawHighlight(kind, val, p, ph), 'dart-highlight', `${p.name}: ${a}${b && kind !== '180' ? b : ''}${kind === 'high' ? ' ' + val : ''} – Pally`);
 }
 async function drawHighlight(kind, val, p, ph) {
   const { c, g } = await cardBase(p.color, kind === 'shanghai' ? ILL2.shanghai : ILL2.x01, ph);
@@ -3589,7 +3588,7 @@ function shareChip(kind, val, pid) {
 // ---- stats card ----
 async function shareStats(pid) {
   const p = P(pid), c0 = store.career[pid] || blankStats();
-  showShare((ph) => drawStats(p, c0, ph), 'dart-statistik', `${p.name}: Ø ${fmt1(avg3(c0))} – Steel Dart Counter`);
+  showShare((ph) => drawStats(p, c0, ph), 'dart-statistik', `${p.name}: Ø ${fmt1(avg3(c0))} – Pally`);
 }
 async function drawStats(p, c0, ph) {
   const { c, g } = await cardBase(p.color, ILL2.countup, ph);
@@ -3616,9 +3615,9 @@ function backupData() {
   return JSON.stringify({ app: 'dart-zaehler', v: 1, at: Date.now(), store, match, cr, pt, names });
 }
 async function makeBackup() {
-  const json = backupData(), name = 'steel-dart-counter-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
+  const json = backupData(), name = 'pally-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
   const blob = new Blob([json], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Steel Dart Counter Sicherung' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Pally Sicherung' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('Sicherung gespeichert', '#2F7D4F');
 }
@@ -3627,7 +3626,7 @@ function loadBackup() {
   inp.onchange = async () => {
     const f = inp.files && inp.files[0]; if (!f) return;
     let d; try { d = JSON.parse(await f.text()); } catch (e) { d = null; }
-    if (!d || d.app !== 'dart-zaehler' || !d.store) { toast('Das ist keine Sicherung von Steel Dart Counter', '#C8402F'); return; }
+    if (!d || d.app !== 'dart-zaehler' || !d.store) { toast('Das ist keine Sicherung von Pally', '#C8402F'); return; }
     openSheet(`<b style="font-size:20px">Sicherung einlesen?</b><span class="mut">Vom ${fmtDate(d.at)}: ${(d.store.roster || []).length} Spieler. Alles, was jetzt in der App ist, wird ersetzt.</span>
       <button class="big-btn" data-bk="yes">Einlesen</button><button class="ghost-btn" data-bk="no">Abbrechen</button>`, (sh) => sh.onclick = (e) => {
       const b = e.target.closest('[data-bk]'); if (!b) return; closeSheet(); if (b.dataset.bk !== 'yes') return;
@@ -3661,7 +3660,7 @@ async function extrasClick(b) {
   const x = b.dataset.x;
   if (x === 'backup') return makeBackup();
   if (x === 'restore') return loadBackup();
-  if (x === 'reco') { try { await navigator.share({ title: 'Steel Dart Counter', text: 'Steel Dart Counter – die App fürs Steeldart-Board:', url: appUrl() }); } catch (e) { if (!e || e.name !== 'AbortError') { try { await navigator.clipboard.writeText(appUrl()); toast('Link kopiert', '#2F7D4F'); } catch (e2) { } } } }
+  if (x === 'reco') { try { await navigator.share({ title: 'Pally', text: 'Pally – der Dart Counter fürs Steeldart-Board:', url: appUrl() }); } catch (e) { if (!e || e.name !== 'AbortError') { try { await navigator.clipboard.writeText(appUrl()); toast('Link kopiert', '#2F7D4F'); } catch (e2) { } } } }
 }
 // ---- computer opponent in X01 ----
 let botTimer = null;
@@ -4039,7 +4038,7 @@ function bigWin(a, b) {
 }
 function shareStage(pid) {
   const s = chState(pid), day = s.days[dayKey()] || { done: {} }, plan = chToday(pid), p = P(pid), lv = chLevel(s.xp);
-  showShare((ph) => drawStage(p, s, day, plan, lv, ph), 'dart-etappe', `${p.name}: Etappe ${plan.stage + 1} „${plan.title}“ geschafft – Steel Dart Counter`);
+  showShare((ph) => drawStage(p, s, day, plan, lv, ph), 'dart-etappe', `${p.name}: Etappe ${plan.stage + 1} „${plan.title}“ geschafft – Pally`);
 }
 async function drawStage(p, s, day, plan, lv, ph) {
   const { c, g } = await cardBase('#2F7D4F', null, ph);
@@ -6559,8 +6558,8 @@ async function openTransfer(id, page) {
     if (b.hasAttribute('data-close')) { closeSheet(); renderHome(); return; }
     if (b.hasAttribute('data-trdone')) { delete store.outbox[id]; persist(); openTransfer(null); return; }
     if (b.hasAttribute('data-trlink')) {
-      const text = `Deine Dart-Ergebnisse (${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}) für Steel Dart Counter`;
-      try { if (navigator.share) { await navigator.share({ title: 'Steel Dart Counter', text, url: all }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+      const text = `Deine Dart-Ergebnisse (${list.length} ${list.length === 1 ? 'Spiel' : 'Spiele'}) für Pally`;
+      try { if (navigator.share) { await navigator.share({ title: 'Pally', text, url: all }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(all); toast('Link kopiert', '#2F7D4F'); } catch (er) { toast('Teilen nicht möglich', '#C8402F'); }
     }
   });
@@ -6573,7 +6572,7 @@ function showWelcome() {
   const el = document.createElement('div'); el.className = 'welcome'; el.id = 'welcome';
   const draw = () => {
     el.innerHTML = `<div class="wel">
-      <div class="apphead">${$('home').querySelector('.wm').outerHTML}</div>
+      <div class="apphead">${$('home').querySelector('.pwm').outerHTML}</div>
       <b style="font-size:24px;margin-top:18px">Wie heißt du?</b>
       <input id="welName" maxlength="16" placeholder="Dein Name" autocomplete="off" value="${esc(/^Spieler \d$/.test(p.name) ? '' : p.name)}" aria-label="Dein Name">
       <span class="small mut">Deine Farbe</span>
@@ -6649,7 +6648,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 65, APP_DATE = '12.12.2026';
+const APP_VERSION = 66, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -6879,7 +6878,7 @@ async function drawYear(p, Y, ph) {
 }
 function shareYear(pid, y) {
   const p = P(pid), Y = yearSummary(pid, y); if (!Y) { toast('Für dieses Jahr gibt es noch keine Spiele', '#6E625A'); return; }
-  showShare((ph) => drawYear(p, Y, ph), 'dart-jahr-' + y, `${gen(p.name)} Dart-Jahr ${y} – Steel Dart Counter`);
+  showShare((ph) => drawYear(p, Y, ph), 'dart-jahr-' + y, `${gen(p.name)} Dart-Jahr ${y} – Pally`);
 }
 // stats: h2h + year button
 const _renderStatsH = renderStats;
@@ -7173,7 +7172,7 @@ function shareTour(champ) {
     g.globalAlpha = .75; g.font = F(600, 32); let tt = 'Teilnehmer: ' + t.ids.map(id => P(id).name).join(', '); while (g.measureText(tt).width > 936 && tt.length > 10) tt = tt.slice(0, -2) + '…'; g.fillText(tt, 72, 1060); g.globalAlpha = 1;
     if (photoOf(p)) await cardPhoto(g, p, 930, 820, 70);
     footer(g, 'Turnier'); return c;
-  }, 'dart-turnier', `${p.name} gewinnt das Turnier – Steel Dart Counter`);
+  }, 'dart-turnier', `${p.name} gewinnt das Turnier – Pally`);
 }
 function startTourSetup() {
   const ids = store.selected.filter(id => !(P(id) || {}).bot);
@@ -7762,7 +7761,7 @@ document.addEventListener('click', (e) => {
   if (v === 'off') s.celebrate = false; else { s.celebrate = true; s.celebLevel = v; if (v === 'party') s.turnJingle = true; }
   saveLocal(); renderHome();
 });
-Object.assign(window, { celLevel, winFx: (...a) => winFx(...a), tonToast: (...a) => tonToast(...a) });
+Object.assign(window, { drawHighlight: (...a) => drawHighlight(...a), celLevel, winFx: (...a) => winFx(...a), tonToast: (...a) => tonToast(...a) });
 // ---- v64: flat paper medals + "Neu freigeschaltet" on the result screen ----
 medal = function (b, ok, size) {
   size = size || 58;

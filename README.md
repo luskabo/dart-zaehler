@@ -1,4 +1,4 @@
-# Steel Dart Counter
+# Pally – Dart Counter
 
 Zähler- und Trainings-App für das analoge Steeldart-Board: X01, Cricket und Partyspiele, Caller-Stimme, Training, Tages-Challenges, Statistiken, Turniere und Teilen-Karten.
 
