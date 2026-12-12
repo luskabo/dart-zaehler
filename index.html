@@ -172,6 +172,9 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .scanbox{position:relative;border-radius:18px;overflow:hidden;background:#1E1A18;aspect-ratio:4/3}.scanbox video{width:100%;height:100%;object-fit:cover;display:block}.scanbox.off{display:none}.scanframe{position:absolute;inset:18% 26%;border:3px solid #E3A83C;border-radius:14px}.scanbox.off .scanframe{display:none}
 .scanpl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px}.gtag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:var(--soft);color:var(--mut);margin-left:6px}.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;background:#FAEEDA;color:#854F0B}.pok{width:64px;height:64px;border-radius:50%;background:#2F7D4F;color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .kpis>div{cursor:pointer}.sinfo{display:flex;flex-direction:column;gap:10px}.sinfo div{border-bottom:1px solid var(--line);padding-bottom:8px}.sinfo div:last-child{border:0}.sinfo b{display:block;font-size:15px}.sinfo .hl{background:var(--soft);border-radius:10px;padding:8px 10px;border:0}.iBtn{width:30px;height:30px;border-radius:50%;background:var(--soft);font-weight:800;color:var(--mut);flex:none}.bkcard{display:flex;align-items:center;gap:10px}
+.legstrip{background:#FAEEDA;color:#633806;border-radius:12px;padding:8px 12px;font-size:13px}.legstrip table{width:100%;border-collapse:collapse}.legstrip td,.legstrip th{text-align:left;padding:2px 4px;font-weight:600}.legstrip th{font-weight:700;opacity:.75;font-size:12px}
+.h2h{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.h2h:last-child{border:0}.h2hbar{height:8px;border-radius:4px;display:flex;overflow:hidden;background:var(--soft)}.h2hbar i{display:block}.wl{display:inline-flex;gap:3px}.wl b{width:18px;height:18px;border-radius:5px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.bopt{display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap}.bullp{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card)}.bullp.cur{outline:2px solid #E3A83C}.bgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -193,6 +196,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
     <div class="card plist" id="pickList" style="margin-top:6px"></div>
   </div>
   <div class="card opts" id="opts"></div>
+  <div id="bullOpt"></div>
   <button class="big-btn" id="startBtn">Spiel starten</button>
 </section>
 
@@ -6586,10 +6590,10 @@ async function handleHash() {
   window.addEventListener('hashchange', handleHash);
 })();
 
-Object.assign(window, { drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile, importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome, packData, unpackData });
+Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile, importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome, packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 31, APP_DATE = '12.12.2026';
+const APP_VERSION = 32, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -6695,6 +6699,187 @@ drawResult = async function (m, w, ph) {
   return c;
 };
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+// =================== LEG SUMMARY STRIP ===================
+const _showLegEndF = showLegEnd;
+showLegEnd = function (ev) {
+  _showLegEndF(ev);
+  const m = match; if (!m || !m.legVisits) return;
+  const rows = m.players.map(side => {
+    const lv = m.legVisits[side] || []; let pts = 0, d = 0, best = 0;
+    for (const v of lv) { const n = (v.darts || []).filter(x => x !== '–').length || 3; d += n; pts += v.total || 0; best = Math.max(best, v.total || 0); }
+    return { side, avg: d ? pts / d * 3 : 0, best, d };
+  });
+  if (!rows.some(r => r.d)) return;
+  const html = `<div class="legstrip"><b>Dieses Leg</b><table><thead><tr><th></th><th>Ø</th><th>Beste</th><th>Darts</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(P(r.side).name)}</td><td>${fmt1(r.avg)}</td><td>${r.best || '–'}</td><td>${r.d}</td></tr>`).join('')}</tbody></table></div>`;
+  const t = $('sheet').querySelector('table.t'); if (t) t.insertAdjacentHTML('beforebegin', html);
+};
+
+// =================== HEAD TO HEAD + YEAR ===================
+function h2hKey(a, b) { return a < b ? a + '|' + b : b + '|' + a; }
+function addH2H(a, b, winner, la, lb, sa, sb, at) {
+  if (!a || !b || a === b) return;
+  store.h2h = store.h2h || {}; const k = h2hKey(a, b);
+  const e = store.h2h[k] = store.h2h[k] || { g: 0, w: {}, l: {}, p: {}, d: {}, last: [] };
+  e.g++; if (winner) e.w[winner] = (e.w[winner] || 0) + 1;
+  e.l[a] = (e.l[a] || 0) + (la || 0); e.l[b] = (e.l[b] || 0) + (lb || 0);
+  if (sa) { e.p[a] = (e.p[a] || 0) + (sa.points || 0); e.d[a] = (e.d[a] || 0) + (sa.darts || 0); }
+  if (sb) { e.p[b] = (e.p[b] || 0) + (sb.points || 0); e.d[b] = (e.d[b] || 0) + (sb.darts || 0); }
+  e.last = e.last.concat([winner || '']).slice(-5); e.at = at || Date.now();
+}
+function yearRec(pid, at) {
+  const y = new Date(at || Date.now()).getFullYear(); store.year = store.year || {};
+  const Y = store.year[y] = store.year[y] || {};
+  return Y[pid] = Y[pid] || { games: 0, wins: 0, darts: 0, points: 0, t180: 0, t140: 0, t100: 0, highCO: 0, hiVisit: 0, bestLeg: 0, months: {}, segs: {}, opp: {} };
+}
+function addYear(pid, at, won, s, oppIds) {
+  const p = store.roster.find(x => x.id === pid); if (!p || p.bot) return;
+  const r = yearRec(pid, at); r.games++; if (won) r.wins++;
+  if (s) {
+    r.darts += s.darts || 0; r.points += s.points || 0; r.t180 += s.t180 || 0; r.t140 += s.t140 || 0; r.t100 += s.t100 || 0;
+    r.highCO = Math.max(r.highCO, s.highCO || 0); r.hiVisit = Math.max(r.hiVisit, s.hiVisit || 0); if (s.bestLeg) r.bestLeg = r.bestLeg ? Math.min(r.bestLeg, s.bestLeg) : s.bestLeg;
+    const mo = new Date(at || Date.now()).getMonth(); const M = r.months[mo] = r.months[mo] || [0, 0]; M[0] += s.points || 0; M[1] += s.darts || 0;
+    for (const [k, v] of Object.entries(s.segs || {})) r.segs[k] = (r.segs[k] || 0) + v;
+  }
+  for (const o of oppIds || []) if (o) r.opp[o] = (r.opp[o] || 0) + 1;
+}
+// hook X01 (wrap again, after records wrapper)
+const _finishMatchH = finishMatch;
+finishMatch = function (abandon) {
+  const m = match;
+  if (m && !abandon && m.stats && m.winner) {
+    const at = Date.now(), sides = m.players;
+    if (!m.members && sides.length === 2) addH2H(sides[0], sides[1], m.winner, m.legs[sides[0]], m.legs[sides[1]], m.stats[sides[0]], m.stats[sides[1]], at);
+    for (const id of Object.keys(m.stats)) {
+      const side = m.members ? Object.keys(m.members).find(k => m.members[k].includes(id)) : id;
+      addYear(id, at, side === m.winner, m.stats[id], sides.filter(x => x !== side).map(x => m.members ? null : x));
+    }
+  }
+  return _finishMatchH(abandon);
+};
+const _outboxCrF = outboxCr;
+outboxCr = function (c) {
+  _outboxCrF(c);
+  if (c.winner && c.players.length === 2) addH2H(c.players[0], c.players[1], c.winner, c.legs[c.players[0]], c.legs[c.players[1]], null, null);
+  for (const id of c.players) addYear(id, Date.now(), c.winner === id, null, c.players.filter(x => x !== id));
+};
+const _outboxPtF = outboxPt;
+outboxPt = function (m) {
+  _outboxPtF(m);
+  if (m.winner && m.players.length === 2) addH2H(m.players[0], m.players[1], m.winner, 0, 0, null, null);
+  for (const id of m.players) addYear(id, Date.now(), m.winner === id, null, m.players.filter(x => x !== id));
+};
+// imported games count toward h2h/year (opponent matched by name)
+const _importF = importResults;
+importResults = async function (data) {
+  const me = meId(), before = new Set(store.imported || []);
+  await _importF(data);
+  if (!data || data.t !== me || !Array.isArray(data.g)) return;
+  let ch = false;
+  for (const r of data.g) {
+    if (!r || before.has(r.g) || !(store.imported || []).includes(r.g)) continue;
+    const opp = (r.o || []).map(n => (store.roster.find(x => x.name === n && x.id !== me) || {}).id).filter(Boolean);
+    if (opp.length === 1 && (r.o || []).length === 1) addH2H(me, opp[0], r.w ? me : opp[0], (r.l || [])[0], (r.l || [])[1], r.k === 'x' ? r.st : null, null, r.a);
+    addYear(me, r.a, !!r.w, r.k === 'x' ? r.st : null, opp); ch = true;
+  }
+  if (ch) persist();
+};
+function h2hHtml(pid) {
+  const list = Object.entries(store.h2h || {}).filter(([k]) => k.split('|').includes(pid)).map(([k, e]) => ({ o: k.split('|').find(x => x !== pid), e })).filter(x => store.roster.some(p => p.id === x.o)).sort((a, b) => b.e.g - a.e.g);
+  if (!list.length) return '';
+  return `<h2 style="margin-top:4px">KOPF AN KOPF</h2><div class="card scard" style="gap:0">${list.slice(0, 8).map(({ o, e }) => {
+    const me = P(pid), op = P(o), wm = e.w[pid] || 0, wo = e.w[o] || 0, tot = Math.max(1, wm + wo);
+    const am = e.d[pid] ? fmt1(e.p[pid] / e.d[pid] * 3) : '–', ao = e.d[o] ? fmt1(e.p[o] / e.d[o] * 3) : '–';
+    return `<div class="h2h"><div class="row" style="gap:8px">${av(op, 26)}<b style="flex:1">gegen ${esc(op.name)}</b><b style="font-size:18px">${wm} : ${wo}</b></div>
+      <div class="h2hbar"><i style="width:${wm / tot * 100}%;background:${me.color}"></i><i style="width:${wo / tot * 100}%;background:${op.color}"></i></div>
+      <div class="row small mut" style="justify-content:space-between;gap:8px"><span>Legs ${e.l[pid] || 0}:${e.l[o] || 0} · Ø ${am} / ${ao}</span><span class="wl">${e.last.map(w => `<b style="background:${w === pid ? '#2F7D4F' : w ? '#C8402F' : '#9A8F86'}">${w === pid ? 'S' : w ? 'N' : '–'}</b>`).join('')}</span></div></div>`;
+  }).join('')}<span class="small mut" style="padding-top:6px">S = Sieg, N = Niederlage, die letzten 5 Duelle.</span></div>`;
+}
+// ---- year review ----
+const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+function yearSummary(pid, y) {
+  const r = ((store.year || {})[y] || {})[pid]; if (!r || !r.games) return null;
+  const ms = Object.keys(r.months).map(Number).sort((a, b) => a - b).filter(m => r.months[m][1] >= 30);
+  const avgOf = (m) => r.months[m][0] / r.months[m][1] * 3;
+  const fav = Object.entries(r.segs).filter(([k]) => k !== 'MISS' && k !== 'M').sort((a, b) => b[1] - a[1])[0];
+  const opp = Object.entries(r.opp).filter(([o]) => store.roster.some(p => p.id === o)).sort((a, b) => b[1] - a[1])[0];
+  return { r, y, avg: r.darts ? r.points / r.darts * 3 : 0, from: ms.length > 1 ? [ms[0], avgOf(ms[0])] : null, to: ms.length > 1 ? [ms[ms.length - 1], avgOf(ms[ms.length - 1])] : null, fav: fav ? fav[0] : null, opp: opp ? P(opp[0]).name : null };
+}
+async function drawYear(p, Y, ph) {
+  const { c, g } = await cardBase(p.color, ILL2.countup, ph);
+  const F = (wt, px) => `${wt} ${px}px "Plus Jakarta Sans", system-ui, sans-serif`, r = Y.r;
+  let y = 640; g.fillStyle = CREAM; g.globalAlpha = .85; g.font = F(700, 36); g.fillText(gen(p.name) + ' Dart-Jahr', 72, y); g.globalAlpha = 1;
+  y += 150; g.font = F(800, 160); g.fillStyle = '#F5C542'; g.fillText(String(Y.y), 64, y); g.fillStyle = CREAM;
+  const tiles = [['Spiele', String(r.games)], ['Siege', String(r.wins)], ['Darts', r.darts.toLocaleString('de-DE')], ['Ø', r.darts ? fmt1(Y.avg) : '–'], ['180er', String(r.t180)], ['High Finish', r.highCO ? String(r.highCO) : '–']];
+  y += 36; const tw = 296, th = 100;
+  tiles.forEach(([l, v], i) => { const x = 72 + (i % 3) * (tw + 24), yy = y + Math.floor(i / 3) * (th + 16); g.fillStyle = 'rgba(255,248,236,.10)'; rr(g, x, yy, tw, th, 16); g.fill(); g.fillStyle = CREAM; g.globalAlpha = .7; g.font = F(600, 24); g.fillText(l, x + 18, yy + 34); g.globalAlpha = 1; g.font = F(800, 40); g.fillText(v, x + 18, yy + 82); });
+  y += 2 * th + 16 + 60; g.font = F(700, 34);
+  const lines = [];
+  if (Y.from) lines.push(`Ø ${MONTHS[Y.from[0]]}: ${fmt1(Y.from[1])}  →  ${MONTHS[Y.to[0]]}: ${fmt1(Y.to[1])}`);
+  const l2 = [Y.fav ? 'Lieblingsfeld ' + dn(Y.fav) : '', Y.opp ? 'Lieblingsgegner ' + Y.opp : ''].filter(Boolean).join(' · '); if (l2) lines.push(l2);
+  for (const t of lines.slice(0, 2)) { let tt = t; while (g.measureText(tt).width > 936 && tt.length > 8) tt = tt.slice(0, -2) + '…'; g.fillText(tt, 72, y); y += 52; }
+  footer(g, 'Jahresrückblick');
+  return c;
+}
+function shareYear(pid, y) {
+  const p = P(pid), Y = yearSummary(pid, y); if (!Y) { toast('Für dieses Jahr gibt es noch keine Spiele', '#6E625A'); return; }
+  showShare((ph) => drawYear(p, Y, ph), 'dart-jahr-' + y, `${gen(p.name)} Dart-Jahr ${y} – Steel Dart Counter`);
+}
+// stats: h2h + year button
+const _renderStatsH = renderStats;
+renderStats = function () {
+  _renderStatsH();
+  const pid = (document.querySelector('#statsBody [data-sp][aria-pressed="true"]') || {}).dataset; const id = pid && pid.sp; if (!id) return;
+  const btn = document.querySelector('#statsBody [data-sharestats]'); if (!btn) return;
+  btn.insertAdjacentHTML('beforebegin', h2hHtml(id));
+  const y = new Date().getFullYear(); if (yearSummary(id, y)) btn.insertAdjacentHTML('afterend', `<button class="ghost-btn" data-year="${y}" data-ypid="${id}" style="background:var(--soft)">Jahresrückblick ${y} teilen</button>`);
+};
+$('statsBody').addEventListener('click', (e) => { const b = e.target.closest('[data-year]'); if (b) shareYear(b.dataset.ypid, Number(b.dataset.year)); });
+// home card in December
+const _renderHomeY = renderHome;
+renderHome = function () {
+  _renderHomeY();
+  const now = new Date(), y = now.getFullYear(), me = meId(), rb = $('resumeBox');
+  if (now.getMonth() === 11 && rb && me && !$('yrCard') && (store.settings.yearSeen || 0) !== y) {
+    const Y = yearSummary(me, y); if (Y && Y.r.games >= 3)
+      rb.insertAdjacentHTML('beforeend', `<div class="card bkcard" id="yrCard" style="margin-top:8px"><span style="flex:1;display:flex;flex-direction:column"><b>Dein Dart-Jahr ${y}</b><span class="small mut">${Y.r.games} Spiele · Ø ${fmt1(Y.avg)} · ${Y.r.t180} × 180</span></span><button class="ghost-btn" data-yrx style="background:var(--soft)" aria-label="Ausblenden">✕</button><button class="ghost-btn" data-yrgo style="background:var(--dark);color:var(--onDark)">Ansehen</button></div>`);
+    const yc = $('yrCard'); if (yc) yc.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-yrgo')) shareYear(me, y); else { store.settings.yearSeen = y; persist(); renderHome(); } };
+  }
+  // bull-off option
+  const bo = $('bullOpt');
+  if (bo) { const on = !!store.settings.bullOff; bo.innerHTML = store.selected.length > 1 ? `<div class="bopt"><span class="small mut">Wer beginnt?</span><button class="chip ${on ? '' : 'on'}" data-bull="0" aria-pressed="${!on}">Reihenfolge</button><button class="chip ${on ? 'on' : ''}" data-bull="1" aria-pressed="${on}">Ausbullen</button></div>` : ''; bo.onclick = (e) => { const b = e.target.closest('[data-bull]'); if (b) { store.settings.bullOff = b.dataset.bull === '1'; persist(); renderHome(); } }; }
+};
+// =================== BULL-OFF ===================
+const BULL_OPT = [[3, 'Bullseye 50'], [2, 'Bull 25'], [1, 'Nah dran'], [0, 'Daneben']];
+const _launchF = launch;
+launch = function (mode, players, force, bulled) {
+  if (!store.settings.bullOff || bulled || force || players.length < 2) return _launchF(mode, players, force);
+  const humans = players.filter(id => !(P(id) || {}).bot);
+  if (humans.length < 2) return _launchF(mode, players, force);
+  let pool = players.slice(), res = {}, idx = 0, round = 1;
+  const draw = () => {
+    const cur = pool[idx];
+    openSheet(`<div class="top"><b style="font-size:20px">Wer fängt an?</b><button class="ghost-btn" data-bx="rand" style="background:var(--soft)">Zufall</button></div>
+      ${round > 1 ? '<span class="small mut">Gleichstand – nochmal ausbullen.</span>' : '<span class="small mut">Jeder wirft einen Dart aufs Bull. Wer am nächsten dran ist, beginnt.</span>'}
+      ${pool.map(id => `<div class="bullp ${id === cur ? 'cur' : ''}">${av(P(id), 30)}<span style="flex:1">${esc(P(id).name)}</span><b>${res[id] != null ? BULL_OPT.find(o => o[0] === res[id])[1] : id === cur ? 'wirft …' : ''}</b></div>`).join('')}
+      <div class="bgrid2">${BULL_OPT.map(([v, t]) => `<button class="ghost-btn" data-bv="${v}" style="background:var(--soft)">${t}</button>`).join('')}</div>`, (sh) => sh.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.bx === 'rand') { const w = pool[Math.floor(Math.random() * pool.length)]; finish(w); return; }
+      if (b.dataset.bv == null) return;
+      res[cur] = Number(b.dataset.bv); idx++;
+      if (idx < pool.length) { draw(); return; }
+      const top = Math.max(...pool.map(id => res[id])), lead = pool.filter(id => res[id] === top);
+      if (lead.length === 1) { draw(); setTimeout(() => finish(lead[0]), 650); return; }
+      pool = lead; res = {}; idx = 0; round++; draw();
+    });
+  };
+  const finish = (w) => {
+    closeSheet(); toast(`${P(w).name} beginnt`, P(w).color);
+    const i = players.indexOf(w), order = players.slice(i).concat(players.slice(0, i));
+    _launchF(mode, order, force);
+  };
+  draw();
+};
 
 }
 </script>
