@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 70, APP_DATE = '12.12.2026';
+const APP_VERSION = 71, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7945,6 +7945,24 @@ document.addEventListener('click', (e) => {
   document.head.appendChild(st);
 })();
 Object.assign(window, { startTr: (k) => startTr(k), getTr2: () => tr, rxThrow: (v) => rxThrow(v) });
+// ---- v71: training sections + training awards ----
+const TR_HEAD = new Set(['rest', 'reflex', 'cow', 'bogey', 'setup', 'blitz', 'mem']);
+const _renderTrainSec = renderTrain;
+renderTrain = function () {
+  _renderTrainSec();
+  if (tr) return;
+  const grid = document.querySelector('#trBody .tgrid'); if (!grid || grid.dataset.sec) return;
+  grid.dataset.sec = '1';
+  const head = [...grid.children].filter(el => TR_HEAD.has(el.dataset.tr));
+  grid.insertAdjacentHTML('beforebegin', '<h2 class="trsec">AM BOARD</h2>');
+  if (head.length) { grid.insertAdjacentHTML('afterend', '<h2 class="trsec">IM KOPF</h2><div class="tgrid" data-sec="2"></div>'); const g2 = grid.nextElementSibling.nextElementSibling; head.forEach(el => g2.appendChild(el)); }
+};
+(() => { const st = document.createElement('style'); st.textContent = '.trsec{margin:14px 0 6px}'; document.head.appendChild(st); })();
+const chPidOf = (s) => Object.keys(store.chal || {}).find(k => store.chal[k] === s);
+CH_AWARDS.push({ k: 'reflex', name: 'Blitzrechner', desc: 'Bestwert im Checkout-Reflex', st: [500, 700, 850], val: (s) => { const p = chPidOf(s), d = p && trData(p, 'reflex'); return d ? d.best || 0 : 0; } });
+AW_UNIT.reflex = (n) => `${n} Punkte im Checkout-Reflex`;
+AW_WHY.reflex = 'Für deinen Bestwert im Kopf-Training Checkout-Reflex: schnell und richtig auschecken.';
+if (typeof AW_COL === 'object') AW_COL.reflex = '#7A4E9A';
 
 }
 </script>
