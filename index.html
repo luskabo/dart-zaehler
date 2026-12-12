@@ -225,7 +225,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
     <p>Schrift: Plus Jakarta Sans, SIL Open Font License 1.1; Copyright The Plus Jakarta Sans Project Authors</p>
     <p>QR-Code: qrcode-generator, MIT-Lizenz; Copyright Kazuhiko Arase. QR-Erkennung: jsQR, Apache-2.0; Copyright Cosmo Wolfe</p>
     <p>Jingles: eigene Kompositionen, erzeugt für diese App</p>
-    <p>Dart-News: Schlagzeilen öffentlich-rechtlicher Sender und Sportredaktionen über Google News, stündlich gesammelt im eigenen GitHub-Repository. Es werden keine persönlichen Daten übertragen.</p>
+    <p>Dart-News: Schlagzeilen öffentlich-rechtlicher Sender und Sportredaktionen über Google News, stündlich aktualisiert. Dabei werden keine persönlichen Daten übertragen.</p>
     <p>© 2026 Lukas Bofinger. Lizenz: CC BY-NC 4.0 (Namensnennung, nicht kommerziell).</p>
   </div>
 </section>
@@ -3646,7 +3646,7 @@ function extrasSettingsHtml() {
   return `${own ? `<div class="card xcard"><h2>MEIN PROFIL</h2><div class="row" style="gap:12px">${av(P(own), 40)}<span style="display:flex;flex-direction:column;flex:1"><b>${esc(P(own).name)}</b><span class="small mut">ID ${typeof shortId === 'function' ? shortId(own) : own}</span></span></div><span class="small mut">Mit deinem QR-Code spielst du auf anderen Geräten mit und nimmst die Ergebnisse mit.</span><div class="xbtns"><button class="ghost-btn" data-myqr style="background:var(--soft)">Mein QR-Code</button><button class="ghost-btn" data-myprofile style="background:var(--soft)">Profil bearbeiten</button></div></div>` : ''}<div class="card xcard"><h2>SICHERN &amp; WIEDERHERSTELLEN</h2><span class="small mut">Spieler, Statistik, Spielstände und Namensaufnahmen als Datei sichern, z. B. vor einem Handywechsel.</span>
       <div class="xbtns"><button class="ghost-btn" data-x="backup">Sichern</button><button class="ghost-btn" data-x="restore">Einlesen</button></div></div>
     <div class="card xcard"><h2>APP WEITEREMPFEHLEN</h2>${rec ? `<div class="qrbox">${qrSvg(appUrl())}</div><span class="small mut" style="text-align:center;word-break:break-all">${esc(appUrl())}</span>
-      <div class="xbtns"><button class="ghost-btn" data-x="reco">Link teilen</button></div>` : `<span class="small mut">QR-Code und Link erscheinen in der installierten Version der App.</span>`}</div>`;
+      <div class="xbtns"><button class="ghost-btn" data-x="reco">Link teilen</button></div>` : `<span class="small mut"></span>`}</div>`;
 }
 async function extrasClick(b) {
   const x = b.dataset.x;
@@ -3736,7 +3736,7 @@ async function renderNews() {
   const head = `<div class="nhead"><b>Dart-News</b><div class="seg sm"><button data-news="de" aria-pressed="${k === 'de'}">Deutsch</button><button data-news="int" aria-pressed="${k === 'int'}">International</button></div></div>`;
   const cached = newsCache(k);
   const draw = (items) => {
-    if (!items || !items.length) { box.hidden = false; box.innerHTML = head + (canRecommend() ? '<span class="small mut">News sind gerade nicht erreichbar.</span><button class="nmore" data-newsretry="1">Erneut versuchen</button>' : '<span class="small mut">Die News erscheinen in der installierten App. In der claude.ai-Vorschau ist der Abruf gesperrt.</span>'); return; }
+    if (!items || !items.length) { box.hidden = false; box.innerHTML = head + (canRecommend() ? '<span class="small mut">News sind gerade nicht erreichbar.</span><button class="nmore" data-newsretry="1">Erneut versuchen</button>' : '<span class="small mut">News sind gerade nicht erreichbar.</span>'); return; }
     box.hidden = false;
     const list = items.slice(0, newsMore ? 8 : 3);
     box.innerHTML = head + `<div class="nlist">${list.map(it => `<a class="nitem" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer"><span class="nt">${esc(it.t)}</span><span class="small mut">${esc(it.src)}${it.src ? ' · ' : ''}${ago(it.at)}</span></a>`).join('')}</div>
@@ -4718,7 +4718,7 @@ function openTheme(pid) {
     <span class="small mut">Extras mit Schloss gibt es über die Tages-Challenges auf der Startseite: Jede geschaffte Aufgabe bringt XP, mit jedem Level kommt etwas dazu.</span>
     <h2>LIEBLINGS-DOPPEL ZUM AUSMACHEN</h2><div class="chips">${PREF_OPTS.map(d => { const on = (p.pref || []).includes(d); return `<button class="chip ${on ? 'on' : ''}" data-ppref="${d}" aria-pressed="${on}">${d}</button>`; }).join('')}</div><span class="small mut">${(p.pref || []).length ? 'Checkout-Vorschläge für diesen Spieler nutzen bevorzugt diese Doppel.' : 'Nichts gewählt: es gelten die allgemeinen Lieblings-Doppel aus den Einstellungen.'}</span>
     <h2>NAME EINSPRECHEN</h2><div class="chips"><button class="chip" data-rec="${pid}">● Aufnehmen</button><button class="chip" data-recfile="${pid}">Datei wählen</button><button class="chip" data-recplay="${pid}">▶ Anhören</button>${hasNameRec(pid) ? `<button class="chip" data-recdel="${pid}">Löschen</button>` : ''}</div>
-    <span class="small mut" id="recNote">${hasNameRec(pid) ? 'Eigene Aufnahme vorhanden. Die Caller-Stimme ruft diesen Namen so auf.' : '„Aufnehmen“ nutzt das Mikrofon, falls der Browser es hier erlaubt. Sonst öffnet sich die Aufnahme bzw. Dateiauswahl des Handys: Namen aufnehmen und übernehmen, die App schneidet und gleicht die Lautstärke an.'}</span>`, (sh) => sh.onclick = (e) => {
+    <span class="small mut" id="recNote">${hasNameRec(pid) ? 'Eigene Aufnahme vorhanden. Die Caller-Stimme ruft diesen Namen so auf.' : '„Aufnehmen“ startet das Mikrofon. Die App schneidet die Aufnahme zu und gleicht die Lautstärke an. Alternativ eine Audiodatei wählen.'}</span>`, (sh) => sh.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.lockv) { const lv = Number(b.dataset.lockv), xp = chState(pid).xp || 0, need = Math.max(0, chNextXp(lv - 1) - xp); toast(`Noch ${need} XP bis Level ${lv}`, "#2B2522"); return; }
     if (b.dataset.rec) { recordName(b.dataset.rec, b); return; }
@@ -6608,7 +6608,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 39, APP_DATE = '12.12.2026';
+const APP_VERSION = 40, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();

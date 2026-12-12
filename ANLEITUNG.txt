@@ -1,39 +1,56 @@
-DART-ZÄHLER – eigenständige Web-App
-====================================
+STEEL DART COUNTER – Anleitung
+==============================
 
-Inhalt dieses Ordners
-- index.html             die App
-- voice/                 Caller-Stimme (MP3)
-- icons/, fonts/         App-Icon und Schrift (offline)
-- manifest.webmanifest   macht die App installierbar
-- sw.js                  Offline-Speicher
+Inhalt dieses Repositorys
+- index.html              die App
+- sw.js                   Offline-Speicher (Versionsnummer in der ersten Zeile)
+- manifest.webmanifest    macht die App installierbar
+- voice/                  Caller-Stimme, Jingles und Walk-ons (MP3)
+- icons/, fonts/          App-Icon und Schrift (offline verfügbar)
+- news.json               Dart-News, wird automatisch erzeugt
+- .github/workflows/news.yml   holt stündlich die News (GitHub Actions)
+- LICENSE, URHEBER.txt    Lizenz und Urheberangaben
 
-1) Online stellen – GitHub Pages
-   1. Auf github.com ein neues, öffentliches Repository anlegen, z. B. "dart-zaehler".
-   2. "uploading an existing file" wählen und den INHALT dieses Ordners hineinziehen
-      (nicht den Ordner selbst; index.html muss ganz oben liegen). "Commit changes".
-   3. Settings > Pages > Source: "Deploy from a branch", Branch "main", Ordner "/ (root)", Save.
-   4. Nach 1–2 Minuten läuft die App unter https://luskabo.github.io/dart-zaehler/
-
-   Alternative ohne Konto-Einrichtung: app.netlify.com/drop öffnen und den Ordner hineinziehen.
+1) Adresse der App
+   https://luskabo.github.io/dart-zaehler/
+   (GitHub Pages: Settings > Pages > "Deploy from a branch", Branch "main", Ordner "/ (root)")
 
 2) Auf dem Handy installieren
-   - Android (Chrome): Adresse öffnen > Menü ⋮ > "App installieren" bzw. "Zum Startbildschirm".
+   - Android (Chrome): Adresse öffnen > Menü ⋮ > "App installieren".
    - iPhone (Safari): Adresse öffnen > Teilen > "Zum Home-Bildschirm".
    Nach dem ersten Öffnen funktioniert die App auch ohne Internet.
-   Das Mikrofon (Namen einsprechen) wird beim ersten Mal normal abgefragt.
+   Hinweis iPhone: Steht der Stummschalter auf lautlos, bleiben Caller und Sounds still.
 
 3) Updates
-   Neue Dateien einfach im Repository ersetzen. In sw.js die Zeile  const V='dz-1';
-   hochzählen (dz-2, dz-3 …), damit die Handys die neue Version laden.
-   Die App aktualisiert sich beim übernächsten Öffnen.
+   - Neue Versionen werden in dieses Repository hochgeladen (index.html, sw.js und ggf.
+     neue Dateien in voice/). In sw.js wird die Zeile  const V='dz-…'  hochgezählt.
+   - Auf dem Handy: 2–5 Minuten warten, App ganz schließen und neu öffnen.
+     Es erscheint kurz "App aktualisiert auf Version …". Die Versionsnummer steht auch
+     in der App unter Einstellungen > Über die App.
+   - WICHTIG: Die App zum Aktualisieren NICHT löschen. Beim Löschen gehen alle Spieler,
+     Spielstände und Statistiken auf dem Gerät verloren.
 
-4) Optional: APK / Play Store
-   - pwabuilder.com > Adresse der App eingeben > "Package for stores" > Android.
-     Das erzeugt eine APK zum direkten Installieren und ein Paket für den Play Store.
-   - Play Store: Entwicklerkonto (einmalig 25 US-Dollar). Neue private Konten müssen
-     vorher einen geschlossenen Test mit mindestens 12 Testern über 14 Tage machen.
+4) Daten sichern
+   Einstellungen > Sichern & Wiederherstellen > "Sichern" erzeugt eine Datei mit allen
+   Spielern, Statistiken, Spielständen und Namensaufnahmen. Mit "Einlesen" lässt sie sich
+   auf demselben oder einem neuen Gerät wiederherstellen (z. B. beim Handywechsel oder
+   beim Umstieg auf eine Play-Store-Version). Die App erinnert nach 30 Tagen ohne Sicherung.
+
+5) Dart-News
+   Der Workflow .github/workflows/news.yml läuft jede Stunde (Minute 17) und schreibt
+   news.json: nur Meldungen der letzten 7 Tage mit "Dart" im Titel, von
+   öffentlich-rechtlichen Sendern und Sportredaktionen, neueste zuerst.
+   Manuell starten: Actions > "Dart-News aktualisieren" > "Run workflow".
+
+6) Optional: Play Store / App Store
+   - Android: pwabuilder.com > Adresse der App > "Package for stores" > Android.
+     Play Store: Entwicklerkonto einmalig 25 US-Dollar; neue private Konten brauchen
+     vorher einen geschlossenen Test mit mindestens 12 Testern über 14 Tage.
+   - iPhone: Apple-Entwicklerkonto (99 € pro Jahr), Mac mit Xcode, Verpackung z. B. mit
+     Capacitor.
+   - Vor einer Bezahlversion die Lizenz klären (derzeit CC BY-NC 4.0, siehe LICENSE).
 
 Hinweise
-- Spieler, Spielstände und Statistiken werden auf dem jeweiligen Gerät gespeichert.
+- Alle Daten bleiben auf dem jeweiligen Gerät. Ergebnisse von anderen Geräten lassen
+  sich per QR-Code oder Link übernehmen (Einstellungen > Mein Profil).
 - Als Stimme dient die aufgenommene Caller-Stimme, ersatzweise die Stimme des Geräts.

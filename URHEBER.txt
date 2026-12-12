@@ -11,3 +11,5 @@ QR-Code: qrcode-generator, MIT-Lizenz; Copyright (c) 2009 Kazuhiko Arase
 Dart-News: Schlagzeilen öffentlich-rechtlicher Sender und Sportredaktionen über Google News
 
 Lizenz: CC BY-NC 4.0, siehe LICENSE
+Jingles und Walk-on „Stadion“: eigene Kompositionen, erzeugt für diese App
+QR-Erkennung: jsQR, Apache License 2.0; Copyright Cosmo Wolfe
