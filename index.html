@@ -4226,8 +4226,11 @@ async function initCloud() {
 // ---- sound, voice, vibration ----
 let actx = null;
 function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (actx && actx.state === 'suspended') actx.resume().catch(() => { }); return actx; }
+let PREVIEW_UNTIL = 0;
+const previewOn = () => Date.now() < PREVIEW_UNTIL;
+function preview() { PREVIEW_UNTIL = Date.now() + 6000; }
 function tone(freq, dur, type, vol, delay) {
-  if (!store.settings.sounds || store.settings.muted) return;
+  if ((!store.settings.sounds || store.settings.muted) && !previewOn()) return;
   const a = audio(); if (!a) return;
   const t0 = a.currentTime + (delay || 0);
   const o = a.createOscillator(), g = a.createGain();
@@ -4313,7 +4316,7 @@ function playParts(parts) {
   const a = audio(); if (!a) return;
   const bufs = parts.map(p => typeof p === 'object' && p.name ? nameBuf(p.name) : typeof p === 'object' && p.score != null ? (VX['SCORE_' + String(p.score).padStart(3, '0')] ? vbuf(vfile('SCORE_' + String(p.score).padStart(3, '0'))) : Promise.resolve(null)) : (vfile(p) ? vbuf(vfile(p)) : Promise.resolve(null)));
   vq = vq.then(() => Promise.all(bufs)).then(list => new Promise(res => {
-    if (store.settings.muted) return res();
+    if (store.settings.muted && !previewOn()) return res();
     let t = a.currentTime + 0.03; let last = null;
     for (const b of list) { if (!b) continue; const s = a.createBufferSource(); s.buffer = b; const g = a.createGain(); g.gain.value = 0.95; s.connect(g); g.connect(a.destination); s.start(t); last = s; vsrc = s; t += b.duration + 0.04; }
     if (!last) return res(); last.onended = () => res(); setTimeout(res, (t - a.currentTime) * 1000 + 400);
@@ -4720,13 +4723,13 @@ function openTheme(pid) {
     if (b.dataset.rec) { recordName(b.dataset.rec, b); return; }
     if (b.dataset.recfile) { pickNameFile(b.dataset.recfile); return; }
     if (b.dataset.ppref) { const pl = store.roster.find(x => x.id === pid); if (!pl) return; pl.pref = pl.pref || []; const i = pl.pref.indexOf(b.dataset.ppref); if (i >= 0) pl.pref.splice(i, 1); else pl.pref.push(b.dataset.ppref); persist(); openTheme(pid); return; }
-    if (b.dataset.recplay) { audio(); playParts([{ name: b.dataset.recplay }]); return; }
+    if (b.dataset.recplay) { preview(); audio(); playParts([{ name: b.dataset.recplay }]); return; }
     if (b.dataset.recdel) { try { localStorage.removeItem('dzname:' + b.dataset.recdel); } catch (e) { } openTheme(pid); return; }
     if (b.hasAttribute('data-thclose')) { setTint(null); closeSheet(); renderHome(); return; }
     if (b.dataset.th) {
       const pl = store.roster.find(x => x.id === pid); if (!pl) return;
       pl[b.dataset.th] = b.dataset.v; persist();
-      if (b.dataset.th === 'walk') walkOn(pid);
+      if (b.dataset.th === 'walk') { preview(); walkOn(pid); }
       openTheme(pid);
     }
   });
@@ -5026,7 +5029,7 @@ async function storeNameAudio(pid, raw, after) {
   new Uint8Array(wav, 44).set(new Uint8Array(pcm.buffer));
   let bin = ''; const u8 = new Uint8Array(wav); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
   localStorage.setItem('dzname:' + pid, 'data:audio/wav;base64,' + btoa(bin));
-  if (after) after(); else openTheme(pid); playParts([{ name: pid }]);
+  if (after) after(); else openTheme(pid); preview(); playParts([{ name: pid }]);
 }
 function pickNameFile(pid, after) {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/*'; inp.setAttribute('capture', 'user');
@@ -5054,7 +5057,7 @@ async function recordName(pid, btn, after) {
   btn.onclick = () => { if (mr.state === 'recording') mr.stop(); };
   setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 2500);
 }
-function walkOn(pid) { const pl = store.roster.find(p => p.id === pid); const w = pl && WALKONS[pl.walk || 'off']; if (w && store.settings.sounds) try { audio(); w(); } catch (e) { } }
+function walkOn(pid) { const pl = store.roster.find(p => p.id === pid); const w = pl && WALKONS[pl.walk || 'off']; if (w && (store.settings.sounds || previewOn())) try { audio(); w(); } catch (e) { } }
 let preSp = null;
 function tonToast(total, color) {
   toast(total >= 140 ? `${total}! Stark.` : `${total}!`, color); sfx.ton();
@@ -6476,7 +6479,7 @@ function openProfile() {
       if (b.hasAttribute('data-close')) { nm.onchange(); closeSheet(); renderHome(); return; }
       if (b.dataset.pcol) { nm.onchange(); p.color = b.dataset.pcol; persist(); openProfile(); return; }
       if (b.hasAttribute('data-prec')) { recordName(p.id, b, openProfile); return; }
-      if (b.hasAttribute('data-pplay')) { audio(); playParts([{ name: p.id }]); return; }
+      if (b.hasAttribute('data-pplay')) { preview(); audio(); playParts([{ name: p.id }]); return; }
       if (b.hasAttribute('data-pqr')) { nm.onchange(); openMyQr(); return; }
       if (b.hasAttribute('data-prx')) { openScanner('result'); return; }
       if (b.dataset.owner) { store.settings.owner = b.dataset.owner; persist(); openProfile(); }
@@ -6546,7 +6549,7 @@ function showWelcome() {
     const nm = ($('welName').value || '').trim().slice(0, 16);
     if (b.dataset.wcol) { col = b.dataset.wcol; if (nm) p.name = nm; draw(); return; }
     if (b.hasAttribute('data-wrec')) { if (nm) p.name = nm; recordName(p.id, b, () => { draw(); }); return; }
-    if (b.hasAttribute('data-wplay')) { audio(); playParts([{ name: p.id }]); return; }
+    if (b.hasAttribute('data-wplay')) { preview(); audio(); playParts([{ name: p.id }]); return; }
     if (b.hasAttribute('data-wgo')) {
       if (!nm) { $('welName').focus(); $('recNote').textContent = 'Bitte gib deinen Namen ein.'; return; }
       p.name = nm; p.color = col; store.settings.owner = p.id; store.settings.onboarded = 1;
@@ -6604,7 +6607,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 37, APP_DATE = '12.12.2026';
+const APP_VERSION = 38, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
