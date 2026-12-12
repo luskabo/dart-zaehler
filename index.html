@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 75, APP_DATE = '12.12.2026';
+const APP_VERSION = 76, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7826,7 +7826,7 @@ badgeColor = function (id) {
 // ---- v67: app logo as share-card motif ----
 const PALLY_MOTIF = `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(35.5 -.5) scale(.67)"><circle cx="50" cy="50" r="30" fill="#2B2522"/><circle cx="50" cy="50" r="26.4" fill="#C8402F"/><circle cx="50" cy="50" r="23.2" fill="#FFF8EC"/><circle cx="50" cy="50" r="15.6" fill="#2F7D4F"/><circle cx="50" cy="50" r="13.4" fill="#FFF8EC"/><circle cx="50" cy="50" r="4.8" fill="#C8402F"/><g transform="translate(51.2 48.8) rotate(-132)"><polygon points="-1.02,-.45 -4.93,-.85 -4.93,.85 -1.02,.45" fill="#3A3633"/><polygon points="-1.02,-.45 -4.93,-.85 -4.93,-.25 -1.02,-.1" fill="#5A5550"/><rect x="-32.3" y="-0.95" width="12.92" height="1.9" rx="0.95" fill="#1E1A18"/><path d="M-5.61,-1.55 L-15.81,-1.95 C-17.17,-1.95 -18.02,-1.1 -19.89,-0.95 L-19.89,0.95 C-18.02,1.1 -17.17,1.95 -15.81,1.95 L-5.61,1.55 Q-4.76,1.55 -4.76,0 Q-4.76,-1.55 -5.61,-1.55 Z" fill="#E3A83C"/><path d="M-5.95,-0.698 L-15.725,-0.877 Q-17.34,-0.78 -18.36,-0.38" stroke="#F6D58A" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M-29.75,0 L-35.7,-6.3 L-40.8,-6.93 L-39.95,0 Z" fill="#C8402F"/><path d="M-29.75,0 L-35.7,4.2 L-40.8,4.62 L-39.95,0 Z" fill="#9E2F22"/><path d="M-30.175,0 L-35.7,-4.4 L-40.8,-4.76 L-39.95,0 Z" fill="#E5574A"/><path d="M-30.175,0 L-39.95,0" stroke="#7E2419" stroke-width=".5"/></g></g></svg>`;
 // ---- v70: training "Checkout-Reflex" ----
-TRAININGS.push({ k: 'reflex', name: 'Checkout-Reflex', desc: 'Rest merken, schnell das Finish tippen', color: '#7A4E9A', icon: '⏱' });
+TRAININGS.push({ k: 'reflex', name: 'Checkout-Reflex', desc: 'Rest merken, Finish tippen', color: '#7A4E9A', icon: '⏱' });
 TR_COL_OLD.reflex = '#7A4E9A';
 TR_ICON_OLD.reflex = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="27" r="15"/><path d="M24 27 L24 18 M20 7 H28 M24 7 V12 M36 14 l2.5 -2.5"/></svg>';
 TR_ICON.reflex = fSvg(`${fLs(50, 46, 25)}<circle cx="50" cy="46" r="25" fill="${FK}"/><circle cx="50" cy="46" r="20" fill="${FW}"/><rect x="45" y="13" width="10" height="7" rx="2" fill="${FK}"/><path d="M50 46 L50 31" stroke="${FR}" stroke-width="3.4" stroke-linecap="round"/><path d="M50 46 L60 52" stroke="${FK}" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="46" r="3" fill="${FK}"/>`);
