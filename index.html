@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 81, APP_DATE = '12.12.2026';
+const APP_VERSION = 82, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8161,18 +8161,19 @@ const DRILL_ICON = (lab, sz) => ({
 });
 const segVal = (n, m) => (n === 25 ? (m === 2 ? 50 : m === 1 ? 25 : 0) : n * m);
 const SDT = (n) => n === 25 ? [{ l: '–', v: 0 }, { l: '25', v: 1 }, { l: 'Bull', v: 2 }] : [{ l: '–', v: 0 }, { l: 'S', v: 1 }, { l: 'D', v: 2 }, { l: 'T', v: 3 }];
+const coMinDarts = (r) => { const w = COW(r); return w.length ? w[0].length : 3; };
 const CATCH_PTS = { 2: 4, 3: 3, 4: 2, 5: 1, 6: 1 };
 const DRILLS = {
   c121: { name: '121 Checkout', desc: 'Ab 121 auschecken, mit 9 Darts', color: '#3F6E5A', lab: '121', sz: 22, better: 'high',
     rules: ['121 Checkout', 'Steigende Finishes mit begrenzten Darts.', ['Start bei 121, du hast 9 Darts (3 Aufnahmen) zum Auschecken.', 'Geschafft: nächstes Ziel ist eins höher. Nicht geschafft: zurück auf 121.', '10 Versuche pro Training.'], 'Bestwert ist das höchste geschaffte Finish.', 'Tipp: Die ersten Darts so werfen, dass ein gutes Doppel übrig bleibt.'],
     init: (t) => { t.target = 121; t.best = 0; t.n = 0; t.hits = 0; },
-    cur: (t) => ({ top: `Versuch ${t.n + 1} von 10`, big: String(t.target), sub: 'Mit wie vielen Darts ausgecheckt?', input: { type: 'co', max: 9 } }),
+    cur: (t) => ({ top: `Versuch ${t.n + 1} von 10`, big: String(t.target), sub: 'Mit wie vielen Darts ausgecheckt?', input: { type: 'co', max: 9, min: coMinDarts(t.target) } }),
     apply: (t, v) => { t.n++; if (v) { t.hits++; t.best = Math.max(t.best, t.target); t.target++; } else t.target = 121; return t.n >= 10; },
     score: (t) => `Höchstes Finish: ${t.best || '–'} · ${t.hits} von 10 geschafft`, best: (t) => t.best, bestTxt: (b) => `Bestwert ${b} Finish` },
   catch40: { name: 'Catch 40', desc: 'Finishes 61 bis 100, je 6 Darts', color: '#6A5A2F', lab: '40', sz: 24, better: 'high',
     rules: ['Catch 40', 'Alle Finishes von 61 bis 100 in möglichst wenig Darts.', ['Für jeden Rest hast du 6 Darts.', 'Punkte: 2 Darts = 4, 3 Darts = 3, 4 Darts = 2, 5 oder 6 Darts = 1, nicht geschafft = 0.', '40 Aufgaben, höchstens 160 Punkte.'], 'Bestwert sind die Punkte.', 'Tipp: Unter 100 möglichst mit dem ersten Dart ein Doppel stellen.'],
     init: (t) => { t.n = 0; t.pts = 0; t.hits = 0; },
-    cur: (t) => ({ top: `Aufgabe ${t.n + 1} von 40 · ${t.pts} Punkte`, big: String(61 + t.n), sub: 'Mit wie vielen Darts ausgecheckt?', input: { type: 'co', max: 6, min: 2 } }),
+    cur: (t) => ({ top: `Aufgabe ${t.n + 1} von 40 · ${t.pts} Punkte`, big: String(61 + t.n), sub: 'Mit wie vielen Darts ausgecheckt?', input: { type: 'co', max: 6, min: coMinDarts(61 + t.n) } }),
     apply: (t, v) => { if (v) { t.hits++; t.pts += CATCH_PTS[v] || 0; } t.n++; return t.n >= 40; },
     score: (t) => `${t.pts} Punkte · ${t.hits} von 40 geschafft`, best: (t) => t.pts, bestTxt: (b) => `Bestwert ${b} Punkte` },
   g420: { name: '420', desc: 'Alle Doppel und Bull, von 420 runter', color: '#4F5E8F', lab: '420', sz: 18, better: 'low',
@@ -8277,7 +8278,7 @@ $('trBack').onclick = (function (orig) { return () => {
   if (tr && DRILLS[tr.k]) { tr = null; renderTrain(); return; }
   return orig();
 }; })($('trBack').onclick);
-Object.assign(window, { DRILLS, drillSubmit: (v) => drillSubmit(v) });
+Object.assign(window, { DRILLS, coMinDarts: (r) => coMinDarts(r), drillSubmit: (v) => drillSubmit(v) });
 // ---- v81: awards for the board drills ----
 [
   ['c121', 'Checkout-Leiter', 'höchstes Finish im 121 Checkout', [125, 130, 140], (b) => b, (n) => `ein Finish ab ${n} im 121 Checkout`],
