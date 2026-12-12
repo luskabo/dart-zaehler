@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 84, APP_DATE = '12.12.2026';
+const APP_VERSION = 85, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8312,6 +8312,7 @@ for (const t of TRAININGS) if (TR_PAL[t.k]) { t.color = TR_PAL[t.k]; TR_COL_OLD[
 for (const [k, c] of Object.entries(TR_PAL)) if (typeof AW_COL === 'object' && AW_COL['tr_' + k]) AW_COL['tr_' + k] = c;
 const _trFinishAt = trFinish;
 trFinish = function (summary, best, better) { const k = tr && tr.k, p = trPid; const r = _trFinishAt(summary, best, better); try { const d = store.training[p][k]; if (d) { d.at = Date.now(); persist(); } } catch (e) { } return r; };
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-trmode]'); if (!b) return; store.settings.trMode = b.dataset.trmode; persist(); renderTrain(); });
 const _renderTrainCat = renderTrain;
 renderTrain = function () {
   _renderTrainCat();
@@ -8323,17 +8324,19 @@ renderTrain = function () {
   const host = document.createElement('div'); host.className = 'trcat';
   const data = (store.training || {})[trPid] || {};
   const recent = Object.entries(data).filter(([k, v]) => v && tiles[k] && (v.at || v.count)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0) || (b[1].count || 0) - (a[1].count || 0)).slice(0, 3);
-  let h = '';
+  const mode = store.settings.trMode || 'board', KOPFK = new Set(['reflex', 'cow', 'bogey', 'mem', 'rest']), inMode = (k) => (mode === 'kopf') === KOPFK.has(k);
+  let h = `<div class="seg trmode">${[['board', 'Am Board'], ['kopf', 'Im Kopf']].map(([v, l]) => `<button data-trmode="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div>`;
+  recent.splice(0, recent.length, ...recent.filter(([k]) => inMode(k)));
   if (recent.length) h += `<h2 class="trsec">ZULETZT GESPIELT</h2><div class="trrec">${recent.map(([k, v]) => { const t = TRAININGS.find(x => x.k === k); return `<button data-tr="${k}" style="--c:${t.color}"><b>${esc(t.name)}</b><span>${esc(bestText(k, v).replace('Bestwert ', 'Best '))}</span></button>`; }).join('')}</div>`;
   host.innerHTML = h;
   for (const [name, keys] of TR_CATS) {
-    const ks = keys.filter(k => tiles[k]); if (!ks.length) continue;
+    const ks = keys.filter(k => tiles[k] && inMode(k)); if (!ks.length) continue;
     host.insertAdjacentHTML('beforeend', `<h2 class="trsec">${name}<span>${ks.length}</span></h2>`);
     const g = document.createElement('div'); g.className = 'tgrid tgc';
-    ks.forEach(k => { const el = tiles[k]; el.style.setProperty('--c', TR_PAL[k] || el.style.getPropertyValue('--c')); g.appendChild(el); delete tiles[k]; });
+    ks.forEach(k => { const el = tiles[k]; el.style.setProperty('--c', TR_PAL[k] || el.style.getPropertyValue('--c')); const sp = el.querySelector('.mtx span'); if (sp && !/^Best/.test(sp.textContent)) sp.classList.add('nodesc'); g.appendChild(el); delete tiles[k]; });
     host.appendChild(g);
   }
-  const left = Object.values(tiles); if (left.length) { const g = document.createElement('div'); g.className = 'tgrid tgc'; left.forEach(el => g.appendChild(el)); host.appendChild(g); }
+  const left = Object.entries(tiles).filter(([k]) => inMode(k)).map(([, el]) => el); if (left.length) { const g = document.createElement('div'); g.className = 'tgrid tgc'; left.forEach(el => g.appendChild(el)); host.appendChild(g); }
   const anchor = body.querySelector('.itr') || body.querySelector('.chips');
   const after = anchor ? (anchor.closest('div') || anchor) : null;
   if (after && after.parentElement === body) after.after(host); else body.appendChild(host);
@@ -8383,8 +8386,15 @@ renderTrain = function () {
   if (r) body.insertAdjacentHTML('beforeend', `<details class="dhow"><summary>So geht's</summary><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="small mut">${esc(r[3])}</p></details>`);
 };
 (() => { const st = document.createElement('style'); st.textContent = `
-.trcat .tgc .mtile.ttile{aspect-ratio:1.3}
-.trcat .tgc .mtile.ttile:not(.f2) .ill{height:46%}
+.trcat .tgc{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trcat .tgc .mtile.ttile{aspect-ratio:1;padding:8px;border-radius:12px}
+.trcat .tgc .mtile.ttile:not(.f2) .ill{top:4px;height:42%;left:22%;right:22%}
+.trcat .tgc .mtile.ttile.f2 .ill{transform:scale(.72);transform-origin:100% 0}
+.trcat .tgc .mtx .nodesc{display:none}
+.trcat .tgc .mtx b{font-size:12.5px;line-height:1.12}
+.trcat .tgc .mtx span{font-size:10px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trcat .tgc .tinfo{transform:scale(.8);right:2px;bottom:2px}
+.trmode{margin:6px 0 2px}
 .trsec{display:flex;justify-content:space-between;align-items:baseline}.trsec span{font-size:11px;color:var(--mut);font-weight:700}
 .trrec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .trrec button{background:var(--card);border-radius:14px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:3px;border-left:5px solid var(--c);box-shadow:0 1px 3px rgba(43,37,34,.08)}
