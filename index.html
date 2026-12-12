@@ -877,8 +877,8 @@ function detectSpecial(segs, total) {
     if (ns.size === 1 && ms === '1,2,3' && !ns.has(25)) return 'shanghai';
     if (named.every(s => s.m === 3)) return 'hattrick';
   }
+  if (named.filter(s => s.n === 25 && s.m === 2).length >= 2) return 'bullseye';
   if (total >= 140) return 'ton';
-  if (named.some(s => s.n === 25 && s.m === 2)) return 'bullseye';
   if (total >= 100) return 'ton';
   return null;
 }
@@ -6632,7 +6632,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 53, APP_DATE = '12.12.2026';
+const APP_VERSION = 54, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7459,6 +7459,8 @@ HL_TXT.nine = ['9-DARTER', 'PERFEKTES LEG']; HL_TXT.bigfish = ['BIG FISH', 'CHEC
 .csp{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;opacity:0;animation:cspk .9s ease-out forwards}
 @keyframes cspk{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 .cbull{position:relative;display:flex;flex-direction:column;align-items:center}
+.cbull.big img{width:min(58%,240px)}
+.cbull.big .w{font-size:clamp(36px,12vw,58px)}
 .cbull img{width:min(46%,190px);transform-origin:50% 100%;animation:cbpop .7s cubic-bezier(.25,1.5,.45,1) both,cbhop .5s .85s ease-in-out 1}
 @keyframes cbpop{0%{transform:translateY(40%) scale(.05);opacity:0}25%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
 @keyframes cbhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -7522,6 +7524,7 @@ function visitRecord(ev) {
 }
 const _celebrate3 = celebrate;
 celebrate = function (kind, val, pid, info) {
+  if (kind === 'tribull') return triBull(val, pid);
   const NEW = ['nine', 'bigfish', 'comeback', 'lastdart', 'hattrick', 'bullseye', 'ton40'];
   if (!NEW.includes(kind)) return _celebrate3(kind, val, pid);
   const who = pid || (match ? lastPlayer() : null), WN = who ? P(who).name : '', pc = who ? P(who).color : '#E3A83C';
@@ -7547,13 +7550,34 @@ celebrate = function (kind, val, pid, info) {
     boardFx(`<div class="cbig" style="--kc:#F0997B;--wc:#fff"><span class="k">IN LETZTER SEKUNDE</span><span class="w">COMEBACK</span></div>${cap(P(info.opp).name + ' stand schon auf ' + info.rest + '.')}`, '', 2400);
   }
   if (kind === 'hattrick') {
-    const segs = (info || []).filter(s => !s.agg).map(s => 'T' + s.n).join(' · ');
-    const fx = boardFx(`<div class="cmed"><div class="md">3×T</div><div class="t">TRIPLE-HATTRICK</div>${segs ? `<div class="s">${esc(segs)}</div>` : ''}</div>`, '', 1900); sparksIn(fx, 22);
+    const ns = (info || []).filter(s => !s.agg).map(s => s.n), host = fxHost();
+    const btns = host ? ns.map(n => host.querySelector(`.num[data-n="${n}"]`)) : [];
+    if (btns.length === 3 && btns.every(Boolean)) {
+      const hb = host.getBoundingClientRect(), cx = hb.left + hb.width / 2, cy = hb.top + hb.height / 2, gap = hb.width * .19;
+      btns.forEach((b, k) => {
+        const bb = b.getBoundingClientRect(), dx = cx + (k - 1) * gap - (bb.left + bb.width / 2), dy = cy - hb.width * .05 - (bb.top + bb.height / 2);
+        const txt = b.textContent, col = '#C8402F', glow = '0 0 0 6px rgba(200,64,47,.35),0 0 22px 8px rgba(227,168,60,.55)';
+        b.style.zIndex = 7;
+        setTimeout(() => { b.textContent = 'T' + ns[k]; sfx.dart(3, ns[k]); }, 150 + k * 380);
+        const d0 = 150 + k * 380, D = 3300 - d0, o = (t) => Math.min(1, Math.max(0, (t - d0) / D));
+        b.animate([
+          { transform: 'none', boxShadow: 'none', offset: 0 },
+          { transform: 'scale(1.55)', background: col, color: '#fff', boxShadow: glow, offset: o(d0 + 300) },
+          { transform: 'scale(1.55)', background: col, color: '#fff', boxShadow: glow, offset: o(1500) },
+          { transform: `translate(${dx}px,${dy}px) scale(1.6)`, background: col, color: '#fff', boxShadow: glow, offset: o(1950) },
+          { transform: `translate(${dx}px,${dy}px) scale(1.6)`, background: col, color: '#fff', boxShadow: glow, offset: o(2950) },
+          { transform: 'none', boxShadow: 'none', offset: 1 }
+        ], { duration: D, delay: d0, easing: 'ease-in-out' }).onfinish = () => { b.style.zIndex = ''; b.textContent = txt; };
+      });
+      setTimeout(() => { const fx = boardFx(`<div class="cmed" style="margin-top:34%"><div class="t">TRIPLE-HATTRICK</div></div>`, '', 1500); sparksIn(fx, 22); }, 1650);
+    } else {
+      const fx = boardFx(`<div class="cmed"><div class="md">3×T</div><div class="t">TRIPLE-HATTRICK</div></div>`, '', 1900); sparksIn(fx, 22);
+    }
   }
   if (kind === 'ton40') bannerFx(`${val} PUNKTE`, `TON-${val - 100}`, '#534AB7');
   if (kind === 'lastdart') bannerFx('MIT DEM LETZTEN DART', 'GERADE NOCH!', '#BA7517', 1500);
   if (kind === 'bullseye') {
-    const fx = boardFx(`<div class="cbull"><img src="img/bull.png" alt=""><div class="w">BULLSEYE</div></div>`, '', 2100);
+    const fx = boardFx(`<div class="cbull"><img src="img/bull.png" alt=""><div class="w">DOUBLE BULL</div></div>`, '', 2100);
     setTimeout(() => sparksIn(fx, 24, ['#E3A83C', '#fff', '#E24B4A', '#2F7D4F']), 200);
   }
 };
@@ -7561,6 +7585,15 @@ function curStreak(pid) {
   const days = new Set((store.playDays || {})[pid] || []); let n = 0, t = Date.now();
   while (days.has(dayKey(t))) { n++; t -= 864e5; }
   return n;
+}
+function triBull(val, pid) {
+  const who = pid || (match ? lastPlayer() : null), WN = who ? P(who).name : '';
+  if (!$('match').hidden) setTimeout(() => shareChip('tribull', val, who), 1800);
+  celSound('JINGLE_SET'); if (ownVoice()) callv('hi', ['CALL_THREE_IN_THE_BULL'], '');
+  if (!store.settings.celebrate) return;
+  rainConfetti(['#C8402F', '#E3A83C', '#FFFFFF', '#2F7D4F'], 46); setTimeout(() => rainConfetti(['#C8402F', '#E3A83C', '#FFFFFF'], 30), 700);
+  const fx = boardFx(`<div class="cbull big"><img src="img/bull.png" alt=""><div class="cbig" style="--wc:#fff;margin-top:2px"><span class="w">${val === 150 ? '3 × BULLSEYE' : '3 × BULL'}</span></div></div><span class="bcap low" style="top:84%">${esc(line('bull', WN))}</span>`, '', 2800);
+  setTimeout(() => sparksIn(fx, 30, ['#E3A83C', '#fff', '#E24B4A', '#2F7D4F']), 250);
 }
 // streak toast once per day after a match
 const _finish3 = finishMatch;
