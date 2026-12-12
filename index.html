@@ -177,6 +177,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .bopt{display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap}.bullp{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card)}.bullp.cur{outline:2px solid #E3A83C}.bgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tip2{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.brk{display:grid;gap:8px;align-items:center}.brc{display:flex;flex-direction:column;gap:8px;justify-content:space-around;height:100%}.brm{background:var(--card);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;border:1px solid var(--line)}.brm.now{outline:2px solid #E3A83C}.brm .w{font-weight:800}.brm .l{opacity:.45;text-decoration:line-through}
 .prow .pav{width:34px!important;height:34px!important;font-size:15px!important;flex:none}.oth .pav{width:24px!important;height:24px!important}
+#trBody .chips .pav,#statsBody > .chips .pav{width:30px!important;height:30px!important;font-size:14px!important}#trBody .chips .chip,#statsBody > .chips .chip{min-height:44px;padding-left:6px}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -6603,7 +6604,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 36, APP_DATE = '12.12.2026';
+const APP_VERSION = 37, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7208,6 +7209,16 @@ openTour = function () {
   end.insertAdjacentHTML('beforebegin', '<button class="ghost-btn" data-theat style="background:var(--soft)">Wurfbild des Turniers</button>');
   sh.querySelector('[data-theat]').onclick = (e) => { e.stopPropagation(); heatSheet('Wurfbild', [{ label: 'Turnier', data: t.ids.filter(id => t.segs[id]).map(id => ({ id, segs: t.segs[id] })) }], openTour); };
 };
+// photos in players tab and theme preview
+const _renderHomePh = renderHome;
+renderHome = function () {
+  _renderHomePh();
+  document.querySelectorAll('#plist [data-theme]').forEach(r => { const pp = P(r.dataset.theme), tp = r.querySelector('.themeprev'); if (tp && photoOf(pp)) tp.outerHTML = av(pp, 44, 'flex:none;margin:0 4px'); });
+};
+if (typeof openTheme === 'function') {
+  const _openThemePh = openTheme;
+  openTheme = function (pid) { _openThemePh(pid); const pp = P(pid), nm = $('sheet').querySelector('.thprev b'); if (nm && photoOf(pp) && !nm.querySelector('.pav')) nm.insertAdjacentHTML('afterbegin', av(pp, 34, 'margin-right:8px;vertical-align:middle;display:inline-flex')); };
+}
 Object.assign(window, { openTheme: (x) => openTheme(x), setTint: (x) => setTint(x), tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
 renderHome();
 
