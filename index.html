@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 82, APP_DATE = '12.12.2026';
+const APP_VERSION = 83, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8165,10 +8165,10 @@ const coMinDarts = (r) => { const w = COW(r); return w.length ? w[0].length : 3;
 const CATCH_PTS = { 2: 4, 3: 3, 4: 2, 5: 1, 6: 1 };
 const DRILLS = {
   c121: { name: '121 Checkout', desc: 'Ab 121 auschecken, mit 9 Darts', color: '#3F6E5A', lab: '121', sz: 22, better: 'high',
-    rules: ['121 Checkout', 'Steigende Finishes mit begrenzten Darts.', ['Start bei 121, du hast 9 Darts (3 Aufnahmen) zum Auschecken.', 'Geschafft: nächstes Ziel ist eins höher. Nicht geschafft: zurück auf 121.', '10 Versuche pro Training.'], 'Bestwert ist das höchste geschaffte Finish.', 'Tipp: Die ersten Darts so werfen, dass ein gutes Doppel übrig bleibt.'],
+    rules: ['121 Checkout', 'Steigende Finishes mit begrenzten Darts.', ['Start bei 121, du hast 9 Darts (3 Aufnahmen) zum Auschecken.', 'Geschafft: nächstes Ziel ist eins höher (Bogey-Zahlen wie 159 werden übersprungen, höchstens 170). Nicht geschafft: zurück auf 121.', '10 Versuche pro Training.'], 'Bestwert ist das höchste geschaffte Finish.', 'Tipp: Die ersten Darts so werfen, dass ein gutes Doppel übrig bleibt.'],
     init: (t) => { t.target = 121; t.best = 0; t.n = 0; t.hits = 0; },
     cur: (t) => ({ top: `Versuch ${t.n + 1} von 10`, big: String(t.target), sub: 'Mit wie vielen Darts ausgecheckt?', input: { type: 'co', max: 9, min: coMinDarts(t.target) } }),
-    apply: (t, v) => { t.n++; if (v) { t.hits++; t.best = Math.max(t.best, t.target); t.target++; } else t.target = 121; return t.n >= 10; },
+    apply: (t, v) => { t.n++; if (v) { t.hits++; t.best = Math.max(t.best, t.target); let nx = t.target + 1; while (BOGEYS.has(nx)) nx++; t.target = Math.min(170, nx); } else t.target = 121; return t.n >= 10; },
     score: (t) => `Höchstes Finish: ${t.best || '–'} · ${t.hits} von 10 geschafft`, best: (t) => t.best, bestTxt: (b) => `Bestwert ${b} Finish` },
   catch40: { name: 'Catch 40', desc: 'Finishes 61 bis 100, je 6 Darts', color: '#6A5A2F', lab: '40', sz: 24, better: 'high',
     rules: ['Catch 40', 'Alle Finishes von 61 bis 100 in möglichst wenig Darts.', ['Für jeden Rest hast du 6 Darts.', 'Punkte: 2 Darts = 4, 3 Darts = 3, 4 Darts = 2, 5 oder 6 Darts = 1, nicht geschafft = 0.', '40 Aufgaben, höchstens 160 Punkte.'], 'Bestwert sind die Punkte.', 'Tipp: Unter 100 möglichst mit dem ersten Dart ein Doppel stellen.'],
@@ -8215,7 +8215,7 @@ const DRILLS = {
     apply: (t, v) => { t.pts += v.reduce((s, x) => s + x, 0); t.n++; return t.n >= 20; },
     score: (t) => `${t.pts} von 180 Punkten`, best: (t) => t.pts, bestTxt: (b) => `Bestwert ${b}/180` },
   tgt: { name: 'Target Training', desc: '99 Darts auf ein Ziel', color: '#2F2F5E', lab: '99', sz: 22, better: 'high',
-    rules: ['Target Training', 'Viele Darts auf ein festes Ziel, für Gruppierung und Routine.', ['Wähle ein Ziel: T20, T19, D20, D16 oder Bull.', '33 Aufnahmen, also 99 Darts. Nach jeder Aufnahme die Treffer eintragen.'], 'Bestwert sind die Treffer.', 'Tipp: Immer gleich stehen und den gleichen Rhythmus halten.'],
+    rules: ['Target Training', 'Viele Darts auf ein festes Ziel, für Gruppierung und Routine.', ['Wähle ein Ziel: T20, T19, D20, D16 oder Bull (25 und 50 zählen).', '33 Aufnahmen, also 99 Darts. Nach jeder Aufnahme die Treffer eintragen.'], 'Bestwert sind die Treffer.', 'Tipp: Immer gleich stehen und den gleichen Rhythmus halten.'],
     init: (t) => { t.n = 0; t.hits = 0; t.target = store.settings.tgtTarget || 'T20'; },
     setup: ['T20', 'T19', 'D20', 'D16', 'Bull'],
     cur: (t) => ({ top: `Aufnahme ${t.n + 1} von 33 · ${t.hits} Treffer`, big: t.target, sub: 'Wie viele der 3 Darts saßen?', input: { type: 'hits', max: 3 } }),
