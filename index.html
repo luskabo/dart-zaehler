@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 72, APP_DATE = '12.12.2026';
+const APP_VERSION = 73, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7847,8 +7847,8 @@ renderTrain = function () {
   if ($('rxB') && $('trBody').dataset.k === tr.k) return;
   $('trBody').dataset.k = tr.k;
   $('trBody').innerHTML = `<div class="seg">${[[1, 'Letzter Dart'], [2, 'Ganzer Weg']].map(([m, l]) => `<button data-rxm="${m}" aria-pressed="${tr.mode === m}">${l}</button>`).join('')}</div>
-    <div class="rxhd"><div class="rxch"><span id="rx0">–</span><span id="rx1">–</span><span id="rx2">–</span></div><div style="text-align:center"><div class="small mut" style="font-weight:700">Rest</div><div class="rxrest" id="rxRest">–</div></div><div class="rxtm small mut" id="rxClk">0,0 s</div></div>
-    <div class="rxwrap"><svg id="rxB" viewBox="-113 -113 226 226" aria-label="Dartscheibe zum Antippen"></svg><div class="rxcd" id="rxCd"><span>Rest</span><b id="rxCdn">–</b><span id="rxCdt">Start in 3</span></div><div class="rxbub" id="rxBub" hidden></div></div>
+    <div class="rxhd"><div class="rxch"><span id="rx0">–</span><span id="rx1">–</span><span id="rx2">–</span></div><div style="text-align:center"><div class="small mut" style="font-weight:700" id="rxLab">Rest</div><div class="rxrest" id="rxRest">–</div></div><div class="rxtm small mut" id="rxClk">0,0 s</div></div>
+    <div class="rxwrap"><svg id="rxB" viewBox="-114 -114 228 228" aria-label="Dartscheibe zum Antippen"></svg><div class="rxcd" id="rxCd"><span>Rest</span><b id="rxCdn">–</b><span id="rxCdt">Start in 3</span></div><div class="rxbub" id="rxBub" hidden></div></div>
     <div class="rxmsg" id="rxMsg"></div><div class="small mut" style="text-align:center" id="rxScore"></div>`;
   rxBoard();
 };
@@ -7858,7 +7858,7 @@ const rxArc = (r1, r2, a1, a2) => { const [x1, y1] = rxPt(r2, a1), [x2, y2] = rx
 const rxVal = (v) => ({ S: 1, D: 2, T: 3 }[v[0]]) * (+v.slice(1)), rxName = (v) => v === 'D25' ? 'Bull' : v === 'S25' ? '25' : v;
 function rxBoard(onThrow) {
   onThrow = onThrow || rxThrow;
-  const R = RX.R; let h = '<circle r="114" fill="#2B2522"/>';
+  const R = RX.R; let h = '<circle r="112.5" fill="#2B2522"/>';
   RX.N.forEach((n, i) => {
     const a1 = (i * 18 - 9) * Math.PI / 180, a2 = (i * 18 + 9) * Math.PI / 180, dk = i % 2 === 0, S = dk ? '#2B2522' : '#F3E9D6', C = dk ? '#C8402F' : '#2F7D4F';
     h += `<path d="${rxArc(R.ob, R.ti, a1, a2)}" fill="${S}" data-v="S${n}"/><path d="${rxArc(R.ti, R.to, a1, a2)}" fill="${C}" data-v="T${n}"/><path d="${rxArc(R.to, R.di, a1, a2)}" fill="${S}" data-v="S${n}"/><path d="${rxArc(R.di, R.do, a1, a2)}" fill="${C}" data-v="D${n}"/>`;
@@ -7900,15 +7900,15 @@ function rxNext() {
     const fin = [...Array(20).keys()].map(x => 2 * (x + 1)).concat([50]), target = fin[Math.floor(Math.random() * fin.length)];
     const opts = ['T20', 'T19', 'T18', 'S20', 'S19', 'S5', 'S1', 'T17', 'S18', 'S12', 'S16', 'T15']; let d1, d2, start;
     do { d1 = opts[Math.floor(Math.random() * opts.length)]; d2 = opts[Math.floor(Math.random() * opts.length)]; start = target + rxVal(d1) + rxVal(d2); } while (start > 170);
-    tr.rest = start; rxSet('rxRest', start); rxSet('rxMsg', 'Merk dir den Rest …');
+    tr.rest = start; rxSet('rxRest', start); rxSet('rxLab', 'Rest vor der Aufnahme'); rxSet('rxMsg', 'Merk dir den Rest …');
     countdown(start, () => {
       rxSet('rxMsg', '');
-      later(450, () => { tr.thrown.push(d1); rxPin(d1, '#8A929C'); tr.rest -= rxVal(d1); rxSet('rxRest', tr.rest); rxChips(); sfx.dart(d1[0] === 'T' ? 3 : 1, +d1.slice(1)); });
-      later(1150, () => { tr.thrown.push(d2); rxPin(d2, '#8A929C'); tr.rest -= rxVal(d2); rxSet('rxRest', tr.rest); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); rxSet('rxMsg', 'Checke aus!'); clock(); });
+      later(450, () => { tr.thrown.push(d1); rxPin(d1, '#8A929C'); tr.rest -= rxVal(d1); rxChips(); sfx.dart(d1[0] === 'T' ? 3 : 1, +d1.slice(1)); });
+      later(1150, () => { tr.thrown.push(d2); rxPin(d2, '#8A929C'); tr.rest -= rxVal(d2); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); rxSet('rxMsg', 'Rechne den Rest und checke aus!'); clock(); });
     });
   } else {
     const pool = [121, 100, 96, 81, 170, 110, 64, 141, 76, 57, 132, 90, 40, 61, 107, 98, 115, 72, 87, 160];
-    tr.rest = pool[Math.floor(Math.random() * pool.length)]; rxSet('rxRest', tr.rest); rxSet('rxMsg', 'Spiel den ganzen Weg');
+    tr.rest = pool[Math.floor(Math.random() * pool.length)]; rxSet('rxRest', tr.rest); rxSet('rxLab', 'Rest'); rxSet('rxMsg', 'Spiel den ganzen Weg');
     countdown(tr.rest, () => { rxSet('rxMsg', 'Los!'); clock(); });
   }
 }
@@ -7917,8 +7917,10 @@ function rxThrow(v) {
   const later = (ms, fn) => setTimeout(() => { if (tr && tr.k === 'reflex' && tr.token === tok) fn(); }, ms);
   try { sfx.dart(m === 'T' ? 3 : m === 'D' ? 2 : 1, n); } catch (e) { }
   tr.thrown.push(v); rxChips();
+  const stopClock = () => { clearInterval(tr.tick); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); };
+  if (tr.mode === 1 || tr.thrown.length >= 3 || tr.rest - rxVal(v) <= 1) stopClock();
   const win = (pts) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += pts; rxPin(v); sfx.ton(); rxSet('rxMsg', `${rxName(v)} – richtig! ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(1500, rxNext); };
-  const fail = (txt) => { tr.live = false; clearInterval(tr.tick); rxPin(v, '#C8402F'); sfx.bust(); rxSet('rxMsg', txt); later(1700, rxNext); };
+  const fail = (txt) => { tr.live = false; stopClock(); rxPin(v, '#C8402F'); sfx.bust(); rxSet('rxMsg', txt); later(1700, rxNext); };
   if (tr.mode === 1) {
     if (m === 'D' && rxVal(v) === tr.rest) return win(Math.max(20, Math.round(100 - Math.max(0, t - .6) * 30)));
     return fail(`${rxName(v)} war's nicht. Richtig: ${tr.rest === 50 ? 'Bull' : tr.rest <= 40 && tr.rest % 2 === 0 ? 'D' + tr.rest / 2 : 'kein Finish'}`);
@@ -8002,7 +8004,7 @@ renderTrain = function () {
   if ($('rxB') && $('trBody').dataset.k === tr.k) return;
   $('trBody').dataset.k = tr.k;
   $('trBody').innerHTML = `<div class="rxhd"><div class="rxch"><span id="rx0">–</span><span id="rx1">–</span><span id="rx2">–</span></div><div style="text-align:center"><div class="small mut" style="font-weight:700">Plane den Weg für</div><div class="rxrest" id="rxRest">–</div></div><div style="text-align:right;align-self:center"><button class="chip" id="cowUndo">Zurück</button></div></div>
-    <div class="rxwrap"><svg id="rxB" viewBox="-113 -113 226 226" aria-label="Dartscheibe zum Antippen"></svg><div class="rxbub" id="rxBub" hidden></div></div>
+    <div class="rxwrap"><svg id="rxB" viewBox="-114 -114 228 228" aria-label="Dartscheibe zum Antippen"></svg><div class="rxbub" id="rxBub" hidden></div></div>
     <div class="cowres" id="cowRes" hidden></div><div class="small mut" style="text-align:center;margin-top:6px" id="rxScore"></div>`;
   rxBoard(cowThrow);
   $('cowUndo').onclick = () => { if (!tr.live || !tr.thrown.length) return; tr.thrown.pop(); cowPins(); rxChips(); rxSet('rxRest', cowRest()); };
