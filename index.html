@@ -6649,7 +6649,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 62, APP_DATE = '12.12.2026';
+const APP_VERSION = 63, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -6906,7 +6906,7 @@ renderHome = function () {
   if (bo) { const on = !!store.settings.bullOff; bo.innerHTML = store.selected.length > 1 ? `<div class="bopt"><span class="small mut">Wer beginnt?</span><button class="chip ${on ? '' : 'on'}" data-bull="0" aria-pressed="${!on}">Reihenfolge</button><button class="chip ${on ? 'on' : ''}" data-bull="1" aria-pressed="${on}">Ausbullen</button></div>` : ''; bo.onclick = (e) => { const b = e.target.closest('[data-bull]'); if (b) { store.settings.bullOff = b.dataset.bull === '1'; persist(); renderHome(); } }; }
 };
 // =================== BULL-OFF (in game view) ===================
-const BULL_Z = [[3, 'Bullseye'], [2, 'Bull'], [0, 'Daneben']];
+const BULL_Z = [[3, 'Bullseye'], [2, 'Bull'], [0, 'Miss']];
 const _launchF = launch;
 launch = function (mode, players, force, bulled) {
   if (!store.settings.bullOff || bulled || force || players.length < 2) return _launchF(mode, players, force);
@@ -6924,21 +6924,21 @@ function bullOff(mode, players) {
     if (cur) setTint(cur);
     const pinSvg = Object.entries(pins).map(([id, [x, y]]) => { const q = P(id); return `<g><circle cx="${x}" cy="${y}" r="9" fill="${q.color}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${esc((q.name[0] || '?').toUpperCase())}</text></g>`; }).join('');
     el.innerHTML = `<div class="bo">
-      <div class="bohead" style="background:${cp ? cp.color : '#2B2522'}">${cp ? av(cp, 36) : ''}<b style="flex:1">${cp ? 'Ausbullen · ' + esc(cp.name) + ' wirft' : 'Wer ist näher dran?'}</b><span>${tie ? '' : (idx + 1) + ' / ' + pool.length}</span></div>
+      <div class="bohead" style="background:${cp ? cp.color : '#2B2522'}">${cp ? av(cp, 36) : ''}<b style="flex:1">${cp ? 'BULL-OFF · ' + esc(cp.name) : 'Wer ist näher dran?'}</b><span>${tie ? '' : (idx + 1) + ' / ' + pool.length}</span></div>
       <svg viewBox="0 0 200 200" class="bosvg" role="img" aria-label="Bull zum Antippen">
-        <circle cx="100" cy="100" r="97" fill="#EDE6DC"/><text x="100" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#6E625A">daneben</text>
-        <circle cx="100" cy="100" r="64" fill="#2F7D5B" stroke="#1F5A41" stroke-width="2"/><text x="100" y="52" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">BULL 25</text>
-        <circle cx="100" cy="100" r="28" fill="#C8402F" stroke="#8F2A1E" stroke-width="2"/><text x="100" y="105" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">50</text>
+        <circle cx="100" cy="100" r="97" fill="#EDE6DC"/><circle cx="100" cy="100" r="96" fill="none" stroke="#D8CFC0" stroke-width="1.5" stroke-dasharray="3 5"/><text x="100" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#8A7E6E" letter-spacing="2">MISS</text>
+        <circle cx="103" cy="105" r="48" fill="rgba(43,37,34,.18)"/><circle cx="100" cy="100" r="48" fill="#2F7D4F"/>
+        <circle cx="100" cy="100" r="21" fill="#C8402F"/>
         ${pinSvg}</svg>
       <div class="borows">${pool.map(id => `<div class="bullp ${id === cur ? 'cur' : ''}">${av(P(id), 30)}<span style="flex:1">${esc(P(id).name)}</span><b>${res[id] != null ? BULL_Z.find(z => z[0] === res[id])[1] : id === cur ? 'wirft …' : ''}</b></div>`).join('')}</div>
       ${tie ? `<span class="small mut" style="text-align:center">Gleicher Bereich. Schaut auf die Scheibe: Wer steckt näher an der Mitte?</span><div class="bgrid2">${tie.map(id => `<button class="big-btn" data-bw="${id}" style="background:${P(id).color}">${esc(P(id).name)}</button>`).join('')}</div><button class="ghost-btn" data-bre style="background:var(--soft)">Nochmal werfen</button>`
-        : `<span class="small mut" style="text-align:center">Tippe auf den Bereich, in dem der Dart steckt.</span>`}
+        : `<span class="small mut" style="text-align:center">Tippe dorthin, wo der Dart steckt.</span>`}
       <div class="row" style="justify-content:space-between;gap:8px"><button class="ghost-btn" data-brand style="background:var(--soft)">Zufall</button><button class="ghost-btn" data-bskip style="background:var(--soft)">Überspringen</button></div></div>`;
     const svg = el.querySelector('svg');
     if (cur) svg.onclick = (e) => {
       const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 200, y = (e.clientY - r.top) / r.height * 200, d = Math.hypot(x - 100, y - 100);
       if (d > 99) return;
-      res[cur] = d <= 28 ? 3 : d <= 64 ? 2 : 0; pins[cur] = [Math.round(x), Math.round(y)];
+      res[cur] = d <= 21 ? 3 : d <= 48 ? 2 : 0; pins[cur] = [Math.round(x), Math.round(y)];
       try { sfx.dart(res[cur] ? 1 : 0, res[cur] === 3 ? 50 : 25); } catch (er) { }
       idx++;
       if (idx < pool.length) { draw(); return; }
