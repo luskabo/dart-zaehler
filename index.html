@@ -171,6 +171,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .qrwrap{background:#fff;border-radius:18px;padding:10px;align-self:center;width:min(78vw,300px)}.pqr{display:block;width:100%;height:auto}
 .scanbox{position:relative;border-radius:18px;overflow:hidden;background:#1E1A18;aspect-ratio:4/3}.scanbox video{width:100%;height:100%;object-fit:cover;display:block}.scanbox.off{display:none}.scanframe{position:absolute;inset:18% 26%;border:3px solid #E3A83C;border-radius:14px}.scanbox.off .scanframe{display:none}
 .scanpl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px}.gtag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:var(--soft);color:var(--mut);margin-left:6px}.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;background:#FAEEDA;color:#854F0B}.pok{width:64px;height:64px;border-radius:50%;background:#2F7D4F;color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.kpis>div{cursor:pointer}.sinfo{display:flex;flex-direction:column;gap:10px}.sinfo div{border-bottom:1px solid var(--line);padding-bottom:8px}.sinfo div:last-child{border:0}.sinfo b{display:block;font-size:15px}.sinfo .hl{background:var(--soft);border-radius:10px;padding:8px 10px;border:0}.iBtn{width:30px;height:30px;border-radius:50%;background:var(--soft);font-weight:800;color:var(--mut);flex:none}.bkcard{display:flex;align-items:center;gap:10px}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -209,12 +210,13 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
   <div class="card toggles" id="toggles"></div>
   <div class="card opts" id="prefBox"></div>
   <div id="xSettings" style="display:flex;flex-direction:column;gap:12px"></div>
-  <div class="card about"><b>Über die App</b>
+  <div class="card about"><b>Über die App</b> <span class="small mut" id="appVer"></span>
     <p>Konzept, Gestaltung und Produktentscheidungen: Lukas Bofinger</p>
     <p>Umsetzung: mit Claude (Anthropic)</p>
     <p>Caller-Stimme: eigene Sprachaufnahmen</p>
     <p>Schrift: Plus Jakarta Sans, SIL Open Font License 1.1; Copyright The Plus Jakarta Sans Project Authors</p>
-    <p>QR-Code: qrcode-generator, MIT-Lizenz; Copyright Kazuhiko Arase</p>
+    <p>QR-Code: qrcode-generator, MIT-Lizenz; Copyright Kazuhiko Arase. QR-Erkennung: jsQR, Apache-2.0; Copyright Cosmo Wolfe</p>
+    <p>Jingles: eigene Kompositionen, erzeugt für diese App</p>
     <p>Dart-News: Schlagzeilen öffentlich-rechtlicher Sender und Sportredaktionen über Google News, stündlich gesammelt im eigenen GitHub-Repository. Es werden keine persönlichen Daten übertragen.</p>
     <p>© 2026 Lukas Bofinger. Lizenz: CC BY-NC 4.0 (Namensnennung, nicht kommerziell).</p>
   </div>
@@ -796,6 +798,7 @@ function endVisit(m, bust, checkout) {
   st.darts += darts; st.points += total;
   if (lv.filter(v => (v.by || p) === who).length <= 3) { st.f9pts += total; st.f9darts += darts; }
   if (total === 180) st.t180++; else if (total >= 140) st.t140++; else if (total >= 100) st.t100++;
+  if (total > (st.hiVisit || 0)) st.hiVisit = total;
   if (isAgg && m.opened[p] && oneDartCO(m.restStart, m.cfg.outMode)) st.coChances++;
   const ev = { type: bust ? 'bust' : 'visit', player: p, thrower: who, total, darts: rec.darts, visitSegs: m.visit.slice() };
   if (!bust) { const spc = detectSpecial(m.visit, total); if (spc && spc !== 'ton') st.ev[spc] = (st.ev[spc] || 0) + 1; }
@@ -4283,7 +4286,7 @@ function callLevel() { const s = store.settings; return s.callLevel || (s.caller
 // level: 'all' = every score, 'hi' = highlights (180, Game shot, checkout calls)
 
 // ---- own caller voice (recorded clips) ----
-const VX = {"SCORE_000": 1, "SCORE_001": 1, "SCORE_002": 1, "SCORE_003": 1, "SCORE_004": 1, "SCORE_005": 1, "SCORE_006": 1, "SCORE_007": 1, "SCORE_008": 1, "SCORE_009": 1, "SCORE_010": 1, "SCORE_011": 1, "SCORE_012": 1, "SCORE_013": 1, "SCORE_014": 1, "SCORE_015": 1, "SCORE_016": 1, "SCORE_017": 1, "SCORE_018": 1, "SCORE_019": 1, "SCORE_020": 1, "SCORE_021": 1, "SCORE_022": 1, "SCORE_023": 1, "SCORE_024": 1, "SCORE_025": 1, "SCORE_026": 1, "SCORE_027": 1, "SCORE_028": 1, "SCORE_029": 1, "SCORE_030": 1, "SCORE_031": 1, "SCORE_032": 1, "SCORE_033": 1, "SCORE_034": 1, "SCORE_035": 1, "SCORE_036": 1, "SCORE_037": 1, "SCORE_038": 1, "SCORE_039": 1, "SCORE_040": 1, "SCORE_041": 1, "SCORE_042": 1, "SCORE_043": 1, "SCORE_044": 1, "SCORE_045": 1, "SCORE_046": 1, "SCORE_047": 1, "SCORE_048": 1, "SCORE_049": 1, "SCORE_050": 1, "SCORE_051": 1, "SCORE_052": 1, "SCORE_053": 1, "SCORE_054": 1, "SCORE_055": 1, "SCORE_056": 1, "SCORE_057": 1, "SCORE_058": 1, "SCORE_059": 1, "SCORE_060": 1, "SCORE_061": 1, "SCORE_062": 1, "SCORE_063": 1, "SCORE_064": 1, "SCORE_065": 1, "SCORE_066": 1, "SCORE_067": 1, "SCORE_068": 1, "SCORE_069": 1, "SCORE_070": 1, "SCORE_071": 1, "SCORE_072": 1, "SCORE_073": 1, "SCORE_074": 1, "SCORE_075": 1, "SCORE_076": 1, "SCORE_077": 1, "SCORE_078": 1, "SCORE_079": 1, "SCORE_080": 1, "SCORE_081": 1, "SCORE_082": 1, "SCORE_083": 1, "SCORE_084": 1, "SCORE_085": 1, "SCORE_086": 1, "SCORE_087": 1, "SCORE_088": 1, "SCORE_089": 1, "SCORE_090": 1, "SCORE_091": 1, "SCORE_092": 1, "SCORE_093": 1, "SCORE_094": 1, "SCORE_095": 1, "SCORE_096": 1, "SCORE_097": 1, "SCORE_098": 1, "SCORE_099": 1, "SCORE_100": 1, "SCORE_101": 1, "SCORE_102": 1, "SCORE_103": 1, "SCORE_104": 1, "SCORE_105": 1, "SCORE_106": 1, "SCORE_107": 1, "SCORE_108": 1, "SCORE_109": 1, "SCORE_110": 1, "SCORE_111": 1, "SCORE_112": 1, "SCORE_113": 1, "SCORE_114": 1, "SCORE_115": 1, "SCORE_116": 1, "SCORE_117": 1, "SCORE_118": 1, "SCORE_119": 1, "SCORE_120": 1, "SCORE_121": 1, "SCORE_122": 1, "SCORE_123": 1, "SCORE_124": 1, "SCORE_125": 1, "SCORE_126": 1, "SCORE_127": 1, "SCORE_128": 1, "SCORE_129": 1, "SCORE_130": 1, "SCORE_131": 1, "SCORE_132": 1, "SCORE_133": 1, "SCORE_134": 1, "SCORE_135": 1, "SCORE_136": 1, "SCORE_137": 1, "SCORE_138": 1, "SCORE_139": 1, "SCORE_140": 1, "SCORE_141": 1, "SCORE_142": 1, "SCORE_143": 1, "SCORE_144": 1, "SCORE_145": 1, "SCORE_146": 1, "SCORE_147": 1, "SCORE_148": 1, "SCORE_149": 1, "SCORE_150": 1, "SCORE_151": 1, "SCORE_152": 1, "SCORE_153": 1, "SCORE_154": 1, "SCORE_155": 1, "SCORE_156": 1, "SCORE_157": 1, "SCORE_158": 1, "SCORE_159": 1, "SCORE_160": 1, "SCORE_161": 1, "SCORE_162": 1, "SCORE_163": 1, "SCORE_164": 1, "SCORE_165": 1, "SCORE_166": 1, "SCORE_167": 1, "SCORE_168": 1, "SCORE_169": 1, "SCORE_170": 1, "SCORE_171": 1, "SCORE_172": 1, "SCORE_173": 1, "SCORE_174": 1, "SCORE_175": 1, "SCORE_176": 1, "SCORE_177": 1, "SCORE_178": 1, "SCORE_179": 1, "SCORE_180": 1, "CALL_GAME_ON": 5, "CALL_THROW_FIRST": 5, "CALL_YOU_REQUIRE": 5, "CALL_BUST": 4, "CALL_GAMESHOT_LEG": 4, "CALL_GAMESHOT_SET": 4, "CALL_GAMESHOT_MATCH": 4, "CALL_HIGH_FINISH": 6, "CALL_WASHING_MACHINE": 7, "CALL_SHANGHAI": 7, "CALL_THREE_IN_THE_BULL": 6, "MODE_301": 2, "MODE_501": 3, "MODE_701": 3, "MODE_CRICKET": 2, "MODE_CUT_THROAT": 2, "MODE_TACTICS": 2, "MODE_AROUND_CLOCK": 2, "MODE_SHANGHAI": 3, "MODE_KILLER": 2, "MODE_HALVE_IT": 2, "MODE_BERMUDA": 2, "MODE_COUNT_UP": 3, "MODE_GOTCHA": 2, "MODE_BASEBALL": 2, "EV_MARKS": 1, "EV_NINE_MARKS": 1, "EV_IS_KILLER": 1, "EV_LOSES_LIFE": 1, "EV_IS_OUT": 1, "EV_GOTCHA": 1, "EV_HALVED": 1, "EV_RUNS": 1, "EV_HOME_RUN": 1, "HIT_SINGLE": 2, "HIT_DOUBLE": 1, "HIT_TREBLE": 1, "HIT_OUTER_BULL": 1, "HIT_BULLSEYE": 1, "HIT_MISS": 1, "TR_AROUND_CLOCK": 1, "TR_DOUBLES": 1, "TR_BOBS_27": 1, "TR_REST": 2, "TR_NEW_BEST": 1, "TR_DONE": 1, "NAME_PAUL": 1, "NAME_LUKI": 1, "NAME_MANU": 1, "NAME_STUI": 1, "NAME_MILENA": 2, "NAME_LARS": 1, "NAME_PABLO": 1, "NAME_HANNAH": 1, "NAME_SHEDY": 1, "SFX_01": 1, "SFX_02": 1, "SFX_03": 1, "SFX_04": 1, "EV_WINS": 1, "CALL_180": 9};
+const VX = {"SCORE_000": 1, "SCORE_001": 1, "SCORE_002": 1, "SCORE_003": 1, "SCORE_004": 1, "SCORE_005": 1, "SCORE_006": 1, "SCORE_007": 1, "SCORE_008": 1, "SCORE_009": 1, "SCORE_010": 1, "SCORE_011": 1, "SCORE_012": 1, "SCORE_013": 1, "SCORE_014": 1, "SCORE_015": 1, "SCORE_016": 1, "SCORE_017": 1, "SCORE_018": 1, "SCORE_019": 1, "SCORE_020": 1, "SCORE_021": 1, "SCORE_022": 1, "SCORE_023": 1, "SCORE_024": 1, "SCORE_025": 1, "SCORE_026": 1, "SCORE_027": 1, "SCORE_028": 1, "SCORE_029": 1, "SCORE_030": 1, "SCORE_031": 1, "SCORE_032": 1, "SCORE_033": 1, "SCORE_034": 1, "SCORE_035": 1, "SCORE_036": 1, "SCORE_037": 1, "SCORE_038": 1, "SCORE_039": 1, "SCORE_040": 1, "SCORE_041": 1, "SCORE_042": 1, "SCORE_043": 1, "SCORE_044": 1, "SCORE_045": 1, "SCORE_046": 1, "SCORE_047": 1, "SCORE_048": 1, "SCORE_049": 1, "SCORE_050": 1, "SCORE_051": 1, "SCORE_052": 1, "SCORE_053": 1, "SCORE_054": 1, "SCORE_055": 1, "SCORE_056": 1, "SCORE_057": 1, "SCORE_058": 1, "SCORE_059": 1, "SCORE_060": 1, "SCORE_061": 1, "SCORE_062": 1, "SCORE_063": 1, "SCORE_064": 1, "SCORE_065": 1, "SCORE_066": 1, "SCORE_067": 1, "SCORE_068": 1, "SCORE_069": 1, "SCORE_070": 1, "SCORE_071": 1, "SCORE_072": 1, "SCORE_073": 1, "SCORE_074": 1, "SCORE_075": 1, "SCORE_076": 1, "SCORE_077": 1, "SCORE_078": 1, "SCORE_079": 1, "SCORE_080": 1, "SCORE_081": 1, "SCORE_082": 1, "SCORE_083": 1, "SCORE_084": 1, "SCORE_085": 1, "SCORE_086": 1, "SCORE_087": 1, "SCORE_088": 1, "SCORE_089": 1, "SCORE_090": 1, "SCORE_091": 1, "SCORE_092": 1, "SCORE_093": 1, "SCORE_094": 1, "SCORE_095": 1, "SCORE_096": 1, "SCORE_097": 1, "SCORE_098": 1, "SCORE_099": 1, "SCORE_100": 1, "SCORE_101": 1, "SCORE_102": 1, "SCORE_103": 1, "SCORE_104": 1, "SCORE_105": 1, "SCORE_106": 1, "SCORE_107": 1, "SCORE_108": 1, "SCORE_109": 1, "SCORE_110": 1, "SCORE_111": 1, "SCORE_112": 1, "SCORE_113": 1, "SCORE_114": 1, "SCORE_115": 1, "SCORE_116": 1, "SCORE_117": 1, "SCORE_118": 1, "SCORE_119": 1, "SCORE_120": 1, "SCORE_121": 1, "SCORE_122": 1, "SCORE_123": 1, "SCORE_124": 1, "SCORE_125": 1, "SCORE_126": 1, "SCORE_127": 1, "SCORE_128": 1, "SCORE_129": 1, "SCORE_130": 1, "SCORE_131": 1, "SCORE_132": 1, "SCORE_133": 1, "SCORE_134": 1, "SCORE_135": 1, "SCORE_136": 1, "SCORE_137": 1, "SCORE_138": 1, "SCORE_139": 1, "SCORE_140": 1, "SCORE_141": 1, "SCORE_142": 1, "SCORE_143": 1, "SCORE_144": 1, "SCORE_145": 1, "SCORE_146": 1, "SCORE_147": 1, "SCORE_148": 1, "SCORE_149": 1, "SCORE_150": 1, "SCORE_151": 1, "SCORE_152": 1, "SCORE_153": 1, "SCORE_154": 1, "SCORE_155": 1, "SCORE_156": 1, "SCORE_157": 1, "SCORE_158": 1, "SCORE_159": 1, "SCORE_160": 1, "SCORE_161": 1, "SCORE_162": 1, "SCORE_163": 1, "SCORE_164": 1, "SCORE_165": 1, "SCORE_166": 1, "SCORE_167": 1, "SCORE_168": 1, "SCORE_169": 1, "SCORE_170": 1, "SCORE_171": 1, "SCORE_172": 1, "SCORE_173": 1, "SCORE_174": 1, "SCORE_175": 1, "SCORE_176": 1, "SCORE_177": 1, "SCORE_178": 1, "SCORE_179": 1, "SCORE_180": 1, "CALL_GAME_ON": 5, "CALL_THROW_FIRST": 5, "CALL_YOU_REQUIRE": 5, "CALL_BUST": 4, "CALL_GAMESHOT_LEG": 4, "CALL_GAMESHOT_SET": 4, "CALL_GAMESHOT_MATCH": 4, "CALL_HIGH_FINISH": 6, "CALL_WASHING_MACHINE": 7, "CALL_SHANGHAI": 7, "CALL_THREE_IN_THE_BULL": 6, "MODE_301": 2, "MODE_501": 3, "MODE_701": 3, "MODE_CRICKET": 2, "MODE_CUT_THROAT": 2, "MODE_TACTICS": 2, "MODE_AROUND_CLOCK": 2, "MODE_SHANGHAI": 3, "MODE_KILLER": 2, "MODE_HALVE_IT": 2, "MODE_BERMUDA": 2, "MODE_COUNT_UP": 3, "MODE_GOTCHA": 2, "MODE_BASEBALL": 2, "EV_MARKS": 1, "EV_NINE_MARKS": 1, "EV_IS_KILLER": 1, "EV_LOSES_LIFE": 1, "EV_IS_OUT": 1, "EV_GOTCHA": 1, "EV_HALVED": 1, "EV_RUNS": 1, "EV_HOME_RUN": 1, "HIT_SINGLE": 2, "HIT_DOUBLE": 1, "HIT_TREBLE": 1, "HIT_OUTER_BULL": 1, "HIT_BULLSEYE": 1, "HIT_MISS": 1, "TR_AROUND_CLOCK": 1, "TR_DOUBLES": 1, "TR_BOBS_27": 1, "TR_REST": 2, "TR_NEW_BEST": 1, "TR_DONE": 1, "NAME_PAUL": 1, "NAME_LUKI": 1, "NAME_MANU": 1, "NAME_STUI": 1, "NAME_MILENA": 2, "NAME_LARS": 1, "NAME_PABLO": 1, "NAME_HANNAH": 1, "NAME_SHEDY": 1, "SFX_01": 1, "SFX_02": 1, "SFX_03": 1, "SFX_04": 1, "EV_WINS": 1, "CALL_180": 9, "JINGLE_LEG": 1, "JINGLE_SET": 1, "JINGLE_MATCH": 1};
 const vcache = {};
 window.__voiceTest = () => ({ vbuf, vfile, VX });
 function ownVoice() { return (store.settings.voice || 'own') === 'own'; }
@@ -4387,7 +4390,7 @@ const P = (id) => store.roster.find(p => p.id === id) || teamP(id) || { id, name
 function sideStats(m, side) {
   if (!m.members || !m.members[side]) return m.stats[side];
   const out = blankStats();
-  for (const x of m.members[side]) { const st = m.stats[x]; for (const k of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits']) out[k] += st[k]; out.highCO = Math.max(out.highCO, st.highCO); }
+  for (const x of m.members[side]) { const st = m.stats[x]; for (const k of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits']) out[k] += st[k]; out.highCO = Math.max(out.highCO, st.highCO); out.hiVisit = Math.max(out.hiVisit || 0, st.hiVisit || 0); if (st.bestLeg) out.bestLeg = out.bestLeg ? Math.min(out.bestLeg, st.bestLeg) : st.bestLeg; }
   return out;
 }
 const modeName = { S: 'Straight', D: 'Double', M: 'Master' };
@@ -4913,11 +4916,22 @@ function handle(ev) {
     dailyCheck('x01', 'visit', ev.checkout, ev.thrower); dailyCheck('x01', 'co', ev.checkout, ev.thrower); if (match.cfg.start === 501) dailyCheck('x01', 'leg', ev.legDarts, ev.thrower);
     legEvent = ev; renderMatch();
     const high = ev.checkout >= 100;
+    const wk = ev.type === 'match' ? 'match' : ev.setWon ? 'set' : 'leg';
     if (high && store.settings.celebrate) { celebrate('high', ev.checkout, ev.thrower); setTimeout(() => showLegEnd(ev), 1900); }
-    else { sfx.gong(); showLegEnd(ev); }
+    else showLegEnd(ev);
     callv('hi', [ev.type === 'match' ? 'CALL_GAMESHOT_MATCH' : (ev.setWon ? 'CALL_GAMESHOT_SET' : 'CALL_GAMESHOT_LEG')], ev.type === 'match' ? 'Game shot, and the match!' : 'Game shot, and the leg!', 'en');
+    setTimeout(() => winFx(wk, ev.thrower, high && wk === 'leg' && store.settings.celebrate), high && store.settings.celebrate ? 1900 : 0);
     if (ev.type === 'match') finishMatch();
   }
+}
+function winFx(kind, pid, skipSound) {
+  const col = (P(pid) || {}).color || '#E3A83C';
+  if (!store.settings.muted && !skipSound) playParts([kind === 'match' ? 'JINGLE_MATCH' : kind === 'set' ? 'JINGLE_SET' : 'JINGLE_LEG']);
+  if (!store.settings.celebrate) return;
+  const cols = [col, '#F5C542', '#FFFFFF', '#C8402F', '#2F7D4F'];
+  if (kind === 'leg') rainConfetti(cols, 26);
+  else if (kind === 'set') { rainConfetti(cols, 44); setTimeout(() => rainConfetti(cols, 30), 500); }
+  else { rainConfetti(cols, 60); setTimeout(() => rainConfetti(cols, 50), 600); setTimeout(() => rainConfetti(cols, 40), 1300); }
 }
 function curColorOf(id) { return P(id).color; }
 function sayNextCall() {
@@ -5381,6 +5395,7 @@ function showLegEnd(ev) {
 function addX01Career(id, s, isWin, at) {
   const c = store.career[id] = store.career[id] || Object.assign(blankStats(), { matches: 0, wins: 0 });
   for (const k of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits', 'legsWon']) c[k] = (c[k] || 0) + (s[k] || 0);
+  c.hiVisit = Math.max(c.hiVisit || 0, s.hiVisit || 0); if (s.darts >= 9) c.bestAvg = Math.max(c.bestAvg || 0, Math.round(avg3(s) * 10) / 10);
   c.highCO = Math.max(c.highCO || 0, s.highCO || 0); if (s.bestLeg) c.bestLeg = c.bestLeg ? Math.min(c.bestLeg, s.bestLeg) : s.bestLeg;
   c.segs = c.segs || {}; for (const [k, v] of Object.entries(s.segs || {})) c.segs[k] = (c.segs[k] || 0) + v;
   c.ev = c.ev || {}; for (const [k, v] of Object.entries(s.ev || {})) c.ev[k] = (c.ev[k] || 0) + v;
@@ -5524,8 +5539,9 @@ function crHandle(ev) {
     return;
   }
   // leg / match
-  crLegEv = ev; renderCricket(); sfx.gong();
+  crLegEv = ev; renderCricket();
   callv('hi', [ev.type === 'match' ? 'CALL_GAMESHOT_MATCH' : 'CALL_GAMESHOT_LEG'], ev.type === 'match' ? 'Game shot, and the match!' : 'Game shot, and the leg!', 'en');
+  winFx(ev.type === 'match' ? 'match' : 'leg', ev.player);
   if (ev.type === 'match') crFinish();
   const m = cr, p = P(ev.player), over = ev.type === 'match';
   const rows = m.players.map(id => `<tr><td><span class="row" style="gap:8px">${av(P(id), 20)}${esc(P(id).name)}</span></td><td>${m.legs[id]}</td><td>${m.score[id]}</td><td>${fmt1(mpr(m.stats[id]))}</td><td>${m.stats[id].t9}</td></tr>`).join('');
@@ -5710,8 +5726,9 @@ function ptHandle(ev) {
   if (ev.type === 'match') {
     renderParty();
     if (ev.extra && ev.extra.shanghai) { celebrate('shanghai', ev.extra.shanghai, ev.player); setTimeout(() => ptEnd(ev), 2100); }
-    else { sfx.gong(); ptEnd(ev); }
+    else ptEnd(ev);
     callv('hi', ['CALL_GAMESHOT_MATCH'], 'Game shot, and the match!', 'en');
+    setTimeout(() => winFx('match', ev.player), ev.extra && ev.extra.shanghai ? 2100 : 0);
   }
 }
 function afterPtSwitch() {
@@ -6245,7 +6262,7 @@ function outboxX01(m, won) {
     if (!isGuest(id)) continue;
     const side = m.members ? Object.keys(m.members).find(k => m.members[k].includes(id)) : id;
     const s = m.stats[id];
-    const st = {}; for (const k of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits', 'legsWon', 'highCO', 'bestLeg']) if (s[k]) st[k] = s[k];
+    const st = {}; for (const k of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits', 'legsWon', 'highCO', 'bestLeg', 'hiVisit']) if (s[k]) st[k] = s[k];
     if (s.segs && Object.keys(s.segs).length) st.segs = s.segs; if (s.ev && Object.keys(s.ev).length) st.ev = s.ev; if (s.dbl && Object.keys(s.dbl).length) st.dbl = s.dbl;
     pushOut(id, { k: 'x', s: m.cfg.start, w: won(id) ? 1 : 0, o: m.players.filter(x => x !== side).map(x => P(x).name), l: [m.legs[side] || 0, Math.max(0, ...m.players.filter(x => x !== side).map(x => m.legs[x] || 0))], st });
   }
@@ -6569,7 +6586,115 @@ async function handleHash() {
   window.addEventListener('hashchange', handleHash);
 })();
 
-Object.assign(window, { meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile, importResults, finishMatch, newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome, packData, unpackData });
+Object.assign(window, { drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile, importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome, packData, unpackData });
+
+// =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
+const APP_VERSION = 31, APP_DATE = '12.12.2026';
+(() => {
+  const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
+  if (!s.firstUse) s.firstUse = Date.now();
+  if (s.lastVer && s.lastVer !== APP_VERSION) setTimeout(() => toast(`App aktualisiert auf Version ${APP_VERSION}`, '#2F7D4F'), 600);
+  s.lastVer = APP_VERSION; persist();
+})();
+// ---- backup reminder ----
+const _makeBackupF = makeBackup;
+makeBackup = async function () { await _makeBackupF(); store.settings.lastBackup = Date.now(); store.settings.bkSnooze = 0; persist(); renderHome(); };
+function backupDue() {
+  const s = store.settings; if (!Object.keys(store.career || {}).length && !(store.history || []).length) return 0;
+  const since = s.lastBackup || s.firstUse || Date.now(); if (s.bkSnooze && Date.now() < s.bkSnooze) return 0;
+  const d = Math.floor((Date.now() - since) / 864e5); return d >= 30 ? d : 0;
+}
+const _renderHomeF = renderHome;
+renderHome = function () {
+  _renderHomeF();
+  const d = backupDue(), rb = $('resumeBox'); if (!d || !rb || $('bkCard')) return;
+  rb.insertAdjacentHTML('beforeend', `<div class="card bkcard" id="bkCard" style="margin-top:8px"><span style="flex:1;display:flex;flex-direction:column"><b>Zeit für eine Sicherung</b><span class="small mut">${store.settings.lastBackup ? `Letzte Sicherung vor ${d} Tagen` : 'Noch keine Sicherung'}. So bleiben deine Statistiken erhalten.</span></span><button class="ghost-btn" data-bklater style="background:var(--soft)">Später</button><button class="ghost-btn" data-bknow style="background:var(--dark);color:var(--onDark)">Sichern</button></div>`);
+  $('bkCard').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-bknow')) makeBackup(); else { store.settings.bkSnooze = Date.now() + 7 * 864e5; persist(); renderHome(); } };
+};
+// ---- stat explanations ----
+const STAT_INFO = [
+  ['3-Dart-Ø', 'Ø (Average)', 'Durchschnittliche Punkte pro Aufnahme mit 3 Darts. Der wichtigste Wert für deine Stärke.'],
+  ['First 9', 'First 9', 'Ø der ersten 9 Darts eines Legs, also deine reine Scoring-Stärke, bevor es ans Ausmachen geht.'],
+  ['Checkout', 'Checkout-Quote', 'Wie oft du das Finish-Doppel triffst, wenn du darauf wirfst. Treffer geteilt durch Versuche.'],
+  ['180er', '180', 'Die perfekte Aufnahme: dreimal Triple 20.'],
+  ['140+', '140+', 'Aufnahmen mit 140 bis 179 Punkten.'],
+  ['100+', '100+', 'Aufnahmen mit 100 bis 139 Punkten, auch „Ton“ genannt.'],
+  ['High Finish', 'High Finish', 'Dein höchster Rest, den du ausgemacht hast. Ab 100 gilt er als High Finish, maximal 170.'],
+  ['bestes 501-Leg', 'Bestes Leg', 'Wenigste Darts für ein 501-Leg. 9 Darts sind das perfekte Leg.'],
+  ['Cricket-MPR', 'Cricket-MPR', 'Marks per Round: Treffer auf Cricket-Zahlen pro Aufnahme. Single = 1, Double = 2, Triple = 3.'],
+  ['', 'Beste Aufnahme', 'Die höchste Punktzahl, die du in einer Aufnahme geworfen hast.'],
+];
+function openStatInfo(key) {
+  openSheet(`<div class="top"><b style="font-size:20px">Was bedeutet das?</b><button class="ghost-btn" data-close style="background:var(--dark);color:var(--onDark)">OK</button></div>
+    <div class="sinfo">${STAT_INFO.map(([k, t, d]) => `<div class="${key && k === key ? 'hl' : ''}"${key && k === key ? ' id="sinfoHl"' : ''}><b>${t}</b><span class="small">${d}</span></div>`).join('')}</div>`, (sh) => { sh.querySelector('[data-close]').onclick = closeSheet; const h = sh.querySelector('#sinfoHl'); if (h) h.scrollIntoView({ block: 'center' }); });
+}
+const _renderStatsF = renderStats;
+renderStats = function () {
+  _renderStatsF();
+  const sc = document.querySelector('#statsBody .scard'); if (!sc) return;
+  const row = sc.querySelector('.row'); if (row && !row.querySelector('.iBtn')) row.insertAdjacentHTML('beforeend', '<button class="iBtn" data-sinfo="" aria-label="Werte erklären">i</button>');
+  sc.querySelectorAll('.kpis>div').forEach(d => { const sp = d.querySelector('span'); if (sp) { d.dataset.sinfo = sp.textContent; d.setAttribute('role', 'button'); d.tabIndex = 0; } });
+};
+$('statsBody').addEventListener('click', (e) => { const b = e.target.closest('[data-sinfo]'); if (b) openStatInfo(b.dataset.sinfo); });
+// ---- personal records (X01) ----
+const _finishMatchF = finishMatch;
+finishMatch = function (abandon) {
+  const m = match;
+  if (m && !abandon && m.stats) {
+    const recs = {};
+    for (const id of Object.keys(m.stats)) {
+      const p = store.roster.find(x => x.id === id); if (!p || p.bot) continue;
+      const c = store.career[id]; if (!c || !c.matches) continue;
+      const s = m.stats[id], r = [];
+      if (s.bestLeg && m.cfg.start === 501 && (!c.bestLeg || s.bestLeg < c.bestLeg)) r.push(['Bestes Leg', s.bestLeg + ' Darts']);
+      if (s.highCO && s.highCO > (c.highCO || 0)) r.push(['High Finish', String(s.highCO)]);
+      if (s.hiVisit && c.hiVisit && s.hiVisit > c.hiVisit) r.push(['Beste Aufnahme', String(s.hiVisit)]);
+      if (s.darts >= 9 && c.bestAvg && avg3(s) > c.bestAvg) r.push(['Bester Ø', fmt1(avg3(s))]);
+      if (r.length) recs[id] = r;
+    }
+    m.records = recs;
+    const ids = Object.keys(recs);
+    if (ids.length) setTimeout(() => { for (const id of ids) toast(`Neuer Rekord für ${P(id).name}: ${recs[id].map(x => x[0] + ' ' + x[1]).join(', ')}`, P(id).color); }, 2600);
+  }
+  return _finishMatchF(abandon);
+};
+// ---- richer result card ----
+drawResult = async function (m, w, ph) {
+  const { c, g } = await cardBase(w.color, ILL2.x01, ph);
+  const F = (wt, px) => `${wt} ${px}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  const s = sideStats(m, w.id) || blankStats();
+  const opp = m.players.filter(x => x !== w.id);
+  const compact = !!ph; let y = 640;
+  g.fillStyle = CREAM; g.globalAlpha = .85; g.font = F(700, 34);
+  g.fillText(`${m.cfg.start} · ${modeName[m.cfg.inMode]} In / ${modeName[m.cfg.outMode]} Out`, 72, y); g.globalAlpha = 1;
+  y += 100; fitText(g, w.name, 936, 110); g.fillText(w.name, 72, y);
+  y += 66; g.font = F(700, 48);
+  const score = m.players.length > 1 ? ' ' + m.players.map(id => m.cfg.setsToWin > 1 ? m.sets[id] : m.legs[id]).join(' : ') : '';
+  let line = 'gewinnt' + score + (opp.length === 1 ? ' gegen ' + P(opp[0]).name : '');
+  while (g.measureText(line).width > 936 && line.length > 10) line = line.slice(0, -2) + '…';
+  g.fillText(line, 72, y);
+  y += 106; g.font = F(800, 104); g.fillStyle = '#F5C542'; const av = fmt1(avg3(s)); g.fillText(av, 72, y);
+  const aw = g.measureText(av).width; g.fillStyle = CREAM; g.globalAlpha = .75; g.font = F(700, 32); g.fillText('Ø 3 Darts', 72 + aw + 22, y - 12); g.globalAlpha = 1;
+  const co = s.coChances ? `${s.coHits}/${s.coChances} · ${Math.round(s.coHits / s.coChances * 100)} %` : '–';
+  const tiles = [['Beste Aufnahme', s.hiVisit ? String(s.hiVisit) : '–'], ['High-Checkout', s.highCO ? String(s.highCO) : '–'], ['Bestes Leg', s.bestLeg ? s.bestLeg + ' Darts' : '–'], ['Checkout', co]];
+  y += 30; const tw = 219, th = 96;
+  tiles.forEach(([lab, val], i) => {
+    const x = 72 + i * (tw + 20), yy = y;
+    g.fillStyle = 'rgba(255,248,236,.10)'; rr(g, x, yy, tw, th, 16); g.fill();
+    g.fillStyle = CREAM; g.globalAlpha = .7; g.font = F(600, 22); g.fillText(lab, x + 16, yy + 32); g.globalAlpha = 1;
+    g.font = F(800, 34); let v = val; while (g.measureText(v).width > tw - 28 && v.length > 3) { g.font = F(800, 28); if (g.measureText(v).width <= tw - 28) break; v = v.replace(' · ', ' '); if (g.measureText(v).width > tw - 28) v = v.slice(0, -1); }
+    g.fillText(v, x + 16, yy + 76);
+  });
+  y += th + 24;
+  const chips = [`100+ ×${s.t100 || 0}`, `140+ ×${s.t140 || 0}`, `180 ×${s.t180 || 0}`]; if (s.f9darts) chips.push(`First 9 Ø ${fmt1(s.f9pts / s.f9darts * 3)}`);
+  let x = 72; g.font = F(700, 28);
+  for (const t of chips) { const wdt = g.measureText(t).width + 36; g.fillStyle = 'rgba(255,248,236,.10)'; rr(g, x, y, wdt, 48, 24); g.fill(); g.fillStyle = CREAM; g.fillText(t, x + 18, y + 34); x += wdt + 12; }
+  const rec = (m.records || {})[w.id];
+  if (rec && rec.length) { y += 68; const t = 'Neuer Rekord: ' + rec.map(r => r[0]).join(', '); g.font = F(800, 30); g.fillStyle = '#F5C542'; rr(g, 72, y, 936, 54, 14); g.fill(); g.fillStyle = '#2B2522'; let tt = t; while (g.measureText(tt).width > 900 && tt.length > 10) tt = tt.slice(0, -2) + '…'; g.fillText(tt, 92, y + 38); }
+  g.fillStyle = CREAM; footer(g, 'Spielergebnis');
+  return c;
+};
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 }
 </script>
