@@ -875,7 +875,10 @@ function detectSpecial(segs, total) {
   if (named.length === 3) {
     const ns = new Set(named.map(s => s.n)), ms = named.map(s => s.m).sort().join();
     if (ns.size === 1 && ms === '1,2,3' && !ns.has(25)) return 'shanghai';
+    if (named.every(s => s.m === 3)) return 'hattrick';
   }
+  if (total >= 140) return 'ton';
+  if (named.some(s => s.n === 25 && s.m === 2)) return 'bullseye';
   if (total >= 100) return 'ton';
   return null;
 }
@@ -4906,8 +4909,8 @@ function handle(ev) {
   if (ev.type === 'full') {
     renderMatch(); flashSum(curColor());
     const segs = match.visit.slice(), tot = segs.reduce((t, d) => t + d.eff, 0), sp = detectSpecial(segs, tot), pid = match.players[match.cur];
-    if (sp && sp !== 'ton') celebrate(sp, sp === 'shanghai' ? segs[0].n : sp === 'wasch' ? 26 : tot, (match.members ? thrower(match) : pid));
-    else if (sp === 'ton') tonToast(tot, curColorOf(pid));
+    if (sp && sp !== 'ton') celebrate(sp, sp === 'shanghai' ? segs[0].n : sp === 'wasch' ? 26 : tot, (match.members ? thrower(match) : pid), segs);
+    else if (sp === 'ton') tonToast(tot, curColorOf(pid), (match.members ? thrower(match) : pid));
     preSp = sp || 'none';
     autoTimer = setTimeout(commitNow, 1300); return;
   }
@@ -4923,27 +4926,29 @@ function handle(ev) {
     const pre = preSp; preSp = null;
     const sp = detectSpecial(ev.visitSegs, ev.total);
     renderMatch();
+    if (typeof visitRecord === 'function') visitRecord(ev);
     if (pre) {
-      if (sp && sp !== 'ton') { afterVisitSwitch(300); setTimeout(sayNextCall, 1200); return; }
+      if (sp && sp !== 'ton' && !MID_SP.has(sp)) { afterVisitSwitch(300); setTimeout(sayNextCall, 1200); return; }
       callv('', [{ score: ev.total }], String(ev.total)); setTimeout(sayNextCall, 50); afterVisitSwitch(); return;
     }
     if (sp === '180') { celebrate('180', 180, ev.thrower); setTimeout(sayNextCall, 1200); afterVisitSwitch(300); return; }
     if (sp === 'wasch') { celebrate('wasch', 26, ev.thrower); afterVisitSwitch(300); setTimeout(sayNextCall, 1200); return; }
     if (sp === 'tribull') { celebrate('tribull', ev.total, ev.thrower); afterVisitSwitch(300); setTimeout(sayNextCall, 1200); return; }
     if (sp === 'shanghai') { celebrate('shanghai', ev.visitSegs[0].n, ev.thrower); afterVisitSwitch(300); setTimeout(sayNextCall, 1200); return; }
-    else if (sp === 'ton') tonToast(ev.total, curColorOf(ev.player));
+    if (MID_SP.has(sp)) celebrate(sp, ev.total, ev.thrower, ev.visitSegs);
+    else if (sp === 'ton') tonToast(ev.total, curColorOf(ev.player), ev.thrower);
     callv('', [{ score: ev.total }], String(ev.total)); setTimeout(sayNextCall, 50); afterVisitSwitch();
     return;
   }
   if (ev.type === 'leg' || ev.type === 'match') {
     dailyCheck('x01', 'visit', ev.checkout, ev.thrower); dailyCheck('x01', 'co', ev.checkout, ev.thrower); if (match.cfg.start === 501) dailyCheck('x01', 'leg', ev.legDarts, ev.thrower);
     legEvent = ev; renderMatch();
-    const high = ev.checkout >= 100;
+    const lk = legSpecial(ev), high = !!lk;
     const wk = ev.type === 'match' ? 'match' : ev.setWon ? 'set' : 'leg';
-    if (high && store.settings.celebrate) { celebrate('high', ev.checkout, ev.thrower); setTimeout(() => showLegEnd(ev), 1900); }
+    if (high && store.settings.celebrate) { celebrate(lk.k, lk.v, ev.thrower, lk); setTimeout(() => showLegEnd(ev), lk.k === 'lastdart' ? 1500 : 1900); }
     else showLegEnd(ev);
     callv('hi', [ev.type === 'match' ? 'CALL_GAMESHOT_MATCH' : (ev.setWon ? 'CALL_GAMESHOT_SET' : 'CALL_GAMESHOT_LEG')], ev.type === 'match' ? 'Game shot, and the match!' : 'Game shot, and the leg!', 'en');
-    setTimeout(() => winFx(wk, ev.thrower, high && wk === 'leg' && store.settings.celebrate), high && store.settings.celebrate ? 1900 : 0);
+    setTimeout(() => winFx(wk, ev.thrower, high && lk.k !== 'lastdart' && wk === 'leg' && store.settings.celebrate), high && store.settings.celebrate ? (lk.k === 'lastdart' ? 1500 : 1900) : 0);
     if (ev.type === 'match') finishMatch();
   }
 }
@@ -5079,9 +5084,9 @@ async function recordName(pid, btn, after) {
 }
 function walkOn(pid) { const pl = store.roster.find(p => p.id === pid); const w = pl && WALKONS[pl.walk || 'off']; if (w && (store.settings.sounds || previewOn())) try { audio(); w(); } catch (e) { } }
 let preSp = null;
-function tonToast(total, color) {
-  toast(total >= 140 ? `${total}! Stark.` : `${total}!`, color); sfx.ton();
-  if (total >= 120 && store.settings.celebrate) rainConfetti([color, '#F5C542', '#FFFFFF', '#2F7D4F', '#C8402F'], total >= 140 ? 34 : 22);
+function tonToast(total, color, pid) {
+  if (total >= 140 && typeof bannerFx === 'function') { celebrate('ton40', total, pid); return; }
+  toast(total >= 140 ? `${total}! Stark.` : `${total}!`, color);
 }
 function flashSum(color) {
   document.querySelectorAll('.sum').forEach(el => { if (!el.offsetParent) return; el.style.setProperty('--fc', color || curColorAny()); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
@@ -6627,7 +6632,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 52, APP_DATE = '12.12.2026';
+const APP_VERSION = 53, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7429,6 +7434,151 @@ rainConfetti = function (cols, n) {
 };
 Object.assign(window, { rainConfetti: (...a) => rainConfetti(...a), badgeList: (x) => badgeList(x), checkBadges: (x) => checkBadges(x), applyTheme, openTheme: (x) => openTheme(x), setTint: (x) => setTint(x), tourBuild, tourNext, openTour, startTourSetup, hcFor, weakDouble, startFocus, pickPhoto, getTr: () => tr });
 renderHome();
+
+// ---- v53: more celebration moments (big / medium / small tiers) ----
+const MID_SP = new Set(['hattrick', 'bullseye']);
+VX.CEL_HIT = 1; VX.CEL_BULL = 1;
+HL_TXT.nine = ['9-DARTER', 'PERFEKTES LEG']; HL_TXT.bigfish = ['BIG FISH', 'CHECKOUT 170'];
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `
+.cbig{display:flex;flex-direction:column;align-items:center;text-align:center;animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+.cbig .k{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--kc,#E3A83C);background:rgba(29,27,34,.88);padding:3px 10px;border-radius:8px;margin-bottom:6px}
+.cbig .w{font-size:clamp(46px,15vw,76px);font-weight:800;line-height:1;letter-spacing:.02em;color:var(--wc,#E3A83C);-webkit-text-stroke:2px rgba(43,37,34,.85);paint-order:stroke fill;text-shadow:0 6px 20px rgba(0,0,0,.25)}
+.cmed{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cmed .md{width:88px;height:88px;border-radius:50%;background:#E24B4A;border:5px solid #E3A83C;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.cmed .t{color:#fff;background:rgba(29,27,34,.88);padding:4px 12px;border-radius:10px;font-weight:800;letter-spacing:.12em;font-size:19px;animation:pop .5s .12s cubic-bezier(.3,1.6,.5,1) both}
+.cmed .s{color:#E3A83C;background:rgba(29,27,34,.88);padding:2px 10px;border-radius:8px;font-size:12px;font-weight:700;animation:pop .5s .22s both}
+.cban{max-width:84%;position:relative;overflow:hidden;background:var(--bc,#534AB7);padding:10px 28px;border-left:8px solid #E3A83C;transform:skewX(-12deg);box-shadow:0 8px 24px rgba(0,0,0,.25);animation:cbsl .45s cubic-bezier(.2,1.3,.4,1) both}
+.cban>div{transform:skewX(12deg);text-align:center}
+.cban .k{color:rgba(255,255,255,.78);font-size:11px;font-weight:700;letter-spacing:.24em}
+.cban .w{color:#fff;font-size:clamp(22px,7.4vw,36px);font-weight:800;letter-spacing:.08em;line-height:1.05;white-space:nowrap}
+.cban i{position:absolute;top:0;bottom:0;width:30%;left:-40%;background:rgba(255,255,255,.35);transform:skewX(-20deg);animation:cbsh 1s .4s ease-in-out both}
+@keyframes cbsl{0%{transform:translateX(-140%) skewX(-12deg)}100%{transform:translateX(0) skewX(-12deg)}}
+@keyframes cbsh{0%{left:-40%}100%{left:130%}}
+.csp{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;opacity:0;animation:cspk .9s ease-out forwards}
+@keyframes cspk{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
+.cbull{position:relative;display:flex;flex-direction:column;align-items:center}
+.cbull img{width:min(46%,190px);transform-origin:50% 100%;animation:cbpop .7s cubic-bezier(.25,1.5,.45,1) both,cbhop .5s .85s ease-in-out 1}
+@keyframes cbpop{0%{transform:translateY(40%) scale(.05);opacity:0}25%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes cbhop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.cbull .w{margin-top:4px;color:#fff;background:rgba(29,27,34,.88);padding:4px 14px;border-radius:10px;font-size:clamp(24px,8vw,32px);font-weight:800;letter-spacing:.12em;animation:pop .45s .55s cubic-bezier(.3,1.6,.5,1) both}
+.stoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;background:#2c2a33;color:#f3f0ea;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:88vw;animation:stin .35s cubic-bezier(.2,1.4,.4,1) both,stout .4s 2.6s ease forwards}
+.stoast svg{flex:0 0 auto}
+@keyframes stin{0%{transform:translate(-50%,-30px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+@keyframes stout{to{transform:translate(-50%,-20px);opacity:0}}`;
+  document.head.appendChild(st);
+})();
+function sparksIn(el, n, cols) {
+  if (!el) return;
+  for (let i = 0; i < (n || 22); i++) {
+    const s = document.createElement('i'); s.className = 'csp';
+    const a = i / (n || 22) * Math.PI * 2, r = 80 + Math.random() * 50;
+    s.style.cssText = `background:${(cols || ['#E3A83C', '#fff', '#F0997B', '#5DCAA5'])[i % 4]};--dx:${(Math.cos(a) * r).toFixed(0)}px;--dy:${(Math.sin(a) * r).toFixed(0)}px;animation-delay:${(Math.random() * .15).toFixed(2)}s`;
+    el.appendChild(s);
+  }
+}
+function celSound(key) { if (!store.settings.muted) playParts([key]); }
+function bannerFx(kicker, word, color, ms) {
+  return boardFx(`<div class="cban" style="--bc:${color}"><div><div class="k">${esc(kicker)}</div><div class="w">${esc(word)}</div></div><i></i></div>`, '', ms || 1900);
+}
+const SM_ICON = {
+  trophy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E3A83C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+  star: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5DCAA5" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  flame: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F0997B" stroke-width="2" stroke-linejoin="round"><path d="M12 21c-4 0-7-3-7-7 0-4 4-6 4-10 3 2 4 4 4 6 1-1 2-2 2-4 3 3 4 5 4 8 0 4-3 7-7 7z"/></svg>'
+};
+function smallToast(icon, text, quiet) {
+  if (!store.settings.celebrate) return;
+  document.querySelectorAll('.stoast').forEach(o => o.remove());
+  const el = document.createElement('div'); el.className = 'stoast';
+  el.innerHTML = (SM_ICON[icon] || '') + `<span>${esc(text)}</span>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 3100);
+  if (!quiet && store.settings.sounds && !store.settings.muted) { tone(784, 0.12, 'sine', 0.05); tone(1175, 0.18, 'sine', 0.04, 0.09); }
+}
+// which special a won leg gets (priority: 9-darter > 170 > high finish > comeback > last dart)
+function legSpecial(ev) {
+  const m = match; if (!m) return null;
+  const start = (m.cfg.hc && m.cfg.hc[ev.player]) || m.cfg.start;
+  const lv = (m.legVisits && m.legVisits[ev.player]) || [];
+  if (ev.legDarts === 9 && start === 501 && !lv.some(v => v.agg)) return { k: 'nine', v: 9 };
+  if (ev.checkout === 170) return { k: 'bigfish', v: 170 };
+  if (ev.checkout >= 100) return { k: 'high', v: ev.checkout };
+  const opp = m.players.filter(id => id !== ev.player).map(id => [id, m.rest[id]]).filter(([, r]) => (r === 50 || (r >= 2 && r <= 40 && r % 2 === 0)) && ev.checkout > r).sort((a, b) => a[1] - b[1])[0];
+  if (opp) return { k: 'comeback', v: ev.checkout, opp: opp[0], rest: opp[1] };
+  if ((ev.darts || []).length === 3 && !lv[lv.length - 1]?.agg) return { k: 'lastdart', v: ev.checkout };
+  return null;
+}
+// in-game personal records and firsts (small toasts)
+function visitRecord(ev) {
+  const m = match; if (!m || !ev || ev.type !== 'visit' || !store.career) return;
+  const pid = ev.thrower || ev.player, c = store.career[pid];
+  if (!c || !c.matches || (P(pid) || {}).bot) return;
+  m._pb = m._pb || {}; m._first = m._first || {};
+  const best = m._pb[pid] != null ? m._pb[pid] : (c.hiVisit || 0);
+  const delay = ev.total >= 140 ? 1700 : 300;
+  if (ev.total > best && best >= 60) { m._pb[pid] = ev.total; setTimeout(() => smallToast('trophy', `Neuer Bestwert: ${ev.total} · bisher ${best}`), delay); return; }
+  if (ev.total > best) m._pb[pid] = ev.total;
+  if (ev.total >= 100 && !((c.t100 || 0) + (c.t140 || 0) + (c.t180 || 0)) && !m._first[pid]) { m._first[pid] = 1; setTimeout(() => smallToast('star', `Erstes 100+ von ${P(pid).name}`), delay); }
+}
+const _celebrate3 = celebrate;
+celebrate = function (kind, val, pid, info) {
+  const NEW = ['nine', 'bigfish', 'comeback', 'lastdart', 'hattrick', 'bullseye', 'ton40'];
+  if (!NEW.includes(kind)) return _celebrate3(kind, val, pid);
+  const who = pid || (match ? lastPlayer() : null), WN = who ? P(who).name : '', pc = who ? P(who).color : '#E3A83C';
+  if (HL_TXT[kind] && !$('match').hidden) setTimeout(() => shareChip(kind, val, who), 1800);
+  if (kind === 'nine') celSound('JINGLE_MATCH');
+  else if (kind === 'bigfish' || kind === 'comeback') celSound('JINGLE_SET');
+  else if (kind === 'bullseye') celSound('CEL_BULL');
+  else celSound('CEL_HIT');
+  if (kind === 'nine' || kind === 'bigfish') { const ck = 'CALL_HIGH_FINISH'; if (ownVoice()) callv('hi', [ck], ''); }
+  if (!store.settings.celebrate) return;
+  const cap = (t) => `<span class="bcap low">${esc(t)}</span>`;
+  if (kind === 'nine') {
+    const g = ['#E3A83C', '#F5C542', '#FFE08A', '#FFFFFF'];
+    rainConfetti(g, 60); setTimeout(() => rainConfetti(g, 50), 600); setTimeout(() => rainConfetti(g, 40), 1300);
+    const fx = boardFx(`<div class="cbig"><span class="k">PERFEKTES LEG</span><span class="w">9-DARTER</span></div>${cap(WN + ' braucht nur neun Darts!')}`, '', 2600); sparksIn(fx, 30);
+  }
+  if (kind === 'bigfish') {
+    rainConfetti([pc, '#5DCAA5', '#FFFFFF', '#F5C542'], 50);
+    const fx = boardFx(`<div class="cbig" style="--kc:#5DCAA5;--wc:#fff"><span class="k">CHECKOUT 170</span><span class="w">BIG FISH</span></div>${cap(WN + ' angelt sich die 170.')}`, '', 2400); sparksIn(fx, 24);
+  }
+  if (kind === 'comeback') {
+    rainConfetti([pc, '#F5C542', '#FFFFFF', '#C8402F'], 40);
+    boardFx(`<div class="cbig" style="--kc:#F0997B;--wc:#fff"><span class="k">IN LETZTER SEKUNDE</span><span class="w">COMEBACK</span></div>${cap(P(info.opp).name + ' stand schon auf ' + info.rest + '.')}`, '', 2400);
+  }
+  if (kind === 'hattrick') {
+    const segs = (info || []).filter(s => !s.agg).map(s => 'T' + s.n).join(' · ');
+    const fx = boardFx(`<div class="cmed"><div class="md">3×T</div><div class="t">TRIPLE-HATTRICK</div>${segs ? `<div class="s">${esc(segs)}</div>` : ''}</div>`, '', 1900); sparksIn(fx, 22);
+  }
+  if (kind === 'ton40') bannerFx(`${val} PUNKTE`, `TON-${val - 100}`, '#534AB7');
+  if (kind === 'lastdart') bannerFx('MIT DEM LETZTEN DART', 'GERADE NOCH!', '#BA7517', 1500);
+  if (kind === 'bullseye') {
+    const fx = boardFx(`<div class="cbull"><img src="img/bull.png" alt=""><div class="w">BULLSEYE</div></div>`, '', 2100);
+    setTimeout(() => sparksIn(fx, 24, ['#E3A83C', '#fff', '#E24B4A', '#2F7D4F']), 200);
+  }
+};
+function curStreak(pid) {
+  const days = new Set((store.playDays || {})[pid] || []); let n = 0, t = Date.now();
+  while (days.has(dayKey(t))) { n++; t -= 864e5; }
+  return n;
+}
+// streak toast once per day after a match
+const _finish3 = finishMatch;
+finishMatch = function (abandon) {
+  const m = match, r = _finish3(abandon);
+  try {
+    if (m && !abandon) {
+      const today = new Date().toDateString(); store.streakToast = store.streakToast || {};
+      for (const id of m.players) {
+        if ((P(id) || {}).bot || store.streakToast[id] === today) continue;
+        const n = curStreak(id);
+        if ([3, 7, 14, 30, 50, 100].includes(n)) { store.streakToast[id] = today; saveLocal(); setTimeout(() => smallToast('flame', `${P(id).name}: ${n} Tage in Folge gespielt`), 2600); break; }
+      }
+    }
+  } catch (e) { }
+  return r;
+};
+Object.assign(window, { legSpecial, visitRecord, smallToast, bannerFx, celebrate: (...a) => celebrate(...a), finishMatch: (a) => finishMatch(a) });
 
 }
 </script>
