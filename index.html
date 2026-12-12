@@ -178,6 +178,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .tip2{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.brk{display:grid;gap:8px;align-items:center}.brc{display:flex;flex-direction:column;gap:8px;justify-content:space-around;height:100%}.brm{background:var(--card);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;border:1px solid var(--line)}.brm.now{outline:2px solid #E3A83C}.brm .w{font-weight:800}.brm .l{opacity:.45;text-decoration:line-through}
 .prow .pav{width:34px!important;height:34px!important;font-size:15px!important;flex:none}.oth .pav{width:24px!important;height:24px!important}
 #trBody .chips .pav,#statsBody > .chips .pav{width:30px!important;height:30px!important;font-size:14px!important}#trBody .chips .chip,#statsBody > .chips .chip{min-height:44px;padding-left:6px}
+.bulloff{position:fixed;inset:0;z-index:70;background:var(--pbg,var(--bg));overflow:auto}.bo{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}.bohead{display:flex;align-items:center;gap:10px;color:#fff;border-radius:16px;padding:10px 14px;font-size:17px}.bosvg{width:min(86vw,360px);align-self:center;touch-action:manipulation;cursor:pointer}.borows{display:flex;flex-direction:column;gap:6px}
 .apphead{display:flex;align-items:center;gap:14px;padding-top:4px}.wm{margin:0;display:flex;flex-direction:column;line-height:1;color:var(--ink)}.wm1{font-size:12.5px;font-weight:700;margin-left:1px}.wm1 b{font-weight:700;color:#B9822A}@media (prefers-color-scheme:dark){.wm1 b{color:#E3A83C}}.wm2{display:flex;align-items:baseline;font-size:34px;font-weight:600;letter-spacing:-.005em;margin-top:1px}.wmo{width:.63em;height:.63em;align-self:center;margin:0 .02em;transform:translateY(-.1em);color:var(--ink)}.apphead .aic{width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;display:block}.apphead .aic svg{width:100%;height:100%;display:block}.apphead h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.apphead .sub{font-size:13px;color:var(--mut);font-weight:500}
 .quick .qic{position:absolute;right:0;top:0;width:150px;height:150px;pointer-events:none;opacity:.9}.quick .qic svg{width:100%;height:100%;display:block}.quick>*:not(.qic){position:relative}
 </style>
@@ -6607,7 +6608,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 38, APP_DATE = '12.12.2026';
+const APP_VERSION = 39, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -6863,37 +6864,57 @@ renderHome = function () {
   const bo = $('bullOpt');
   if (bo) { const on = !!store.settings.bullOff; bo.innerHTML = store.selected.length > 1 ? `<div class="bopt"><span class="small mut">Wer beginnt?</span><button class="chip ${on ? '' : 'on'}" data-bull="0" aria-pressed="${!on}">Reihenfolge</button><button class="chip ${on ? 'on' : ''}" data-bull="1" aria-pressed="${on}">Ausbullen</button></div>` : ''; bo.onclick = (e) => { const b = e.target.closest('[data-bull]'); if (b) { store.settings.bullOff = b.dataset.bull === '1'; persist(); renderHome(); } }; }
 };
-// =================== BULL-OFF ===================
-const BULL_OPT = [[3, 'Bullseye 50'], [2, 'Bull 25'], [1, 'Nah dran'], [0, 'Daneben']];
+// =================== BULL-OFF (in game view) ===================
+const BULL_Z = [[3, 'Bullseye'], [2, 'Bull'], [0, 'Daneben']];
 const _launchF = launch;
 launch = function (mode, players, force, bulled) {
   if (!store.settings.bullOff || bulled || force || players.length < 2) return _launchF(mode, players, force);
-  const humans = players.filter(id => !(P(id) || {}).bot);
-  if (humans.length < 2) return _launchF(mode, players, force);
-  let pool = players.slice(), res = {}, idx = 0, round = 1;
+  if (players.filter(id => !(P(id) || {}).bot).length < 2) return _launchF(mode, players, force);
+  const m0 = store.settings.muted; store.settings.muted = true;
+  try { _launchF(mode, players, force); } finally { store.settings.muted = m0; }
+  bullOff(mode, players);
+};
+function bullOff(mode, players) {
+  let pool = players.slice(), idx = 0, res = {}, pins = {}, tie = null;
+  const el = document.createElement('div'); el.className = 'bulloff'; document.body.appendChild(el);
+  const done = (w) => { el.remove(); setTint(null); toast(`${P(w).name} beginnt`, P(w).color); const i = players.indexOf(w); _launchF(mode, players.slice(i).concat(players.slice(0, i)), true); };
   const draw = () => {
-    const cur = pool[idx];
-    openSheet(`<div class="top"><b style="font-size:20px">Wer fängt an?</b><button class="ghost-btn" data-bx="rand" style="background:var(--soft)">Zufall</button></div>
-      ${round > 1 ? '<span class="small mut">Gleichstand – nochmal ausbullen.</span>' : '<span class="small mut">Jeder wirft einen Dart aufs Bull. Wer am nächsten dran ist, beginnt.</span>'}
-      ${pool.map(id => `<div class="bullp ${id === cur ? 'cur' : ''}">${av(P(id), 30)}<span style="flex:1">${esc(P(id).name)}</span><b>${res[id] != null ? BULL_OPT.find(o => o[0] === res[id])[1] : id === cur ? 'wirft …' : ''}</b></div>`).join('')}
-      <div class="bgrid2">${BULL_OPT.map(([v, t]) => `<button class="ghost-btn" data-bv="${v}" style="background:var(--soft)">${t}</button>`).join('')}</div>`, (sh) => sh.onclick = (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.bx === 'rand') { const w = pool[Math.floor(Math.random() * pool.length)]; finish(w); return; }
-      if (b.dataset.bv == null) return;
-      res[cur] = Number(b.dataset.bv); idx++;
+    const cur = tie ? null : pool[idx], cp = cur ? P(cur) : null;
+    if (cur) setTint(cur);
+    const pinSvg = Object.entries(pins).map(([id, [x, y]]) => { const q = P(id); return `<g><circle cx="${x}" cy="${y}" r="9" fill="${q.color}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${esc((q.name[0] || '?').toUpperCase())}</text></g>`; }).join('');
+    el.innerHTML = `<div class="bo">
+      <div class="bohead" style="background:${cp ? cp.color : '#2B2522'}">${cp ? av(cp, 36) : ''}<b style="flex:1">${cp ? 'Ausbullen · ' + esc(cp.name) + ' wirft' : 'Wer ist näher dran?'}</b><span>${tie ? '' : (idx + 1) + ' / ' + pool.length}</span></div>
+      <svg viewBox="0 0 200 200" class="bosvg" role="img" aria-label="Bull zum Antippen">
+        <circle cx="100" cy="100" r="97" fill="#EDE6DC"/><text x="100" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#6E625A">daneben</text>
+        <circle cx="100" cy="100" r="64" fill="#2F7D5B" stroke="#1F5A41" stroke-width="2"/><text x="100" y="52" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">BULL 25</text>
+        <circle cx="100" cy="100" r="28" fill="#C8402F" stroke="#8F2A1E" stroke-width="2"/><text x="100" y="105" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">50</text>
+        ${pinSvg}</svg>
+      <div class="borows">${pool.map(id => `<div class="bullp ${id === cur ? 'cur' : ''}">${av(P(id), 30)}<span style="flex:1">${esc(P(id).name)}</span><b>${res[id] != null ? BULL_Z.find(z => z[0] === res[id])[1] : id === cur ? 'wirft …' : ''}</b></div>`).join('')}</div>
+      ${tie ? `<span class="small mut" style="text-align:center">Gleicher Bereich. Schaut auf die Scheibe: Wer steckt näher an der Mitte?</span><div class="bgrid2">${tie.map(id => `<button class="big-btn" data-bw="${id}" style="background:${P(id).color}">${esc(P(id).name)}</button>`).join('')}</div><button class="ghost-btn" data-bre style="background:var(--soft)">Nochmal werfen</button>`
+        : `<span class="small mut" style="text-align:center">Tippe auf den Bereich, in dem der Dart steckt.</span>`}
+      <div class="row" style="justify-content:space-between;gap:8px"><button class="ghost-btn" data-brand style="background:var(--soft)">Zufall</button><button class="ghost-btn" data-bskip style="background:var(--soft)">Überspringen</button></div></div>`;
+    const svg = el.querySelector('svg');
+    if (cur) svg.onclick = (e) => {
+      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 200, y = (e.clientY - r.top) / r.height * 200, d = Math.hypot(x - 100, y - 100);
+      if (d > 99) return;
+      res[cur] = d <= 28 ? 3 : d <= 64 ? 2 : 0; pins[cur] = [Math.round(x), Math.round(y)];
+      try { sfx.dart(res[cur] ? 1 : 0, res[cur] === 3 ? 50 : 25); } catch (er) { }
+      idx++;
       if (idx < pool.length) { draw(); return; }
       const top = Math.max(...pool.map(id => res[id])), lead = pool.filter(id => res[id] === top);
-      if (lead.length === 1) { draw(); setTimeout(() => finish(lead[0]), 650); return; }
-      pool = lead; res = {}; idx = 0; round++; draw();
-    });
+      if (lead.length === 1) { draw(); setTimeout(() => done(lead[0]), 900); return; }
+      tie = lead; draw();
+    };
   };
-  const finish = (w) => {
-    closeSheet(); toast(`${P(w).name} beginnt`, P(w).color);
-    const i = players.indexOf(w), order = players.slice(i).concat(players.slice(0, i));
-    _launchF(mode, order, force);
+  el.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.bw) { done(b.dataset.bw); return; }
+    if (b.hasAttribute('data-bre')) { pool = tie; tie = null; idx = 0; res = {}; for (const k of Object.keys(pins)) if (!pool.includes(k)) delete pins[k]; pins = {}; draw(); return; }
+    if (b.hasAttribute('data-brand')) { done(pool[Math.floor(Math.random() * pool.length)]); return; }
+    if (b.hasAttribute('data-bskip')) { el.remove(); setTint(null); _launchF(mode, players, true); }
   };
   draw();
-};
+}
 
 // =================== PHOTO AVATARS ===================
 function photoOf(p) { return p && p.id && (store.photos || {})[p.id]; }
