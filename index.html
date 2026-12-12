@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 80, APP_DATE = '12.12.2026';
+const APP_VERSION = 81, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7430,7 +7430,7 @@ function openAward(pid, i) {
   const cols = ['#B87333', '#9AA3AD', '#D4A017'];
   openSheet(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:6px"><b style="font-size:22px">${esc(a.name)}</b><span>${AW_WHY[a.k] || esc(a.desc)}</span><span class="small mut">Bisher: ${v}${k ? ' · ' + MEDAL[k - 1] + ' erreicht' : ''}</span></div>
     <div class="awtiers">${a.st.map((n, j) => `<div class="awt ${k > j ? 'ok' : ''}"><span class="awdot" style="background:${k > j ? cols[j] : "transparent"};box-shadow:inset 0 0 0 3px ${cols[j]}"></span><span style="flex:1"><b>${MEDAL[j]}</b><br><span class="small mut">${(AW_UNIT[a.k] || ((x) => x))(n)}</span></span>${k > j ? '<b style="color:#2F7D4F">✓</b>' : ''}</div>`).join('')}</div>
-    <span class="small mut" style="text-align:center">Awards gibt es über die Tages-Challenges auf der Startseite.</span>
+    <span class="small mut" style="text-align:center">${/^(tr_|reflex|cow|bogey|mem|restk)/.test(a.k) ? 'Diesen Award gibt es für deinen Bestwert unter Training.' : 'Awards gibt es über die Tages-Challenges auf der Startseite.'}</span>
     <button class="ghost-btn" data-close style="background:var(--soft)">OK</button>`, (sh) => sh.querySelector('[data-close]').onclick = closeSheet);
 }
 const _renderStatsAW = renderStats;
@@ -8278,6 +8278,21 @@ $('trBack').onclick = (function (orig) { return () => {
   return orig();
 }; })($('trBack').onclick);
 Object.assign(window, { DRILLS, drillSubmit: (v) => drillSubmit(v) });
+// ---- v81: awards for the board drills ----
+[
+  ['c121', 'Checkout-Leiter', 'höchstes Finish im 121 Checkout', [125, 130, 140], (b) => b, (n) => `ein Finish ab ${n} im 121 Checkout`],
+  ['catch40', 'Fänger', 'Bestwert in Catch 40', [60, 90, 120], (b) => b, (n) => `${n} Punkte in Catch 40`],
+  ['g420', 'Doppel-Abbauer', 'abgebaute Punkte im Spiel 420', [220, 320, 420], (b) => 420 - b, (n) => `${n} von 420 abgebaut (Endstand ${420 - n})`],
+  ['jdc', 'JDC-Absolvent', 'Bestwert in der JDC Challenge', [800, 1200, 1600], (b) => b, (n) => `${n} Punkte in der JDC Challenge`],
+  ['a1', 'Gruppierer', 'Bestwert im A1 Drill', [15, 25, 35], (b) => b, (n) => `${n} Erfolge im A1 Drill`],
+  ['priest', 'Triple-Schüler', "Bestwert in Priestley's Triples", [30, 45, 60], (b) => b, (n) => `${n} Punkte in Priestley's Triples`],
+  ['paw', 'Weltreisender', 'Bestwert im RTW Scoring', [60, 90, 120], (b) => b, (n) => `${n} Punkte im RTW Scoring`],
+  ['tgt', 'Zielwasser', 'Bestwert im Target Training', [33, 45, 60], (b) => b, (n) => `${n} Treffer von 99 im Target Training`]
+].forEach(([k, name, desc, st, conv, unit]) => {
+  const ak = 'tr_' + k;
+  CH_AWARDS.push({ k: ak, name, desc, st, val: (s) => { const p = chPidOf(s), d = p && trData(p, k); return d && d.best !== undefined ? Math.max(0, conv(d.best)) : 0; } });
+  AW_UNIT[ak] = unit; AW_WHY[ak] = `Für deinen Bestwert im Board-Training ${DRILLS[k].name}.`; AW_COL[ak] = DRILLS[k].color;
+});
 
 }
 </script>
