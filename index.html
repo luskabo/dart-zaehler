@@ -4912,7 +4912,7 @@ function handle(ev) {
     if (sp && sp !== 'ton') celebrate(sp, sp === 'shanghai' ? segs[0].n : sp === 'wasch' ? 26 : tot, (match.members ? thrower(match) : pid), segs);
     else if (sp === 'ton') tonToast(tot, curColorOf(pid), (match.members ? thrower(match) : pid));
     preSp = sp || 'none';
-    autoTimer = setTimeout(commitNow, 1300); return;
+    autoTimer = setTimeout(commitNow, store.settings.celebrate && ['180', 'tribull', 'shanghai'].includes(sp) ? 2900 : 1300); return;
   }
   const name = P(ev.player).name;
   if (ev.type === 'bust') {
@@ -6632,7 +6632,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 54, APP_DATE = '12.12.2026';
+const APP_VERSION = 55, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
