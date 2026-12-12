@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 74, APP_DATE = '12.12.2026';
+const APP_VERSION = 75, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7933,7 +7933,10 @@ function rxThrow(v) {
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rxm]'); if (!b || !tr || tr.k !== 'reflex') return;
-  store.settings.rxMode = Number(b.dataset.rxm); persist(); clearInterval(tr.tick); startTr('reflex');
+  const m = Number(b.dataset.rxm); if (m === tr.mode) return;
+  const go = () => { store.settings.rxMode = m; persist(); clearInterval(tr.tick); tr.token = 0; startTr('reflex'); };
+  if (tr.round > 1 || tr.live || (tr.thrown && tr.thrown.length)) return trConfirm(`Zu „${m === 1 ? 'Letzter Dart' : 'Ganzer Weg'}“ wechseln?`, 'Das laufende Training wird abgebrochen und neu gestartet.', 'Wechseln und neu starten', go);
+  go();
 });
 (() => {
   const st = document.createElement('style');
@@ -7973,7 +7976,7 @@ TR_COL_OLD.cow = '#2F6F8F';
 TR_ICON_OLD.cow = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="36" r="4"/><circle cx="24" cy="18" r="4"/><circle cx="38" cy="30" r="4"/><path d="M13 33 L21 21 M27 20 L35 28"/></svg>';
 TR_ICON.cow = fSvg(`${fLs(50, 46, 25)}<circle cx="50" cy="46" r="25" fill="${FK}"/><circle cx="50" cy="46" r="20" fill="${FW}"/><path d="M36 56 L48 36 L64 50" fill="none" stroke="${FR}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="56" r="4" fill="${FK}"/><circle cx="48" cy="36" r="4" fill="${FK}"/><circle cx="64" cy="50" r="4.4" fill="${FG}"/>`);
 TR_ICON2.cow = g2Svg(`<circle cx="50" cy="50" r="30" fill="${G2W}"/><circle cx="50" cy="50" r="30" fill="none" stroke="${G2K}" stroke-width="5"/><path d="M34 62 L48 38 L66 54" fill="none" stroke="${G2R}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="62" r="4.5" fill="${G2K}"/><circle cx="48" cy="38" r="4.5" fill="${G2K}"/><circle cx="66" cy="54" r="5" fill="${G2K}"/>`);
-RULES['tr-cow'] = ['Checkout-Wege', 'Den Weg zum Finish planen, wie die Profis.', ['Ein Rest wird vorgegeben, z. B. 121.', 'Tippe deine Darts nacheinander auf der Scheibe, mit „Zurück“ nimmst du einen weg.', 'Danach siehst du, ob dein Weg auscheckt, und den empfohlenen Profi-Weg.'], 'Gezählt werden gültige Wege von 10. Ohne Zeitdruck.', 'Tipp: Mit möglichst wenig Darts auf ein gutes Doppel stellen, z. B. D20, D16 oder D18.'];
+RULES['tr-cow'] = ['Checkout-Wege', 'Den Weg zum Finish planen, wie die Profis.', ['Ein Rest wird vorgegeben, z. B. 121.', 'Tippe deine Darts nacheinander auf der Scheibe, mit „Rückgängig“ nimmst du einen weg.', 'Danach siehst du, ob dein Weg auscheckt, und den empfohlenen Profi-Weg.'], 'Gezählt werden gültige Wege von 10. Ohne Zeitdruck.', 'Tipp: Mit möglichst wenig Darts auf ein gutes Doppel stellen, z. B. D20, D16 oder D18.'];
 const COW = (() => {
   const segs = []; for (let n = 1; n <= 20; n++) segs.push('T' + n, 'S' + n, 'D' + n); segs.push('S25', 'D25');
   const dPref = { D20: 0, D16: 1, D18: 2, D12: 3, D10: 4, D8: 5, D25: 6, D14: 7, D6: 8, D4: 9, D2: 10 };
@@ -8003,7 +8006,7 @@ renderTrain = function () {
   $('trInfo').textContent = `Checkout-Wege · ${esc(P(trPid).name)}`;
   if ($('rxB') && $('trBody').dataset.k === tr.k) return;
   $('trBody').dataset.k = tr.k;
-  $('trBody').innerHTML = `<div class="rxhd"><div class="rxch"><span id="rx0">–</span><span id="rx1">–</span><span id="rx2">–</span></div><div style="text-align:center"><div class="small mut" style="font-weight:700">Plane den Weg für</div><div class="rxrest" id="rxRest">–</div></div><div style="text-align:right;align-self:center"><button class="chip" id="cowUndo">Zurück</button></div></div>
+  $('trBody').innerHTML = `<div class="rxhd"><div class="rxch"><span id="rx0">–</span><span id="rx1">–</span><span id="rx2">–</span></div><div style="text-align:center"><div class="small mut" style="font-weight:700">Plane den Weg für</div><div class="rxrest" id="rxRest">–</div></div><div style="text-align:right;align-self:center"><button class="chip" id="cowUndo">↶ Rückgängig</button></div></div>
     <div class="rxwrap"><svg id="rxB" viewBox="-114 -114 228 228" aria-label="Dartscheibe zum Antippen"></svg><div class="rxbub" id="rxBub" hidden></div></div>
     <div class="cowres" id="cowRes" hidden></div><div class="small mut" style="text-align:center;margin-top:6px" id="rxScore"></div>`;
   rxBoard(cowThrow);
@@ -8044,6 +8047,21 @@ function cowThrow(v) {
 CH_AWARDS.push({ k: 'cow', name: 'Wegekenner', desc: 'Bestwert in Checkout-Wege', st: [6, 8, 10], val: (s) => { const p = chPidOf(s), d = p && trData(p, 'cow'); return d ? d.best || 0 : 0; } });
 AW_UNIT.cow = (n) => `${n} von 10 gültigen Wegen`; AW_WHY.cow = 'Für deinen Bestwert im Kopf-Training Checkout-Wege.'; AW_COL.cow = '#2F6F8F';
 Object.assign(window, { cowThrow: (v) => cowThrow(v) });
+// ---- v75: confirm before leaving / switching a running head-training ----
+function trConfirm(title, text, yes, onYes) {
+  openSheet(`<b style="font-size:20px">${title}</b><span class="small mut">${text}</span><button class="big-btn" data-tc="y">${yes}</button><button class="ghost-btn" data-tc="n" style="background:var(--soft)">Weiter trainieren</button>`, (sh) => sh.onclick = (e) => {
+    const b = e.target.closest('[data-tc]'); if (!b) return; closeSheet(); if (b.dataset.tc === 'y') onYes();
+  });
+}
+const trRunning = () => tr && (tr.k === 'reflex' || tr.k === 'cow') && (tr.round > 1 || (tr.thrown && tr.thrown.length) || tr.live);
+const _trBackOrig = $('trBack').onclick;
+$('trBack').onclick = () => {
+  if (trRunning()) return trConfirm('Training abbrechen?', 'Das Ergebnis dieser Runde wird nicht gespeichert.', 'Abbrechen', () => { clearInterval(tr.tick); tr.token = 0; tr = null; renderTrain(); });
+  if (tr) clearInterval(tr.tick);
+  return _trBackOrig();
+};
+const _renderTrainBk = renderTrain;
+renderTrain = function () { _renderTrainBk(); const b = $('trBack'); if (b) b.textContent = tr && (tr.k === 'reflex' || tr.k === 'cow') ? '‹ Beenden' : '‹ Zurück'; };
 
 }
 </script>
