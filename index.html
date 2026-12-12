@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 69, APP_DATE = '12.12.2026';
+const APP_VERSION = 70, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7825,6 +7825,126 @@ badgeColor = function (id) {
 
 // ---- v67: app logo as share-card motif ----
 const PALLY_MOTIF = `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(35.5 -.5) scale(.67)"><circle cx="50" cy="50" r="30" fill="#2B2522"/><circle cx="50" cy="50" r="26.4" fill="#C8402F"/><circle cx="50" cy="50" r="23.2" fill="#FFF8EC"/><circle cx="50" cy="50" r="15.6" fill="#2F7D4F"/><circle cx="50" cy="50" r="13.4" fill="#FFF8EC"/><circle cx="50" cy="50" r="4.8" fill="#C8402F"/><g transform="translate(51.2 48.8) rotate(-132)"><polygon points="-1.02,-.45 -4.93,-.85 -4.93,.85 -1.02,.45" fill="#3A3633"/><polygon points="-1.02,-.45 -4.93,-.85 -4.93,-.25 -1.02,-.1" fill="#5A5550"/><rect x="-32.3" y="-0.95" width="12.92" height="1.9" rx="0.95" fill="#1E1A18"/><path d="M-5.61,-1.55 L-15.81,-1.95 C-17.17,-1.95 -18.02,-1.1 -19.89,-0.95 L-19.89,0.95 C-18.02,1.1 -17.17,1.95 -15.81,1.95 L-5.61,1.55 Q-4.76,1.55 -4.76,0 Q-4.76,-1.55 -5.61,-1.55 Z" fill="#E3A83C"/><path d="M-5.95,-0.698 L-15.725,-0.877 Q-17.34,-0.78 -18.36,-0.38" stroke="#F6D58A" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M-29.75,0 L-35.7,-6.3 L-40.8,-6.93 L-39.95,0 Z" fill="#C8402F"/><path d="M-29.75,0 L-35.7,4.2 L-40.8,4.62 L-39.95,0 Z" fill="#9E2F22"/><path d="M-30.175,0 L-35.7,-4.4 L-40.8,-4.76 L-39.95,0 Z" fill="#E5574A"/><path d="M-30.175,0 L-39.95,0" stroke="#7E2419" stroke-width=".5"/></g></g></svg>`;
+// ---- v70: training "Checkout-Reflex" ----
+TRAININGS.push({ k: 'reflex', name: 'Checkout-Reflex', desc: 'Rest merken, schnell das Finish tippen', color: '#7A4E9A', icon: '⏱' });
+TR_COL_OLD.reflex = '#7A4E9A';
+TR_ICON_OLD.reflex = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="27" r="15"/><path d="M24 27 L24 18 M20 7 H28 M24 7 V12 M36 14 l2.5 -2.5"/></svg>';
+TR_ICON.reflex = fSvg(`${fLs(50, 46, 25)}<circle cx="50" cy="46" r="25" fill="${FK}"/><circle cx="50" cy="46" r="20" fill="${FW}"/><rect x="45" y="13" width="10" height="7" rx="2" fill="${FK}"/><path d="M50 46 L50 31" stroke="${FR}" stroke-width="3.4" stroke-linecap="round"/><path d="M50 46 L60 52" stroke="${FK}" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="46" r="3" fill="${FK}"/>`);
+TR_ICON2.reflex = g2Svg(`<circle cx="50" cy="54" r="30" fill="${G2W}"/><circle cx="50" cy="54" r="30" fill="none" stroke="${G2K}" stroke-width="5"/><rect x="44" y="14" width="12" height="9" fill="${G2K}"/>${g2L('M50 54 V34', G2R, 4)}${g2L('M50 54 L63 62', G2K, 3.5)}`);
+RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und so schnell wie möglich das Finish tippen.', ['Letzter Dart: Zwei Darts sind schon geworfen, du tippst das Doppel, mit dem du auscheckst.', 'Ganzer Weg: Du tippst alle Darts bis zum Checkout selbst.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
+const _bestTextRx = bestText;
+bestText = function (k, b) { if (k === 'reflex') return b ? `Bestwert ${b.best} Punkte` : 'noch kein Ergebnis'; return _bestTextRx(k, b); };
+const _startTrRx = startTr;
+startTr = function (k) {
+  if (k !== 'reflex') return _startTrRx(k);
+  trUndo = []; tr = { k, mode: store.settings.rxMode || 1, round: 0, pts: 0, hits: 0, sum: 0, token: Math.random() }; audio(); renderTrain(); rxNext();
+};
+const _renderTrainRx = renderTrain;
+renderTrain = function () {
+  if (!tr || tr.k !== 'reflex') return _renderTrainRx();
+  $('tabs').hidden = true; $('train').querySelector('.mbar').hidden = false; setTint(trPid);
+  $('trInfo').textContent = `Checkout-Reflex · ${esc(P(trPid).name)}`;
+  if ($('rxB')) return;
+  $('trBody').innerHTML = `<div class="seg">${[[1, 'Letzter Dart'], [2, 'Ganzer Weg']].map(([m, l]) => `<button data-rxm="${m}" aria-pressed="${tr.mode === m}">${l}</button>`).join('')}</div>
+    <div class="rxhd"><div class="rxch"><span id="rx0">–</span><span id="rx1">–</span><span id="rx2">–</span></div><div style="text-align:center"><div class="small mut" style="font-weight:700">Rest</div><div class="rxrest" id="rxRest">–</div></div><div class="rxtm small mut" id="rxClk">0,0 s</div></div>
+    <div class="rxwrap"><svg id="rxB" viewBox="-114 -114 228 228" aria-label="Dartscheibe zum Antippen"></svg><div class="rxcd" id="rxCd"><span>Rest</span><b id="rxCdn">–</b><span id="rxCdt">Start in 3</span></div><div class="rxbub" id="rxBub" hidden></div></div>
+    <div class="rxmsg" id="rxMsg"></div><div class="small mut" style="text-align:center" id="rxScore"></div>`;
+  rxBoard();
+};
+const RX = { N: [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], R: { bull: 8, ob: 16, ti: 54, to: 66, di: 86, do: 100 } };
+const rxPt = (r, a) => [r * Math.sin(a), -r * Math.cos(a)];
+const rxArc = (r1, r2, a1, a2) => { const [x1, y1] = rxPt(r2, a1), [x2, y2] = rxPt(r2, a2), [x3, y3] = rxPt(r1, a2), [x4, y4] = rxPt(r1, a1); return `M${x1.toFixed(2)},${y1.toFixed(2)} A${r2},${r2} 0 0 1 ${x2.toFixed(2)},${y2.toFixed(2)} L${x3.toFixed(2)},${y3.toFixed(2)} A${r1},${r1} 0 0 0 ${x4.toFixed(2)},${y4.toFixed(2)} Z`; };
+const rxVal = (v) => ({ S: 1, D: 2, T: 3 }[v[0]]) * (+v.slice(1)), rxName = (v) => v === 'D25' ? 'Bull' : v === 'S25' ? '25' : v;
+function rxBoard() {
+  const R = RX.R; let h = '<circle r="114" fill="#2B2522"/>';
+  RX.N.forEach((n, i) => {
+    const a1 = (i * 18 - 9) * Math.PI / 180, a2 = (i * 18 + 9) * Math.PI / 180, dk = i % 2 === 0, S = dk ? '#2B2522' : '#F3E9D6', C = dk ? '#C8402F' : '#2F7D4F';
+    h += `<path d="${rxArc(R.ob, R.ti, a1, a2)}" fill="${S}" data-v="S${n}"/><path d="${rxArc(R.ti, R.to, a1, a2)}" fill="${C}" data-v="T${n}"/><path d="${rxArc(R.to, R.di, a1, a2)}" fill="${S}" data-v="S${n}"/><path d="${rxArc(R.di, R.do, a1, a2)}" fill="${C}" data-v="D${n}"/>`;
+    const [x, y] = rxPt(107.5, i * 18 * Math.PI / 180); h += `<text x="${x.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F6F1E8" pointer-events="none">${n}</text>`;
+  });
+  h += `<circle r="${R.ob}" fill="#2F7D4F" data-v="S25"/><circle r="${R.bull}" fill="#C8402F" data-v="D25"/><g id="rxPins" pointer-events="none"></g><path id="rxHi" d="" fill="rgba(255,255,255,.45)" stroke="#fff" stroke-width="1.5" pointer-events="none"/>`;
+  const svg = $('rxB'); svg.innerHTML = h;
+  let cur = null;
+  const segAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.dataset && el.dataset.v && svg.contains(el) ? el : null; };
+  const show = (e) => {
+    const el = segAt(e); cur = el ? el.dataset.v : null;
+    $('rxHi').setAttribute('d', el && el.tagName === 'path' ? el.getAttribute('d') : el ? `M0,0 m-${el.getAttribute('r')},0 a${el.getAttribute('r')},${el.getAttribute('r')} 0 1 0 ${2 * el.getAttribute('r')},0 a${el.getAttribute('r')},${el.getAttribute('r')} 0 1 0 -${2 * el.getAttribute('r')},0` : '');
+    const bub = $('rxBub'), wr = svg.parentElement.getBoundingClientRect();
+    if (cur) { bub.hidden = false; bub.textContent = rxName(cur); bub.style.left = Math.max(44, Math.min(wr.width - 44, e.clientX - wr.left)) + 'px'; bub.style.top = (e.clientY - wr.top - 70) + 'px'; } else bub.hidden = true;
+  };
+  svg.onpointerdown = (e) => { if (!tr || !tr.live) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (er) { } show(e); };
+  svg.onpointermove = (e) => { if (!tr || !tr.live || !e.buttons && e.pointerType === 'mouse') return; show(e); };
+  svg.onpointerup = () => { $('rxBub').hidden = true; $('rxHi').setAttribute('d', ''); if (cur && tr && tr.live) rxThrow(cur); cur = null; };
+  svg.onpointercancel = () => { $('rxBub').hidden = true; $('rxHi').setAttribute('d', ''); cur = null; };
+}
+function rxPin(v, col) {
+  const n = +v.slice(1), m = v[0]; let p;
+  if (n === 25) p = m === 'D' ? [0, 0] : [0, -12];
+  else { const i = RX.N.indexOf(n), a = i * 18 * Math.PI / 180 + (Math.random() - .5) * .2, r = m === 'T' ? 60 : m === 'D' ? 93 : (Math.random() < .5 ? 35 : 76); p = rxPt(r, a); }
+  const g = $('rxPins'); if (g) g.insertAdjacentHTML('beforeend', `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="${col || '#E3A83C'}" stroke="#fff" stroke-width="1.6"/>`);
+}
+function rxChips() { [0, 1, 2].forEach(i => { const el = $('rx' + i); if (el) { el.textContent = tr.thrown[i] ? rxName(tr.thrown[i]) : '–'; el.className = tr.thrown[i] ? 'on' : ''; } }); }
+function rxSet(id, t) { const el = $(id); if (el) el.textContent = t; }
+function rxNext() {
+  if (!tr || tr.k !== 'reflex') return;
+  clearInterval(tr.tick); tr.live = false;
+  if (tr.round >= 10) return trFinish(`<b>${tr.pts} Punkte</b> · ${tr.hits} von 10 richtig${tr.hits ? ` · Ø ${String(Math.round(tr.sum / tr.hits * 100) / 100).replace('.', ',')} s` : ''}`, tr.pts, (a, b) => a > b);
+  tr.round++; tr.thrown = []; const tok = tr.token;
+  const g = $('rxPins'); if (g) g.innerHTML = ''; rxChips(); rxSet('rxClk', '0,0 s'); rxSet('rxScore', `Runde ${tr.round} / 10 · ${tr.pts} Punkte`);
+  const later = (ms, fn) => setTimeout(() => { if (tr && tr.k === 'reflex' && tr.token === tok) fn(); }, ms);
+  const countdown = (start, cb) => { const cd = $('rxCd'); cd.style.display = 'flex'; rxSet('rxCdn', start); let n = 3; rxSet('rxCdt', 'Start in 3'); const step = () => { n--; if (n > 0) { rxSet('rxCdt', 'Start in ' + n); later(800, step); } else { cd.style.display = 'none'; cb(); } }; later(800, step); };
+  const clock = () => { tr.live = true; tr.t0 = performance.now(); tr.tick = setInterval(() => rxSet('rxClk', (Math.round((performance.now() - tr.t0) / 100) / 10).toFixed(1).replace('.', ',') + ' s'), 100); };
+  if (tr.mode === 1) {
+    const fin = [...Array(20).keys()].map(x => 2 * (x + 1)).concat([50]), target = fin[Math.floor(Math.random() * fin.length)];
+    const opts = ['T20', 'T19', 'T18', 'S20', 'S19', 'S5', 'S1', 'T17', 'S18', 'S12', 'S16', 'T15']; let d1, d2, start;
+    do { d1 = opts[Math.floor(Math.random() * opts.length)]; d2 = opts[Math.floor(Math.random() * opts.length)]; start = target + rxVal(d1) + rxVal(d2); } while (start > 170);
+    tr.rest = start; rxSet('rxRest', start); rxSet('rxMsg', 'Merk dir den Rest …');
+    countdown(start, () => {
+      rxSet('rxMsg', '');
+      later(450, () => { tr.thrown.push(d1); rxPin(d1, '#8A929C'); tr.rest -= rxVal(d1); rxSet('rxRest', tr.rest); rxChips(); sfx.dart(d1[0] === 'T' ? 3 : 1, +d1.slice(1)); });
+      later(1150, () => { tr.thrown.push(d2); rxPin(d2, '#8A929C'); tr.rest -= rxVal(d2); rxSet('rxRest', tr.rest); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); rxSet('rxMsg', 'Checke aus!'); clock(); });
+    });
+  } else {
+    const pool = [121, 100, 96, 81, 170, 110, 64, 141, 76, 57, 132, 90, 40, 61, 107, 98, 115, 72, 87, 160];
+    tr.rest = pool[Math.floor(Math.random() * pool.length)]; rxSet('rxRest', tr.rest); rxSet('rxMsg', 'Spiel den ganzen Weg');
+    countdown(tr.rest, () => { rxSet('rxMsg', 'Los!'); clock(); });
+  }
+}
+function rxThrow(v) {
+  const t = (performance.now() - tr.t0) / 1000, m = v[0], n = +v.slice(1), tok = tr.token;
+  const later = (ms, fn) => setTimeout(() => { if (tr && tr.k === 'reflex' && tr.token === tok) fn(); }, ms);
+  try { sfx.dart(m === 'T' ? 3 : m === 'D' ? 2 : 1, n); } catch (e) { }
+  tr.thrown.push(v); rxChips();
+  const win = (pts) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += pts; rxPin(v); sfx.ton(); rxSet('rxMsg', `${rxName(v)} – richtig! ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(1500, rxNext); };
+  const fail = (txt) => { tr.live = false; clearInterval(tr.tick); rxPin(v, '#C8402F'); sfx.bust(); rxSet('rxMsg', txt); later(1700, rxNext); };
+  if (tr.mode === 1) {
+    if (m === 'D' && rxVal(v) === tr.rest) return win(Math.max(20, Math.round(100 - Math.max(0, t - .6) * 30)));
+    return fail(`${rxName(v)} war's nicht. Richtig: ${tr.rest === 50 ? 'Bull' : tr.rest <= 40 && tr.rest % 2 === 0 ? 'D' + tr.rest / 2 : 'kein Finish'}`);
+  }
+  tr.rest -= rxVal(v); rxSet('rxRest', tr.rest);
+  if (tr.rest === 0 && m === 'D') return win(Math.max(20, Math.round(100 - Math.max(0, t - 2) * 18)));
+  if (tr.rest <= 1) return fail('Bust!');
+  if (tr.thrown.length >= 3) return fail(`Nicht ausgecheckt. Rest ${tr.rest}.`);
+  rxPin(v);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rxm]'); if (!b || !tr || tr.k !== 'reflex') return;
+  store.settings.rxMode = Number(b.dataset.rxm); persist(); clearInterval(tr.tick); startTr('reflex');
+});
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `.rxhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin:2px 0 4px}
+.rxrest{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rxch{display:flex;gap:4px;align-self:center}.rxch span{min-width:34px;text-align:center;padding:4px 6px;border-radius:8px;background:var(--soft);font-weight:700;font-size:13px;color:var(--mut)}.rxch span.on{color:var(--ink)}
+.rxtm{text-align:right;align-self:center;font-variant-numeric:tabular-nums}
+.rxwrap{position:relative;margin:0 -12px;touch-action:none;user-select:none;-webkit-user-select:none}
+#rxB{display:block;width:100%;height:auto}
+.rxcd{position:absolute;inset:3%;display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:rgba(43,37,34,.82);color:#F6F1E8;pointer-events:none;font-weight:700;font-size:14px}.rxcd b{font-size:84px;line-height:1;font-weight:800}
+.rxbub{position:absolute;transform:translate(-50%,-50%);background:#2B2522;color:#F6F1E8;font-weight:800;font-size:22px;padding:6px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.3);pointer-events:none}
+.rxmsg{text-align:center;font-weight:700;min-height:22px;margin-top:6px}`;
+  document.head.appendChild(st);
+})();
+Object.assign(window, { startTr: (k) => startTr(k), getTr2: () => tr, rxThrow: (v) => rxThrow(v) });
 
 }
 </script>
