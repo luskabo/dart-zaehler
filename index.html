@@ -6649,7 +6649,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 64, APP_DATE = '12.12.2026';
+const APP_VERSION = 65, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7770,7 +7770,7 @@ medal = function (b, ok, size) {
   const p = ok ? 1 : (b.goal > 1 && b.cur > 0 ? Math.min(1, b.cur / b.goal) : 0), fs = Math.round(size * (b.icon.length > 3 ? .2 : .27));
   const cx = h - sh / 2, cy = h - sh / 2, txt = (fill, t) => `<text x="${cx}" y="${cy + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${fill}" font-family="inherit">${esc(t)}</text>`;
   let body;
-  if (ok) body = `<circle cx="${cx + sh}" cy="${cy + sh * 1.3}" r="${R}" fill="rgba(43,37,34,.18)"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="${c}"/><circle cx="${cx}" cy="${cy}" r="${R - size * .045}" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="${R - size * .095}" fill="${c}"/>${txt('#fff', b.icon)}`;
+  if (ok) body = `<circle cx="${cx + sh}" cy="${cy + sh * 1.3}" r="${R}" fill="rgba(43,37,34,.18)"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="${c}"/><circle cx="${cx}" cy="${cy}" r="${R - size * .045}" fill="var(--card)"/><circle cx="${cx}" cy="${cy}" r="${R - size * .095}" fill="${c}"/>${txt('#fff', b.icon)}`;
   else if (p) { const w = size * .085, r = R - w / 2, C = 2 * Math.PI * r; body = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="color-mix(in srgb, var(--ink) 9%, transparent)" stroke-width="${w}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="${R - w - size * .03}" fill="var(--soft)"/>${txt('var(--mut)', b.icon)}`; }
   else body = `<circle cx="${cx}" cy="${cy}" r="${R - 1}" fill="var(--soft)" stroke="color-mix(in srgb, var(--ink) 18%, transparent)" stroke-width="1.6" stroke-dasharray="3.5 3"/>${txt('color-mix(in srgb, var(--ink) 30%, transparent)', '?')}`;
   return `<svg class="medal2" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${body}</svg>`;
@@ -7808,6 +7808,18 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-nf
   document.head.appendChild(st);
 })();
 Object.assign(window, { medal: (...a) => medal(...a), badgeCard: (f) => badgeCard(f), placeNewRow });
+// ---- v65: badge colours: slightly pastel, ordered as a rainbow through each category ----
+const BADGE_RAMP = ['#E4572E', '#F17A3B', '#F3A712', '#D4A017', '#2FBF71', '#3DB2A0', '#17A2B8', '#2E86DE', '#5C6BC0', '#8E44AD', '#E84393'];
+const _pastel = (h, p) => { const n = parseInt(h.slice(1), 16), f = (x) => Math.round(x + (255 - x) * p).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f(n >> 8 & 255) + f(n & 255); };
+let _bcMap = null;
+badgeColor = function (id) {
+  if (!_bcMap) {
+    _bcMap = {}; const ids = BADGES.map(x => x[0]), used = new Set();
+    for (const [, f] of BADGE_CATS) { const l = ids.filter(i => !used.has(i) && f(i)); l.forEach((i, k) => { used.add(i); _bcMap[i] = _pastel(BADGE_RAMP[l.length < 2 ? 0 : Math.round(k / (l.length - 1) * (BADGE_RAMP.length - 1))], .15); }); }
+    ids.filter(i => !used.has(i)).forEach((i, k) => { _bcMap[i] = _pastel(BADGE_RAMP[k % BADGE_RAMP.length], .15); });
+  }
+  return _bcMap[id] || _pastel(BADGE_RAMP[0], .15);
+};
 
 }
 </script>
