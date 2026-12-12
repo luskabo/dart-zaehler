@@ -6649,7 +6649,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 58, APP_DATE = '12.12.2026';
+const APP_VERSION = 59, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7643,7 +7643,7 @@ function bdAnim(el, fr, D, live) {
 // kinds: Liste der Treffer (50 = Bullseye, 25 = Single Bull) in Wurfreihenfolge; pool: mögliche Effekte, einer wird gezogen
 function bullDarts(kinds, pool) {
   const host = fxHost(); if (!host) return null;
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return boardFx(`<div class="cmed"><div class="t">${kinds.length === 2 ? 'DOUBLE BULL' : '3 × BULL'}</div></div>`, '', 1900);
   const fx = pool[Math.floor(Math.random() * pool.length)];
   const hb = host.getBoundingClientRect(), b1 = host.querySelector('[data-bull="1"]'), b2 = host.querySelector('[data-bull="2"]');
   let cx, cy, r25, r50;
