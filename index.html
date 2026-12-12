@@ -4912,7 +4912,7 @@ function handle(ev) {
     if (sp && sp !== 'ton') celebrate(sp, sp === 'shanghai' ? segs[0].n : sp === 'wasch' ? 26 : tot, (match.members ? thrower(match) : pid), segs);
     else if (sp === 'ton') tonToast(tot, curColorOf(pid), (match.members ? thrower(match) : pid));
     preSp = sp || 'none';
-    autoTimer = setTimeout(commitNow, store.settings.celebrate && ['180', 'tribull', 'shanghai'].includes(sp) ? 2900 : 1300); return;
+    autoTimer = setTimeout(commitNow, store.settings.celebrate && (sp === '180' || (['tribull', 'shanghai'].includes(sp) && celLevel() !== 'low')) ? 2900 : 1300); return;
   }
   const name = P(ev.player).name;
   if (ev.type === 'bust') {
@@ -6649,7 +6649,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 56, APP_DATE = '12.12.2026';
+const APP_VERSION = 57, APP_DATE = '12.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7637,6 +7637,39 @@ finishMatch = function (abandon) {
   return r;
 };
 Object.assign(window, { badgeCard: (f) => badgeCard(f), legSpecial, visitRecord, smallToast, bannerFx, celebrate: (...a) => celebrate(...a), finishMatch: (a) => finishMatch(a) });
+// ---- v57: celebration level (Aus / Dezent / Normal / Party) ----
+function celLevel() { return !store.settings.celebrate ? 'off' : (store.settings.celebLevel || 'normal'); }
+const CEL_LOW = new Set(['180', 'nine', 'bigfish', 'high']);
+const _celebrateL = celebrate;
+celebrate = function (kind, val, pid, info) {
+  const L = celLevel();
+  if (L === 'low' && !CEL_LOW.has(kind)) return;
+  if (kind === 'ton40' && L === 'normal' && val < 160) { toast(`${val}! Stark.`, P(pid || (match ? lastPlayer() : null))?.color || '#534AB7'); return; }
+  return _celebrateL(kind, val, pid, info);
+};
+const _tonToastL = tonToast;
+tonToast = function (total, color, pid) { if (celLevel() === 'low') return; return _tonToastL(total, color, pid); };
+const _smallToastL = smallToast;
+smallToast = function (icon, text, quiet) { const L = celLevel(); if (L === 'low' || (icon === 'flame' && L !== 'party')) return; return _smallToastL(icon, text, quiet); };
+const _winFxL = winFx;
+winFx = function (kind, pid, skipSound) {
+  if (celLevel() === 'low' && kind !== 'match') { if (!store.settings.muted && !skipSound) playParts([kind === 'set' ? 'JINGLE_SET' : 'JINGLE_LEG']); return; }
+  return _winFxL(kind, pid, skipSound);
+};
+const _renderHomeCL = renderHome;
+renderHome = function () {
+  _renderHomeCL();
+  const b = document.querySelector('#settings [data-tg="celebrate"]'); if (!b) return;
+  const L = celLevel(), info = { off: 'Keine Feiern, nur Töne und Caller.', low: 'Nur das Seltene: 180, 9-Darter, Big Fish, High Finish und Match-Sieg.', normal: 'Die meisten Highlights mit Animation, ohne Kleinkram.', party: 'Alles, auch Serien und TON-40 ab 140. Schaltet den Jingle bei Spielerwechsel ein.' }[L];
+  b.outerHTML = `<div class="tg" id="celRow" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Feiern</span><div class="seg">${[['off', 'Aus'], ['low', 'Dezent'], ['normal', 'Normal'], ['party', 'Party']].map(([v, l]) => `<button data-cel="${v}" aria-pressed="${L === v}">${l}</button>`).join('')}</div><span class="small mut" style="font-weight:500">${info}</span></div>`;
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cel]'); if (!b) return;
+  const v = b.dataset.cel, s = store.settings;
+  if (v === 'off') s.celebrate = false; else { s.celebrate = true; s.celebLevel = v; if (v === 'party') s.turnJingle = true; }
+  saveLocal(); renderHome();
+});
+Object.assign(window, { celLevel, winFx: (...a) => winFx(...a), tonToast: (...a) => tonToast(...a) });
 
 }
 </script>
