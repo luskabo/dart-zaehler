@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 97, APP_DATE = '13.12.2026';
+const APP_VERSION = 98, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7889,16 +7889,13 @@ const rxTrail = (x0, y0, x2, y2, t) => { const cx = (x0 + x2) / 2, cy = Math.min
   for (let i = 0; i <= 30; i++) { const s = i / 30 * t, [x, y] = P(s), [xa, ya] = P(Math.min(1, s + .01)), dx = xa - x, dy = ya - y, l = Math.hypot(dx, dy) || 1, w = (1 - s) * 9 + .4; A.push([x - dy / l * w, y + dx / l * w]); B.unshift([x + dy / l * w, y - dx / l * w]); }
   return 'M' + A.concat(B).map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L') + 'Z'; };
 // v94: aim dot flashes, then a tapered flat arc flies in from the left
-function rxFly(aim, hit, col, done) {
+function rxFly(aim, hit, col, done) { // v98: no aim dot – the arc ends exactly where the dart lands
   const g = $('rxPins'); if (!g) return done && done(); const tok = tr && tr.token, NS = 'http://www.w3.org/2000/svg';
-  const ok = () => tr && tr.k === 'reflex' && tr.token === tok;
-  const [ax, ay] = rxAimPt(aim), hp = rxHitPt(hit);
-  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', ax); dot.setAttribute('cy', ay); dot.setAttribute('fill', '#fff'); g.appendChild(dot);
+  const ok = () => tr && tr.k === 'reflex' && tr.token === tok, hp = rxHitPt(hit);
   const tr0 = document.createElementNS(NS, 'path'); tr0.setAttribute('fill', 'rgba(255,255,255,.85)'); g.appendChild(tr0);
-  let i = 0; const pulse = () => { if (!ok()) return dot.remove(), tr0.remove(); if (i <= 12) { dot.setAttribute('r', 3 + Math.sin(i / 12 * Math.PI) * 4); i++; return setTimeout(pulse, 25); } dot.setAttribute('r', 3); setTimeout(fly, 250); };
-  let j = 1; const fly = () => { if (!ok()) return dot.remove(), tr0.remove(); tr0.setAttribute('d', rxTrail(-118, 112, hp[0], hp[1], j / 18)); if (j++ < 18) return setTimeout(fly, 18); rxPin(hit, col, hp); done && done(); fade(10); };
-  const fade = (k) => { dot.setAttribute('opacity', k / 10); tr0.setAttribute('opacity', k / 10); if (k > 0) setTimeout(() => fade(k - 1), 30); else { dot.remove(); tr0.remove(); } };
-  pulse();
+  const fade = (k) => { tr0.setAttribute('opacity', k / 10); if (k > 0) setTimeout(() => fade(k - 1), 30); else tr0.remove(); };
+  let j = 1; const fly = () => { if (!ok()) return tr0.remove(); tr0.setAttribute('d', rxTrail(-118, 112, hp[0], hp[1], j / 18)); if (j++ < 18) return setTimeout(fly, 18); rxPin(hit, col, hp); done && done(); fade(10); };
+  fly();
 }
 function rxHitPt(v) {
   const n = +v.slice(1), m = v[0]; if (n === 25) return m === 'D' ? [0, 0] : [0, -12];
