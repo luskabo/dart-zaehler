@@ -5831,7 +5831,7 @@ const TRAININGS = [
   { k: 'atc', name: 'Around the Clock', desc: '1 bis 20 und Bull der Reihe nach', color: '#3E7F99', icon: '1–20' },
   { k: 'dbl', name: 'Doppel-Training', desc: 'Alle Doppel von D1 bis Bullseye', color: '#4F8F7A', icon: 'D' },
   { k: 'bob', name: "Bob's 27", desc: 'Doppel mit Punkten. Start bei 27, nicht unter 0', color: '#C8603E', icon: '27' },
-  { k: 'rest', name: 'Rest rechnen', desc: 'Rest minus Aufnahme im Kopf, 10 Aufgaben', color: '#4F6D8F', icon: '−' }
+  { k: 'rest', name: 'Rest rechnen', desc: 'Rest im Kopf', color: '#4F6D8F', icon: '−' }
 ];
 const TR_ICON = {
   atc: ILL.atc,
@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 89, APP_DATE = '13.12.2026';
+const APP_VERSION = 90, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7972,7 +7972,7 @@ AW_UNIT.reflex = (n) => `${n} Punkte im Checkout-Reflex`;
 AW_WHY.reflex = 'Für deinen Bestwert im Kopf-Training Checkout-Reflex: schnell und richtig auschecken.';
 if (typeof AW_COL === 'object') AW_COL.reflex = '#7A4E9A';
 // ---- v72: training "Checkout-Wege" ----
-TRAININGS.push({ k: 'cow', name: 'Checkout-Wege', desc: 'Den besten Finish-Weg planen', color: '#2F6F8F', icon: 'CO' });
+TRAININGS.push({ k: 'cow', name: 'Checkout-Wege', desc: 'Besten Weg planen', color: '#2F6F8F', icon: 'CO' });
 TR_COL_OLD.cow = '#2F6F8F';
 TR_ICON_OLD.cow = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="36" r="4"/><circle cx="24" cy="18" r="4"/><circle cx="38" cy="30" r="4"/><path d="M13 33 L21 21 M27 20 L35 28"/></svg>';
 TR_ICON.cow = fSvg(`${fLs(50, 46, 25)}<circle cx="50" cy="46" r="25" fill="${FK}"/><circle cx="50" cy="46" r="20" fill="${FW}"/><path d="M36 56 L48 36 L64 50" fill="none" stroke="${FR}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="56" r="4" fill="${FK}"/><circle cx="48" cy="36" r="4" fill="${FK}"/><circle cx="64" cy="50" r="4.4" fill="${FG}"/>`);
@@ -8066,8 +8066,8 @@ renderTrain = function () { _renderTrainBk(); const b = $('trBack'); if (b) b.te
 // ---- v77: "Bogey oder nicht" + "Doppel-Gedächtnis" ----
 const KOPF = new Set(['reflex', 'cow', 'bogey', 'mem']);
 const BOGEYS = new Set([169, 168, 166, 165, 163, 162, 159]);
-TRAININGS.push({ k: 'bogey', name: 'Bogey oder nicht', desc: 'Finish möglich? Schnell entscheiden', color: '#8F5A2F', icon: '?' });
-TRAININGS.push({ k: 'mem', name: 'Doppel-Gedächtnis', desc: 'Doppel ohne Zahlen finden', color: '#2F7D6A', icon: 'D' });
+TRAININGS.push({ k: 'bogey', name: 'Bogey oder nicht', desc: 'Finish möglich?', color: '#8F5A2F', icon: '?' });
+TRAININGS.push({ k: 'mem', name: 'Doppel-Gedächtnis', desc: 'Doppel blind finden', color: '#2F7D6A', icon: 'D' });
 TR_COL_OLD.bogey = '#8F5A2F'; TR_COL_OLD.mem = '#2F7D6A';
 TR_ICON_OLD.bogey = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="8" y="10" width="32" height="22" rx="4"/><path d="M16 40 L24 32 L32 40"/></svg>';
 TR_ICON_OLD.mem = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="12"/><path d="M24 7 A17 17 0 0 1 36 12 L32.5 15.5 A12 12 0 0 0 24 12 Z" fill="#fff"/></svg>';
@@ -8195,13 +8195,13 @@ const DRILLS = {
       else { const h = v.filter(Boolean).length; t.pts += 50 * h; t.dh += h; }
       t.n++; return t.n >= 19; },
     score: (t) => `${t.pts} Punkte · ${t.sh} Shanghai · ${t.dh} Doppel`, best: (t) => t.pts, bestTxt: (b) => `Bestwert ${b} Punkte` },
-  a1: { name: 'A1 Drill', desc: 'Singles 20 bis 13 und Bull, 2 von 3', color: '#2F5E7A', lab: 'A1', sz: 22, better: 'high',
-    rules: ['A1 Drill', 'Gruppieren auf die großen Singles, nach George Silberzahn.', ['Ziele: die großen Single-Felder 20 bis 13, dann Bull.', 'Pro Aufnahme zählt ein Erfolg, wenn mindestens 2 von 3 Darts im Ziel sind.', 'Pro Ziel bis zu 5 Erfolge. Ein Fehlversuch: weiter zum nächsten Ziel.'], 'Bestwert sind die Erfolge, höchstens 45.', 'Tipp: Der erste Dart ist der wichtigste, die anderen gruppieren sich daran.'],
+  a1: { name: 'A1 Drill', desc: 'Singles 20 bis 13 und Bull', color: '#2F5E7A', lab: 'A1', sz: 22, better: 'high',
+    rules: ['A1 Drill', 'Gruppieren auf die großen Singles, nach George Silberzahn.', ['Ziele: die großen Single-Felder 20 bis 13, dann Bull.', 'Pro Aufnahme: 3 Darts im Ziel +2, 2 Darts +1, sonst 0.', 'Mit mindestens 2 Treffern bleibst du auf dem Ziel, höchstens 5 Aufnahmen pro Ziel. Sonst geht es zum nächsten Ziel.'], 'Bestwert sind die Punkte, höchstens 90.', 'Tipp: Der erste Dart ist der wichtigste, die anderen gruppieren sich daran.'],
     T: [20, 19, 18, 17, 16, 15, 14, 13, 25],
     init: (t) => { t.n = 0; t.ok = 0; t.cnt = 0; },
-    cur: (t) => { const g = DRILLS.a1.T[t.n]; return { top: `Ziel ${t.n + 1} von 9 · ${t.ok} Erfolge`, big: g === 25 ? 'Bull' : String(g), sub: `Erfolg ${t.cnt + 1} von 5 · Wie viele Darts im Ziel?`, input: { type: 'hits', max: 3 } }; },
-    apply: (t, v) => { if (v >= 2) { t.ok++; t.cnt++; if (t.cnt >= 5) { t.n++; t.cnt = 0; } } else { t.n++; t.cnt = 0; } return t.n >= 9; },
-    score: (t) => `${t.ok} von 45 Erfolgen`, best: (t) => t.ok, bestTxt: (b) => `Bestwert ${b}/45` },
+    cur: (t) => { const g = DRILLS.a1.T[t.n]; return { top: `Ziel ${t.n + 1} von 9 · ${t.ok} Punkte`, big: g === 25 ? 'Bull' : String(g), sub: `Aufnahme ${t.cnt + 1} von 5 · Wie viele Darts im Ziel?`, input: { type: 'hits', max: 3 } }; },
+    apply: (t, v) => { if (v >= 2) { t.ok += v - 1; t.cnt++; if (t.cnt >= 5) { t.n++; t.cnt = 0; } } else { t.n++; t.cnt = 0; } return t.n >= 9; },
+    score: (t) => `${t.ok} von 90 Punkten`, best: (t) => t.ok, bestTxt: (b) => `Bestwert ${b}/90` },
   priest: { name: "Priestley's Triples", desc: 'Triple 10 bis 20, je 3 Darts', color: '#8F3F2F', lab: 'T', sz: 26, better: 'high',
     rules: ["Priestley's Triples", 'Triple-Training von Dennis Priestley.', ['Ziele: Triple 10 bis Triple 20, je 3 Darts.', 'Triple = 3 Punkte, Single derselben Zahl = 1 Punkt.'], 'Bestwert sind die Punkte, höchstens 99.', 'Tipp: Ruhig bleiben, auch die kleinen Triples zählen gleich viel.'],
     init: (t) => { t.n = 0; t.pts = 0; t.tr = 0; },
@@ -8285,7 +8285,7 @@ Object.assign(window, { DRILLS, coMinDarts: (r) => coMinDarts(r), drillSubmit: (
   ['catch40', 'Fänger', 'Bestwert in Catch 40', [50, 80, 110], (b) => b, (n) => `${n} Punkte in Catch 40`],
   ['g420', 'Doppel-Abbauer', 'abgebaute Punkte im Spiel 420', [160, 280, 400], (b) => 420 - b, (n) => `${n} von 420 abgebaut (Endstand ${420 - n})`],
   ['jdc', 'JDC-Absolvent', 'Bestwert in der JDC Challenge', [500, 800, 1200], (b) => b, (n) => `${n} Punkte in der JDC Challenge`],
-  ['a1', 'Gruppierer', 'Bestwert im A1 Drill', [10, 20, 32], (b) => b, (n) => `${n} Erfolge im A1 Drill`],
+  ['a1', 'Gruppierer', 'Bestwert im A1 Drill', [15, 35, 60], (b) => b, (n) => `${n} Punkte im A1 Drill`],
   ['priest', 'Triple-Schüler', "Bestwert in Priestley's Triples", [25, 40, 55], (b) => b, (n) => `${n} Punkte in Priestley's Triples`],
   ['paw', 'Weltreisender', 'Bestwert im RTW Scoring', [40, 60, 80], (b) => b, (n) => `${n} Punkte im RTW Scoring`],
   ['tgt', 'Zielwasser', 'Bestwert im Target Training', [15, 25, 40], (b) => b, (n) => `${n} Treffer von 99 im Target Training`]
@@ -8401,7 +8401,7 @@ const DRILL_UI = {
   catch40: (t) => ({ hl: [], instr: `Checke ${61 + t.n} mit höchstens 6 Darts aus.`, prog: [t.n, 40], stand: ['Punkte', t.pts], eff: (v) => v ? '+' + (CATCH_PTS[v] || 0) : '0' }),
   g420: (t) => { const d = t.n < 20 ? t.n + 1 : 25; return { hl: [[d, 'D']], instr: `Wirf 3 Darts auf ${d === 25 ? 'das Bullseye' : 'die Doppel-' + d}.`, prog: [t.n, 21], stand: ['Stand', t.rest], eff: (v) => v ? '−' + v * (d === 25 ? 50 : 2 * d) : 'keiner' }; },
   jdc: (t) => { const p = DRILLS.jdc.plan(t.n); if (p.kind === 'sh') return { hl: [[p.num, 'all']], instr: `Shanghai: 3 Darts auf die ${p.num}. Single, Double und Triple geben 100 Bonus.`, prog: [t.n, 19], stand: ['Punkte', t.pts] }; const ds = [0, 1, 2].map(i => Math.min(25, p.from + i > 20 ? 25 : p.from + i)); return { hl: ds.map(d => [d, 'D']), instr: 'Je 1 Dart auf die drei Doppel. Jeder Treffer 50 Punkte.', prog: [t.n, 19], stand: ['Punkte', t.pts] }; },
-  a1: (t) => { const g = DRILLS.a1.T[t.n]; return { hl: [[g, g === 25 ? 'B' : 'S']], instr: `3 Darts auf ${g === 25 ? 'das Bull' : 'das große Single-Feld der ' + g}. Erfolg ab 2 Treffern.`, prog: [t.n, 9], stand: ['Erfolge', t.ok], eff: (v) => v >= 2 ? 'Erfolg' : 'weiter' }; },
+  a1: (t) => { const g = DRILLS.a1.T[t.n]; return { hl: [[g, g === 25 ? 'B' : 'S']], instr: `3 Darts auf ${g === 25 ? 'das Bull' : 'das große Single-Feld der ' + g}. 3 Treffer +2, 2 Treffer +1.`, prog: [t.n, 9], stand: ['Punkte', t.ok], eff: (v) => v >= 2 ? '+' + (v - 1) : '0' }; },
   priest: (t) => ({ hl: [[10 + t.n, 'T']], instr: `3 Darts auf die Triple-${10 + t.n}. Triple 3 Punkte, Single 1.`, prog: [t.n, 11], stand: ['Punkte', t.pts] }),
   paw: (t) => ({ hl: [[t.n + 1, 'all']], instr: `3 Darts auf die ${t.n + 1}. Single 1, Double 2, Triple 3 Punkte.`, prog: [t.n, 20], stand: ['Punkte', t.pts] }),
   tgt: (t) => { const m = { T20: [20, 'T'], T19: [19, 'T'], D20: [20, 'D'], D16: [16, 'D'], Bull: [25, 'B'] }[t.target] || [20, 'T']; return { hl: [m], instr: `3 Darts auf ${t.target === 'Bull' ? 'das Bull (25 und 50 zählen)' : t.target}.`, prog: [t.n, 33], stand: ['Treffer', t.hits] }; }
