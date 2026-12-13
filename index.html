@@ -5905,7 +5905,7 @@ function renderTrain() {
       <div><h2>WER TRAINIERT?</h2><div class="chips" style="margin-top:6px">${store.roster.map(p => `<button class="chip ${p.id === trPid ? 'on' : ''}" data-pid="${p.id}" aria-pressed="${p.id === trPid}">${av(p, 20, 'margin-right:6px')}${esc(p.name)}</button>`).join('')}</div></div>
       <div class="tgrid">${TRAININGS.map(t => { const bt = trPid && trData(trPid, t.k); return flatTiles() ? `<button class="mtile ttile ${tStyle() === 'flat2' ? 'f2' : ''}" data-tr="${t.k}" style="--c:${t.color}">
         <span class="ill">${trSet()[t.k]}</span>
-        <span class="mtx"><b>${t.name}</b><span>${bt ? bestText(t.k, bt).replace('Bestwert ', 'Best: ') : t.desc}</span></span><span class="tinfo" role="button" tabindex="0" data-info="tr-${t.k}" aria-label="Regeln ${t.name}">${INFO_I}</span></button>` : `<button class="card ttile" data-tr="${t.k}">
+        ${bt ? `<span class="trbest">${bestText(t.k, bt).replace('Bestwert ', 'Best ')}</span>` : ''}<span class="mtx"><b>${t.name}</b><span>${t.desc}</span></span><span class="tinfo" role="button" tabindex="0" data-info="tr-${t.k}" aria-label="Regeln ${t.name}">${INFO_I}</span></button>` : `<button class="card ttile" data-tr="${t.k}">
         <span class="tart" style="background:linear-gradient(150deg, color-mix(in srgb, ${TR_COL_OLD[t.k]} 78%, #fff), ${TR_COL_OLD[t.k]})">${TR_ICON_OLD[t.k]}</span>
         <span class="ttx"><b>${t.name}</b><span class="small mut">${t.desc}</span></span>
         <span class="tinfo dark" role="button" tabindex="0" data-info="tr-${t.k}" aria-label="Regeln ${t.name}">${INFO_I}</span><span class="tbest" style="${bt ? `background:color-mix(in srgb, ${TR_COL_OLD[t.k]} 14%, var(--card));color:${TR_COL_OLD[t.k]}` : ''}">${bt ? bestText(t.k, bt).replace('Bestwert ', 'Best: ') : 'Noch offen'}</span></button>`; }).join('')}</div>`;
@@ -6696,7 +6696,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 116, APP_DATE = '13.12.2026';
+const APP_VERSION = 117, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8975,8 +8975,9 @@ let coPid = null;
 }
 // v114: the old individual-training card on the training page becomes a hint to the coach's daily plan
 tipHtml = function (pid) {
-  if (!pid) return ''; const an = coAnalyse(pid), st = coPlan(pid, an), left = st.steps.filter(k => !coDone(st, k)).length;
-  return `<button class="cohint" data-cohint="${pid}"><span class="colv" style="width:34px;height:34px;font-size:15px">${an.ready ? an.level : '–'}<small>LEVEL</small></span><span style="flex:1;text-align:left;display:flex;flex-direction:column"><b>Tagesplan: ${CO_PLAN[st.focus][0]}</b><span class="small mut">${left ? `${st.done.length} von ${st.steps.length} erledigt` : 'heute erledigt ✓'}</span></span><b class="small">${left ? 'Weiter ›' : 'Coach ›'}</b></button>`;
+  if (!pid) return ''; const an = coAnalyse(pid), st = coPlan(pid, an), left = st.steps.filter(k => !coDone(st, k)).length, w = an.ready && an.weak[0];
+  return `<div class="cocard"><div class="cotop" data-cohead="${pid}"><span class="colv">${an.ready ? an.level : '–'}<small>LEVEL</small></span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span class="cokick">DEIN COACH</span><b>${an.ready ? CO_LV[an.level - 1] : 'Noch keine Einschätzung'}</b><span class="cosub">${w ? 'Baustelle: ' + esc(w.name) : an.ready ? 'Keine deutliche Baustelle' : 'Spiel ein paar Legs X01'}</span></span><span class="cosub">Details ›</span></div>
+    <button class="coplan" data-cohint="${pid}"><span style="flex:1;text-align:left;display:flex;flex-direction:column"><b>Tagesplan: ${CO_PLAN[st.focus][0]}</b><span class="cosub">${left ? `${st.done.length} von ${st.steps.length} erledigt` : 'heute erledigt ✓'}</span></span><i>${left ? (st.done.length ? 'Weiter' : 'Los') : 'Ansehen'}</i></button></div>`;
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-cohint]'); if (!b) return; const pid = b.dataset.cohint, st = coPlan(pid, coAnalyse(pid)), nx = st.steps.find(k => !coDone(st, k)); if (nx) coStart(nx, pid); else { coPid = pid; coSheet(); } });
 (() => { const st = document.createElement('style'); st.textContent = '.cohint{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:12px;color:var(--ink);box-shadow:0 1px 3px rgba(43,37,34,.06)}'; document.head.appendChild(st); })();
@@ -9000,11 +9001,22 @@ function renderErfolge() {
 $('erfolgeBody').addEventListener('click', (e) => { const c = e.target.closest('[data-ep]'); if (c) { erPid = c.dataset.ep; renderErfolge(); return; } const bd = e.target.closest('[data-bdg]'); if (bd) { const cc = bd.closest('[data-bpid]'); if (cc) openBadge(cc.dataset.bpid, bd.dataset.bdg); return; } const a = e.target.closest('[data-awi]'); if (a) openAward(a.dataset.awp, Number(a.dataset.awi)); });
 // home: coach and daily challenge move to the training page
 { const _rhS = renderHome; renderHome = function () { _rhS(); for (const id of ['coachBox', 'dailyBox']) { const el = $(id); if (el) el.hidden = true; } }; }
-{ const _rtS = renderTrain; renderTrain = function () { _rtS(); if (tr) return; const body = $('trBody'), hint = body.querySelector('.cohint'); if (!hint || body.querySelector('#trDaily')) return; hint.insertAdjacentHTML('afterend', `<div id="trDaily">${chHomeHtml()}</div>`); }; }
+{ const _rtS = renderTrain; renderTrain = function () { _rtS(); if (tr) return; const body = $('trBody'), hint = body.querySelector('.cocard, .cohint'); if (!hint || body.querySelector('#trDaily')) return; hint.insertAdjacentHTML('afterend', `<div id="trDaily">${chHomeHtml()}</div>`); }; }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-chsel],[data-owner]')) { const d = $('trDaily'); if (d) setTimeout(() => { d.innerHTML = chHomeHtml(); }, 0); } });
 (() => { const st = document.createElement('style'); st.textContent = `.mngbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;padding:0 14px}#settings .mngbtn{justify-content:flex-start}#trDaily{margin-bottom:12px}`; document.head.appendChild(st); })();
 // awards and badges live in "Erfolge" now – remove them from the statistics page
 { const _rsE = renderStats; renderStats = function () { _rsE(); const body = $('statsBody'); body.querySelectorAll(':scope > .card').forEach(c => { const t = (c.querySelector('b') || {}).textContent; if (c.dataset.bpid || t === 'Awards' || t === 'Abzeichen') c.remove(); }); }; }
+document.addEventListener('click', (e) => { const h = e.target.closest('[data-cohead]'); if (h) { coPid = h.dataset.cohead; coSheet(); } });
+// compact daily challenge on the training page: one row, tap to unfold
+{ const _rtD = renderTrain; renderTrain = function () { _rtD(); const d = $('trDaily'); if (!d || d.dataset.cmp) return; d.dataset.cmp = 1;
+    const full = d.innerHTML, tmp = document.createElement('div'); tmp.innerHTML = full; const et = (tmp.textContent.match(/Etappe \d+ von \d+/i) || [''])[0], kick = 'Tages-Challenge' + (et ? ' · ' + et : ''), title = (tmp.querySelector('b') || {}).textContent || '';
+    d.innerHTML = `<button class="chrow" data-chrow><span style="flex:1;text-align:left;display:flex;flex-direction:column"><span class="small mut" style="font-weight:800;letter-spacing:.05em">${esc(kick.trim().toUpperCase())}</span><b>${esc(title)}</b></span><span class="small mut" data-chlab>Öffnen ›</span></button><div class="chfull" hidden>${full}</div>`; }; }
+document.addEventListener('click', (e) => { const r = e.target.closest('[data-chrow]'); if (!r) return; const f = r.nextElementSibling; f.hidden = !f.hidden; r.querySelector('[data-chlab]').textContent = f.hidden ? 'Öffnen ›' : 'Schließen ˄'; });
+(() => { const st = document.createElement('style'); st.textContent = `.cocard{background:#2B2522;color:#FFF8EC;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.cotop{display:flex;align-items:center;gap:10px;cursor:pointer}.cokick{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#E3A83C}.cosub{font-size:12px;color:rgba(255,248,236,.7)}
+.coplan{display:flex;align-items:center;gap:8px;width:100%;background:rgba(255,248,236,.08);border-radius:12px;padding:10px 12px;color:#FFF8EC}.coplan i{font-style:normal;background:#E3A83C;color:#2B2522;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px}
+.chrow{display:flex;align-items:center;gap:8px;width:100%;background:var(--card);border-radius:14px;padding:10px 12px;color:var(--ink)}.chfull{margin-top:8px}
+.mtile .trbest{position:absolute;top:8px;left:8px;background:rgba(255,248,236,.92);color:#2B2522;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:800;z-index:2;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`; document.head.appendChild(st); })();
 
 }
 </script>
