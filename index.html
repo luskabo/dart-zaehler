@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 91, APP_DATE = '13.12.2026';
+const APP_VERSION = 92, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7831,7 +7831,7 @@ TR_COL_OLD.reflex = '#7A4E9A';
 TR_ICON_OLD.reflex = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="27" r="15"/><path d="M24 27 L24 18 M20 7 H28 M24 7 V12 M36 14 l2.5 -2.5"/></svg>';
 TR_ICON.reflex = fSvg(`${fLs(50, 46, 25)}<circle cx="50" cy="46" r="25" fill="${FK}"/><circle cx="50" cy="46" r="20" fill="${FW}"/><rect x="45" y="13" width="10" height="7" rx="2" fill="${FK}"/><path d="M50 46 L50 31" stroke="${FR}" stroke-width="3.4" stroke-linecap="round"/><path d="M50 46 L60 52" stroke="${FK}" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="46" r="3" fill="${FK}"/>`);
 TR_ICON2.reflex = g2Svg(`<circle cx="50" cy="54" r="30" fill="${G2W}"/><circle cx="50" cy="54" r="30" fill="none" stroke="${G2K}" stroke-width="5"/><rect x="44" y="14" width="12" height="9" fill="${G2K}"/>${g2L('M50 54 V34', G2R, 4)}${g2L('M50 54 L63 62', G2K, 3.5)}`);
-RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und so schnell wie möglich das Finish tippen.', ['Letzter Dart: Zwei Darts sind schon geworfen, du tippst das Doppel, mit dem du auscheckst.', 'Ganzer Weg: Du tippst alle Darts bis zum Checkout selbst.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
+RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und so schnell wie möglich das Finish tippen.', ['Letzter Dart: Zwei Darts fliegen auf dem Profi-Weg, manchmal landet einer knapp daneben. Du rechnest den Rest und tippst das Doppel.', 'Ganzer Weg: Du tippst alle Darts bis zum Checkout selbst.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
 const _bestTextRx = bestText;
 bestText = function (k, b) { if (k === 'reflex') return b ? `Bestwert ${b.best} Punkte` : 'noch kein Ergebnis'; return _bestTextRx(k, b); };
 const _startTrRx = startTr;
@@ -7844,7 +7844,7 @@ renderTrain = function () {
   if (!tr || tr.k !== 'reflex') return _renderTrainRx();
   $('tabs').hidden = true; $('train').querySelector('.mbar').hidden = false; setTint(trPid);
   $('trInfo').textContent = `Checkout-Reflex · ${esc(P(trPid).name)}`;
-  if ($('rxB') && $('trBody').dataset.k === tr.k) return;
+  if ($('rxB') && $('trBody').dataset.k === tr.k) { $('trBody').querySelectorAll('[data-rxm]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.rxm === tr.mode))); return; }
   $('trBody').dataset.k = tr.k;
   $('trBody').innerHTML = `<div class="seg">${[[1, 'Letzter Dart'], [2, 'Ganzer Weg']].map(([m, l]) => `<button data-rxm="${m}" aria-pressed="${tr.mode === m}">${l}</button>`).join('')}</div>
     <div class="rxhd"><div class="rxch"><span id="rx0">–</span><span id="rx1">–</span><span id="rx2">–</span></div><div style="text-align:center"><div class="small mut" style="font-weight:700" id="rxLab">Rest</div><div class="rxrest" id="rxRest">–</div></div><div class="rxtm small mut" id="rxClk">0,0 s</div></div>
@@ -7884,7 +7884,32 @@ function rxPin(v, col) {
   const n = +v.slice(1), m = v[0]; let p;
   if (n === 25) p = m === 'D' ? [0, 0] : [0, -12];
   else { const i = RX.N.indexOf(n), a = i * 18 * Math.PI / 180 + (Math.random() - .5) * .2, r = m === 'T' ? (RXR.ti + RXR.to) / 2 : m === 'D' ? (RXR.di + RXR.do) / 2 : (Math.random() < .5 ? (RXR.ob + RXR.ti) / 2 : (RXR.to + RXR.di) / 2); p = rxPt(r, a); }
-  const g = $('rxPins'); if (g) g.insertAdjacentHTML('beforeend', `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="${col || '#E3A83C'}" stroke="#fff" stroke-width="1.6"/>`);
+  const g = $('rxPins'); if (!g) return; const no = g.querySelectorAll('circle').length + 1;
+  g.insertAdjacentHTML('beforeend', `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" fill="${col || '#E3A83C'}" stroke="#fff" stroke-width="1.6"/><text x="${p[0].toFixed(1)}" y="${(p[1] + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="${col && col !== '#E3A83C' ? '#fff' : '#2B2522'}">${no}</text>`);
+}
+// v92: set-up darts follow the pro route; sometimes a dart lands next to its aim
+const RX_NB = (n) => { const i = RX.N.indexOf(n); return [RX.N[(i + 19) % 20], RX.N[(i + 1) % 20]]; };
+const rxMiss = (v) => {
+  const m = v[0], n = +v.slice(1), pick = (a) => a[Math.floor(Math.random() * a.length)];
+  if (n === 25) return pick(['S25', 'S' + pick(RX.N)]);
+  const nb = RX_NB(n);
+  if (m === 'T') return pick(['S' + n, 'S' + n, 'T' + nb[0], 'T' + nb[1], 'S' + nb[0], 'S' + nb[1]]);
+  return pick(['S' + nb[0], 'S' + nb[1], 'T' + n]);
+};
+const rxOneDart = (r) => r === 50 || (r >= 2 && r <= 40 && r % 2 === 0);
+function rxSetup() {
+  const starts = rxSetup.st || (rxSetup.st = [...Array(72).keys()].map(i => 99 + i).filter(r => { const w = COW(r); return w.length && w[0].length === 3; }));
+  for (let tries = 0; tries < 50; tries++) {
+    const S = starts[Math.floor(Math.random() * starts.length)], a1 = COW(S)[0][0];
+    let h1 = a1;
+    if (Math.random() < .35) { const x = rxMiss(a1), w = COW(S - rxVal(x)); if (w.length && w[0].length === 2) h1 = x; }
+    const r1 = S - rxVal(h1), w1 = COW(r1); if (!w1.length || w1[0].length !== 2) continue;
+    const a2 = w1[0][0]; let h2 = a2;
+    if (Math.random() < .45) { const x = rxMiss(a2); if (rxOneDart(r1 - rxVal(x))) h2 = x; }
+    if (!rxOneDart(r1 - rxVal(h2))) continue;
+    return { start: S, d1: h1, d2: h2, a1, a2 };
+  }
+  return { start: 100 + 40, d1: 'T20', d2: 'S20', a1: 'T20', a2: 'S20' };
 }
 function rxChips() { [0, 1, 2].forEach(i => { const el = $('rx' + i); if (el) { el.textContent = tr.thrown[i] ? rxName(tr.thrown[i]) : '–'; el.className = tr.thrown[i] ? 'on' : ''; } }); }
 function rxSet(id, t) { const el = $(id); if (el) el.textContent = t; }
@@ -7898,9 +7923,7 @@ function rxNext() {
   const countdown = (start, cb) => { const cd = $('rxCd'); cd.style.display = 'flex'; rxSet('rxCdn', start); let n = 3; rxSet('rxCdt', 'Start in 3'); const step = () => { n--; if (n > 0) { rxSet('rxCdt', 'Start in ' + n); later(800, step); } else { cd.style.display = 'none'; cb(); } }; later(800, step); };
   const clock = () => { tr.live = true; tr.t0 = performance.now(); tr.tick = setInterval(() => rxSet('rxClk', (Math.round((performance.now() - tr.t0) / 100) / 10).toFixed(1).replace('.', ',') + ' s'), 100); };
   if (tr.mode === 1) {
-    const fin = [...Array(20).keys()].map(x => 2 * (x + 1)).concat([50]), target = fin[Math.floor(Math.random() * fin.length)];
-    const opts = ['T20', 'T19', 'T18', 'S20', 'S19', 'S5', 'S1', 'T17', 'S18', 'S12', 'S16', 'T15']; let d1, d2, start;
-    do { d1 = opts[Math.floor(Math.random() * opts.length)]; d2 = opts[Math.floor(Math.random() * opts.length)]; start = target + rxVal(d1) + rxVal(d2); } while (start > 170);
+    const { start, d1, d2 } = rxSetup();
     tr.rest = start; rxSet('rxRest', start); rxSet('rxLab', 'Rest vor der Aufnahme'); rxSet('rxMsg', 'Merk dir den Rest …');
     countdown(start, () => {
       rxSet('rxMsg', '');
@@ -7981,16 +8004,16 @@ RULES['tr-cow'] = ['Checkout-Wege', 'Den Weg zum Finish planen, wie die Profis.'
 const COW = (() => {
   const segs = []; for (let n = 1; n <= 20; n++) segs.push('T' + n, 'S' + n, 'D' + n); segs.push('S25', 'D25');
   const dPref = { D20: 0, D16: 1, D18: 2, D12: 3, D10: 4, D8: 5, D25: 6, D14: 7, D6: 8, D4: 9, D2: 10 };
-  const sPref = (v) => v === 'T20' ? 0 : v === 'T19' ? 1 : v === 'T18' ? 2 : v === 'T17' ? 3 : v[0] === 'T' ? 4 : v === 'S25' ? 5 : v[0] === 'S' ? 6 : v === 'D25' ? 7 : 8;
-  const D = segs.filter(x => x[0] === 'D');
-  return (r) => {
+  const sPref = (v) => v === 'T20' ? 0 : v === 'T19' ? 1 : v === 'T18' ? 2 : v === 'T17' ? 3 : v[0] === 'S' && v !== 'S25' ? 4 : v[0] === 'T' ? 5 : v === 'S25' ? 6 : v === 'D25' ? 7 : 12;
+  const D = segs.filter(x => x[0] === 'D'), memo = {};
+  return (r) => memo[r] || (memo[r] = (() => {
     const out = [];
     for (const d of D) if (rxVal(d) === r) out.push([d]);
     for (const a of segs) for (const d of D) if (rxVal(a) + rxVal(d) === r) out.push([a, d]);
     if (!out.length) for (const a of segs) for (const c of segs) for (const d of D) if (rxVal(a) + rxVal(c) + rxVal(d) === r) out.push([a, c, d]);
     const cost = (p) => p.length * 100 + (dPref[p[p.length - 1]] ?? 20) * 3 + p.slice(0, -1).reduce((t, x) => t + sPref(x), 0) + (p.length > 1 ? sPref(p[0]) * .5 : 0);
     return out.sort((x, y) => cost(x) - cost(y)).slice(0, 3);
-  };
+  })());
 })();
 const COW_POOL = [121, 100, 96, 81, 170, 110, 64, 141, 76, 57, 132, 90, 61, 107, 98, 115, 72, 87, 160, 40, 36, 52, 68, 101, 124, 136, 150, 167, 85, 79];
 const _bestTextCow = bestText;
@@ -8278,7 +8301,7 @@ $('trBack').onclick = (function (orig) { return () => {
   if (tr && DRILLS[tr.k]) { tr = null; renderTrain(); return; }
   return orig();
 }; })($('trBack').onclick);
-Object.assign(window, { DRILLS, coMinDarts: (r) => coMinDarts(r), drillSubmit: (v) => drillSubmit(v) });
+Object.assign(window, { rxSetup: () => rxSetup(), DRILLS, coMinDarts: (r) => coMinDarts(r), drillSubmit: (v) => drillSubmit(v) });
 // ---- v81: awards for the board drills ----
 [
   ['c121', 'Checkout-Leiter', 'höchstes Finish im 121 Checkout', [123, 126, 129], (b) => b, (n) => `ein Finish ab ${n} im 121 Checkout`],
