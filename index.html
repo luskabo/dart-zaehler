@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 93, APP_DATE = '13.12.2026';
+const APP_VERSION = 94, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7884,12 +7884,33 @@ function rxBoard(onThrow, opt) {
   svg.onpointerup = () => { $('rxBub').hidden = true; $('rxHi').setAttribute('d', ''); if (cur && tr && tr.live) onThrow(cur); cur = null; };
   svg.onpointercancel = () => { $('rxBub').hidden = true; $('rxHi').setAttribute('d', ''); cur = null; };
 }
-function rxPin(v, col) {
-  const n = +v.slice(1), m = v[0]; let p;
+const rxAimPt = (v) => { const n = +v.slice(1), m = v[0]; if (n === 25) return m === 'D' ? [0, 0] : [0, -12]; const r = m === 'T' ? (RXR.ti + RXR.to) / 2 : m === 'D' ? (RXR.di + RXR.do) / 2 : (RXR.to + RXR.di) / 2; return rxPt(r, RX.N.indexOf(n) * 18 * Math.PI / 180); };
+const rxTrail = (x0, y0, x2, y2, t) => { const cx = (x0 + x2) / 2, cy = Math.min(y0, y2) - 40, P = (s) => [(1 - s) ** 2 * x0 + 2 * (1 - s) * s * cx + s * s * x2, (1 - s) ** 2 * y0 + 2 * (1 - s) * s * cy + s * s * y2], A = [], B = [];
+  for (let i = 0; i <= 30; i++) { const s = i / 30 * t, [x, y] = P(s), [xa, ya] = P(Math.min(1, s + .01)), dx = xa - x, dy = ya - y, l = Math.hypot(dx, dy) || 1, w = (1 - s) * 9 + .4; A.push([x - dy / l * w, y + dx / l * w]); B.unshift([x + dy / l * w, y - dx / l * w]); }
+  return 'M' + A.concat(B).map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L') + 'Z'; };
+// v94: aim dot flashes, then a tapered flat arc flies in from the left
+function rxFly(aim, hit, col, done) {
+  const g = $('rxPins'); if (!g) return done && done(); const tok = tr && tr.token, NS = 'http://www.w3.org/2000/svg';
+  const ok = () => tr && tr.k === 'reflex' && tr.token === tok;
+  const [ax, ay] = rxAimPt(aim), hp = rxHitPt(hit);
+  const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', ax); dot.setAttribute('cy', ay); dot.setAttribute('fill', '#fff'); g.appendChild(dot);
+  const tr0 = document.createElementNS(NS, 'path'); tr0.setAttribute('fill', 'rgba(255,255,255,.85)'); g.appendChild(tr0);
+  let i = 0; const pulse = () => { if (!ok()) return dot.remove(), tr0.remove(); if (i <= 12) { dot.setAttribute('r', 3 + Math.sin(i / 12 * Math.PI) * 4); i++; return setTimeout(pulse, 25); } dot.setAttribute('r', 3); setTimeout(fly, 250); };
+  let j = 1; const fly = () => { if (!ok()) return dot.remove(), tr0.remove(); tr0.setAttribute('d', rxTrail(-118, 112, hp[0], hp[1], j / 18)); if (j++ < 18) return setTimeout(fly, 18); rxPin(hit, col, hp); done && done(); fade(10); };
+  const fade = (k) => { dot.setAttribute('opacity', k / 10); tr0.setAttribute('opacity', k / 10); if (k > 0) setTimeout(() => fade(k - 1), 30); else { dot.remove(); tr0.remove(); } };
+  pulse();
+}
+function rxHitPt(v) {
+  const n = +v.slice(1), m = v[0]; if (n === 25) return m === 'D' ? [0, 0] : [0, -12];
+  const i = RX.N.indexOf(n), a = i * 18 * Math.PI / 180 + (Math.random() - .5) * .2, r = m === 'T' ? (RXR.ti + RXR.to) / 2 : m === 'D' ? (RXR.di + RXR.do) / 2 : (Math.random() < .5 ? (RXR.ob + RXR.ti) / 2 : (RXR.to + RXR.di) / 2); return rxPt(r, a);
+}
+function rxPin(v, col, at) {
+  const n = +v.slice(1), m = v[0]; let p = at;
+  if (!p) {
   if (n === 25) p = m === 'D' ? [0, 0] : [0, -12];
-  else { const i = RX.N.indexOf(n), a = i * 18 * Math.PI / 180 + (Math.random() - .5) * .2, r = m === 'T' ? (RXR.ti + RXR.to) / 2 : m === 'D' ? (RXR.di + RXR.do) / 2 : (Math.random() < .5 ? (RXR.ob + RXR.ti) / 2 : (RXR.to + RXR.di) / 2); p = rxPt(r, a); }
-  const g = $('rxPins'); if (!g) return; const no = g.querySelectorAll('circle').length + 1;
-  g.insertAdjacentHTML('beforeend', `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" fill="${col || '#E3A83C'}" stroke="#fff" stroke-width="1.6"/><text x="${p[0].toFixed(1)}" y="${(p[1] + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="${col && col !== '#E3A83C' ? '#fff' : '#2B2522'}">${no}</text>`);
+  else { const i = RX.N.indexOf(n), a = i * 18 * Math.PI / 180 + (Math.random() - .5) * .2, r = m === 'T' ? (RXR.ti + RXR.to) / 2 : m === 'D' ? (RXR.di + RXR.do) / 2 : (Math.random() < .5 ? (RXR.ob + RXR.ti) / 2 : (RXR.to + RXR.di) / 2); p = rxPt(r, a); } }
+  const g = $('rxPins'); if (!g) return; const no = g.querySelectorAll('.rxpin').length + 1;
+  g.insertAdjacentHTML('beforeend', `<circle class="rxpin" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" fill="${col || '#E3A83C'}" stroke="#fff" stroke-width="1.6"/><text x="${p[0].toFixed(1)}" y="${(p[1] + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="${col && col !== '#E3A83C' ? '#fff' : '#2B2522'}">${no}</text>`);
 }
 // v92: set-up darts follow the pro route; sometimes a dart lands next to its aim
 const RX_NB = (n) => { const i = RX.N.indexOf(n); return [RX.N[(i + 19) % 20], RX.N[(i + 1) % 20]]; };
@@ -7929,12 +7950,12 @@ function rxNext() {
     cd.onclick = null; let n = prep; rxSet('rxCdt', 'Start in ' + n); const step = () => { n--; if (n > 0) { rxSet('rxCdt', 'Start in ' + n); later(1000, step); } else { cd.style.display = 'none'; cb(); } }; later(1000, step); };
   const clock = () => { tr.live = true; tr.t0 = performance.now(); tr.tick = setInterval(() => rxSet('rxClk', (Math.round((performance.now() - tr.t0) / 100) / 10).toFixed(1).replace('.', ',') + ' s'), 100); };
   if (tr.mode === 1) {
-    const { start, d1, d2 } = rxSetup();
+    const { start, d1, d2, a1, a2 } = rxSetup();
     tr.rest = start; rxSet('rxRest', start); rxSet('rxLab', 'Rest vor der Aufnahme'); rxSet('rxMsg', 'Merk dir den Rest …');
     countdown(start, () => {
       rxSet('rxMsg', '');
-      later(450, () => { tr.thrown.push(d1); rxPin(d1, '#8A929C'); tr.rest -= rxVal(d1); rxChips(); sfx.dart(d1[0] === 'T' ? 3 : 1, +d1.slice(1)); });
-      later(2950, () => { tr.thrown.push(d2); rxPin(d2, '#8A929C'); tr.rest -= rxVal(d2); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); rxSet('rxMsg', 'Rechne den Rest und checke aus!'); clock(); });
+      later(300, () => rxFly(a1, d1, '#8A929C', () => { tr.thrown.push(d1); tr.rest -= rxVal(d1); rxChips(); sfx.dart(d1[0] === 'T' ? 3 : 1, +d1.slice(1)); }));
+      later(2900, () => rxFly(a2, d2, '#8A929C', () => { tr.thrown.push(d2); tr.rest -= rxVal(d2); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); rxSet('rxMsg', 'Rechne den Rest und checke aus!'); clock(); }));
     });
   } else {
     const pool = [121, 100, 96, 81, 170, 110, 64, 141, 76, 57, 132, 90, 40, 61, 107, 98, 115, 72, 87, 160];
@@ -7949,11 +7970,12 @@ function rxThrow(v) {
   tr.thrown.push(v); rxChips();
   const stopClock = () => { clearInterval(tr.tick); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); };
   if (tr.mode === 1 || tr.thrown.length >= 3 || tr.rest - rxVal(v) <= 1) stopClock();
-  const win = (pts) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += pts; rxPin(v); sfx.ton(); rxSet('rxMsg', `${rxName(v)} – richtig! ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(1500, rxNext); };
-  const fail = (txt) => { tr.live = false; stopClock(); rxPin(v, '#C8402F'); sfx.bust(); rxSet('rxMsg', txt); later(1700, rxNext); };
+  const res = (ok, big, small) => { const el = $('rxMsg'); if (el) el.innerHTML = `<div class="rxres ${ok ? 'ok' : 'no'}"><b>${big}</b><span>${small}</span></div>`; };
+  const win = (pts) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += pts; rxPin(v); sfx.ton(); res(true, '✓ Richtig', `${rxName(v)} · ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(3000, rxNext); };
+  const fail = (txt) => { tr.live = false; stopClock(); rxPin(v, '#C8402F'); sfx.bust(); res(false, '✗ Leider nicht', txt); later(3500, rxNext); };
   if (tr.mode === 1) {
     if (m === 'D' && rxVal(v) === tr.rest) return win(Math.max(20, Math.round(100 - Math.max(0, t - .6) * 30)));
-    return fail(`${rxName(v)} war's nicht. Richtig: ${tr.rest === 50 ? 'Bull' : tr.rest <= 40 && tr.rest % 2 === 0 ? 'D' + tr.rest / 2 : 'kein Finish'}`);
+    return fail(`${rxName(v)} getippt · richtig wäre ${tr.rest === 50 ? 'Bull' : tr.rest <= 40 && tr.rest % 2 === 0 ? 'D' + tr.rest / 2 : 'kein Finish'}`);
   }
   tr.rest -= rxVal(v); rxSet('rxRest', tr.rest);
   if (tr.rest === 0 && m === 'D') return win(Math.max(20, Math.round(100 - Math.max(0, t - 2) * 18)));
@@ -7979,7 +8001,9 @@ document.addEventListener('click', (e) => {
 #rxB{display:block;width:100%;height:auto}
 .rxcd{position:absolute;inset:3%;display:none;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:rgba(43,37,34,.82);color:#F6F1E8;pointer-events:none;font-weight:700;font-size:14px}.rxcd b{font-size:84px;line-height:1;font-weight:800}
 .rxbub{position:absolute;transform:translate(-50%,-50%);background:#2B2522;color:#F6F1E8;font-weight:800;font-size:22px;padding:6px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.3);pointer-events:none}
-.rxmsg{text-align:center;font-weight:700;min-height:22px;margin-top:6px}`;
+.rxmsg{text-align:center;font-weight:700;min-height:22px;margin-top:6px}
+.rxres{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 14px;border-radius:14px;color:#fff;animation:rxIn .25s ease-out}.rxres b{font-size:24px;line-height:1.1}.rxres span{font-size:14px;font-weight:700;opacity:.95}.rxres.ok{background:#2F7D4F}.rxres.no{background:#C8402F}
+@keyframes rxIn{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}`;
   document.head.appendChild(st);
 })();
 Object.assign(window, { startTr: (k) => startTr(k), getTr2: () => tr, rxThrow: (v) => rxThrow(v) });
