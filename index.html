@@ -4556,12 +4556,12 @@ function renderHome() {
         ['hiN', 'Mit Namen', 'Wie Highlights, dazu der Name:', '„Lukas, du brauchst 81“'],
         ['all', 'Alles', 'Wie im Fernsehen:', 'jede Aufnahme und jeder Spielerwechsel']
       ].map(([k, l, d, ex]) => `<button role="radio" aria-checked="${(cl === 'hi' ? (s.callName ? 'hiN' : 'hi') : cl) === k}" data-call="${k}" class="copt"><span class="rad"></span><span style="display:flex;flex-direction:column;gap:2px"><b>${l}</b><span class="small mut" style="font-weight:500">${d}${ex ? `<br><span style="color:var(--ink)">${ex}</span>` : ''}</span></span></button>`).join('')}</div></div>
-    <div class="tg" style="gap:10px;flex-wrap:wrap;padding:8px 0"><label for="voiceSel" style="flex:none">Stimme</label>${vopts.length ? `<select id="voiceSel" style="flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:15px">${vopts.map(([k, l]) => `<option value="${esc(k)}" ${k === vsel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : `<span class="small mut" style="flex:1">Standardstimme des Geräts</span>`}<button class="ghost-btn" data-testvoice style="background:var(--soft);min-height:44px">Testen</button>
+    <div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Stimme</span><div class="seg"><button data-vk="own" aria-pressed="${vsel === 'own'}">Pally-Stimme</button><button data-vk="${esc((vopts.find(o => o[0] !== 'own') || ['own'])[0])}" aria-pressed="${vsel !== 'own'}">Gerätestimme</button></div>${vsel !== 'own' && vopts.filter(o => o[0] !== 'own').length > 1 ? `<select id="voiceSel" style="min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:15px">${vopts.filter(o => o[0] !== 'own').map(([k, l]) => `<option value="${esc(k)}" ${k === vsel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}<span class="small mut" style="font-weight:500">${vsel === 'own' ? 'Aufgenommene Caller-Stimme, Englisch.' : 'Stimme deines Geräts, Deutsch.'}</span><button class="ghost-btn" data-testvoice style="background:var(--soft);min-height:40px">▶ Probe hören</button>
       <span class="small mut" id="voiceNote" style="width:100%;font-weight:500"></span></div>`
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Eingabe der Darts</span><div class="seg">${[['swipe', 'Wisch-Kreis'], ['pad', 'Tastenfeld']].map(([k, l]) => `<button data-set="input" data-val="${k}" aria-pressed="${(s.input || 'swipe') === k}">${l}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Wisch-Kreis: tippen = Single, raus = Double, rein = Triple. Tastenfeld: erst Double oder Triple, dann die Zahl. Im Spiel jederzeit umschaltbar.</span></div>`
     + tg('sounds', 'Töne und Vibration')
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Klangpaket</span><div class="seg">${Object.entries(PACKS).map(([k, p]) => `<button data-pack="${k}" aria-pressed="${(s.soundPack || 'electro') === k}">${p.name}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Sounds für Single, Double, Triple und Bull. Antippen spielt sie vor.</span></div>`
-    + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Kachel-Design</span><div class="seg"><button data-tstyle="flat2" aria-pressed="${tStyle() === 'flat2'}">Standard</button><button data-tstyle="classic" aria-pressed="${tStyle() === 'classic'}">Verlauf</button><button data-tstyle="flat" aria-pressed="${tStyle() === 'flat'}">Bunt</button></div></div>`
+    + ``
     + tg('celebrate', 'Feiern bei 180, High Finish & Co.');
   $('startBtn').disabled = sel.length < 1;
   const mname = MODES[mode] ? MODES[mode].name : mode === 'cricket' ? ({ std: 'Cricket', cut: 'Cut-Throat', tactics: 'Tactics' }[s.cricketVar || 'std']) : s.start;
@@ -4695,7 +4695,7 @@ const TR_ICON_OLD = {
   rest: '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="5"/><rect x="15" y="11" width="18" height="8" rx="2" fill="rgba(255,255,255,.35)" stroke="none"/><path d="M16 27 h6 M26 27 h6 M29 24 v6 M16 35 h6 M26 34 h6 M26 37 h6"/></svg>'
 };
 const TR_COL_OLD = { atc: '#2B7BB9', dbl: '#2F7D4F', bob: '#C8402F', rest: '#8A5CC7' };
-const tStyle = () => store.settings.tileStyle || 'flat2';
+const tStyle = () => 'flat2';
 const flatTiles = () => tStyle() === 'flat' || tStyle() === 'flat2';
 const illSet = () => tStyle() === 'flat2' ? ILL2 : ILL, trSet = () => tStyle() === 'flat2' ? TR_ICON2 : TR_ICON;
 function modeTitle(mode, o) {
@@ -6710,7 +6710,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 136, APP_DATE = '13.12.2026';
+const APP_VERSION = 137, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7814,13 +7814,13 @@ const _renderHomeCL = renderHome;
 renderHome = function () {
   _renderHomeCL();
   const b = document.querySelector('#settings [data-tg="celebrate"]'); if (!b) return;
-  const L = celLevel(), info = { off: 'Keine Feiern, nur Töne und Caller.', low: 'Nur das Seltene: 180, 9-Darter, Big Fish, High Finish und Match-Sieg.', normal: 'Die meisten Highlights mit Animation, ohne Kleinkram.', party: 'Alles, auch Serien und TON-40 ab 140. Schaltet den Jingle bei Spielerwechsel ein.' }[L];
-  b.outerHTML = `<div class="tg" id="celRow" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Feiern</span><div class="seg">${[['off', 'Aus'], ['low', 'Dezent'], ['normal', 'Normal'], ['party', 'Party']].map(([v, l]) => `<button data-cel="${v}" aria-pressed="${L === v}">${l}</button>`).join('')}</div><span class="small mut" style="font-weight:500">${info}</span></div>`;
+  const L = celLevel(), info = { off: 'Keine Animationen, nur Töne und Caller.', low: 'Nur das Seltene: 180, 9-Darter, Big Fish, High Finish und Match-Sieg.', normal: 'Die meisten Highlights mit Animation, ohne Kleinkram.', party: 'Alles, auch Serien und TON-40 ab 140.' }[L];
+  b.outerHTML = `<div class="tg" id="celRow" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Animationen <span class="small mut" style="font-weight:500">bei 180, High Finish, Sieg und Co.</span></span><div class="seg">${[['off', 'Aus'], ['low', 'Dezent'], ['normal', 'Normal'], ['party', 'Party']].map(([v, l]) => `<button data-cel="${v}" aria-pressed="${L === v}">${l}</button>`).join('')}</div><span class="small mut" style="font-weight:500">${info}</span></div>`;
 };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-cel]'); if (!b) return;
   const v = b.dataset.cel, s = store.settings;
-  if (v === 'off') s.celebrate = false; else { s.celebrate = true; s.celebLevel = v; if (v === 'party') s.turnJingle = true; }
+  if (v === 'off') s.celebrate = false; else { s.celebrate = true; s.celebLevel = v; }
   saveLocal(); renderHome();
 });
 Object.assign(window, { drawHighlight: (...a) => drawHighlight(...a), celLevel, winFx: (...a) => winFx(...a), tonToast: (...a) => tonToast(...a) });
@@ -9342,7 +9342,7 @@ function tourTileSub() {
   const nx = tourNext(t); return nx ? `Weiter: ${roundName(t, nx.ri)} · ${esc(P(nx.m.a).name)} – ${esc(P(nx.m.b).name)}` : 'Turnier läuft';
 }
 { const _rhTo = renderHome; renderHome = function () { _rhTo();
-    const g = $('modeGrid'); if (g && !g.querySelector('[data-tourtile]')) g.insertAdjacentHTML('beforeend', `<button class="mtile tourtile" data-tourtile style="--c:#2B2522;background:#2B2522;aspect-ratio:auto;height:140px;min-height:0"><span class="ill">${TOUR_ILL}</span><span class="mtx"><b>${store.tour ? 'Turnier läuft' : 'Turnier'}</b><span>${tourTileSub()}</span></span></button>`);
+    const g = $('modeGrid'); if (g && !g.querySelector('[data-tourtile]')) g.insertAdjacentHTML('beforeend', `<button class="mtile tourtile" data-tourtile style="--c:#2B2522;background:#2B2522;aspect-ratio:auto;height:140px;min-height:0"><span class="ill">${TOUR_ILL}</span><span class="mtx"><b>${store.tour ? (store.tour.over ? 'Turnier beendet' : 'Turnier läuft') : 'Turnier'}</b><span>${tourTileSub()}</span></span></button>`);
     if (!tourMode) return;
     // setup in tournament mode: X01 only, 3–8 players, own start button
     $('setupTitle').textContent = 'Turnier';
@@ -9365,7 +9365,7 @@ document.addEventListener('click', (e) => { if (e.target.closest('[data-q="end"]
 
 // ===== v136: settings back to the original open page, split into small titled cards; caller with "Mit Namen"; jingle at the players; quick settings in game =====
 const SET_CARDS = [['snd', 'ANSAGE & SOUND'], ['in', 'EINGABE'], ['look', 'DARSTELLUNG']];
-function setKind(el) { const t = (el.textContent || '').trim(); if (/^(Eingabe der Darts|SPRACHEINGABE|LIEBLINGS-DOPPEL)/.test(t)) return 'in'; if (/^(Darstellung|Kachel-Design|Feiern)/.test(t)) return 'look'; return 'snd'; }
+function setKind(el) { const t = (el.textContent || '').trim(); if (/^(Eingabe der Darts|SPRACHEINGABE|LIEBLINGS-DOPPEL)/.test(t)) return 'in'; if (/^(Darstellung|Kachel-Design|Feiern|Animationen)/.test(t)) return 'look'; return 'snd'; }
 function setLayout() {
   const sec = $('settings'), srcT = $('toggles'), srcP = $('prefBox'); if (!sec || !srcT) return;
   let first = $('setc_snd');
@@ -9379,7 +9379,9 @@ function setLayout() {
   body('in').querySelectorAll('[data-src="P"]').forEach(x => x.classList.add('setp'));
   srcT.hidden = true; srcP.hidden = true;
   // order inside the cards
-  const look = body('look'), th = look.querySelector('#thmRow'); if (th) look.prepend(th);
+  const look = body('look'); let th = sec.querySelector('#thmRow'); const m = store.settings.theme || 'auto';
+  if (!th) { look.insertAdjacentHTML('afterbegin', `<div class="tg" id="thmRow" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Hell oder dunkel</span><div class="seg">${[['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button data-thm="${v}" aria-pressed="${m === v}">${l}</button>`).join('')}</div></div>`); th = $('thmRow'); }
+  look.prepend(th); th.querySelectorAll('[data-thm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.thm === m));
   // jingle switch lives on the players page now
   const pl = $('players'); if (pl) { let j = $('plJingle'); if (!j) { pl.insertAdjacentHTML('beforeend', '<div class="card toggles" id="plJingle" style="margin-top:12px"></div>'); j = $('plJingle'); }
     j.innerHTML = `<button class="tg" role="switch" aria-checked="${!!store.settings.turnJingle}" data-tg="turnJingle">Walk-on-Jingle beim Spielerwechsel<span class="sw"></span></button><span class="small mut" style="display:block;font-weight:500;margin:-4px 0 10px">Spielt kurz den Walk-on des Spielers, der dran ist.</span>`; }
@@ -9396,7 +9398,7 @@ function qsOpen() {
   openSheet(`<div id="qsSheet" style="display:flex;flex-direction:column;gap:14px"><b style="font-size:20px">Schnell-Einstellungen</b>
     <div style="display:flex;flex-direction:column;gap:6px"><h2>CALLER</h2>${seg([['off', 'Aus'], ['hi', 'Highlights'], ['hiN', 'Mit Namen'], ['all', 'Alles']], st, 'data-call')}</div>
     <div style="display:flex;flex-direction:column;gap:6px"><h2>EINGABE</h2>${seg([['swipe', 'Wisch-Kreis'], ['pad', 'Tastenfeld']], inp, 'data-qsin')}</div>
-    <div style="display:flex;flex-direction:column;gap:6px"><h2>FEIERN</h2>${seg([['off', 'Aus'], ['low', 'Dezent'], ['normal', 'Normal'], ['party', 'Party']], L, 'data-cel')}</div>
+    <div style="display:flex;flex-direction:column;gap:6px"><h2>ANIMATIONEN</h2>${seg([['off', 'Aus'], ['low', 'Dezent'], ['normal', 'Normal'], ['party', 'Party']], L, 'data-cel')}</div>
     <button class="tg" role="switch" aria-checked="${!!s.sounds}" data-qssnd style="border-top:0">Töne und Vibration<span class="sw"></span></button>
     <span class="small mut">Gilt sofort und bleibt gespeichert.</span><button class="big-btn" data-close>Fertig</button></div>`, (sh) => sh.onclick = (e) => {
     if (e.target.closest('[data-close]')) { closeSheet(); return; }
@@ -9407,6 +9409,59 @@ function qsOpen() {
 }
 document.addEventListener('click', (e) => { if (e.target.closest('.qsBtn')) { e.stopPropagation(); qsOpen(); } }, true);
 (() => { const st = document.createElement('style'); st.textContent = `.setc{margin-top:12px}.setc > h2{margin:14px 0 2px}#settings .toggles .setcb > *:first-child{border-top:0}.setlbl{font-size:16px;font-weight:600;color:var(--ink)}.setp{padding:12px 0!important;margin:0!important;border-top:1px solid var(--line)}.qsBtn{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;color:var(--ink)}#settings .toggles .tg{border-top:1px solid var(--line)}`; document.head.appendChild(st); })();
+
+// ===== v137: settings polish (profile first, voice buttons, short about, backup date, sound pack follows sounds) + tournament statistics =====
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-vk]'); if (!b) return; e.stopPropagation(); store.settings.voice = b.dataset.vk; persist(); renderHome(); }, true);
+{ const _rhP = renderHome; renderHome = function () { const y = window.scrollY, onSet = !$('settings').hidden; _rhP(); try { setPolish(); } catch (e) { console.error(e); } if (onSet) window.scrollTo(0, y); }; }
+function setPolish() {
+  const sec = $('settings'), xs = $('xSettings'); if (!sec || !xs) return;
+  const byH = (root, t) => [...root.querySelectorAll(':scope > .card')].find(c => ((c.querySelector('h2') || {}).textContent || '').trim().startsWith(t));
+  // profile first
+  sec.querySelectorAll('[data-moved]').forEach(x => x.remove());
+  const prof = byH(xs, 'MEIN PROFIL'), mng = sec.querySelector(':scope > .mngbtn');
+  if (prof && mng) { prof.dataset.moved = 'p'; mng.before(prof); prof.style.marginBottom = '12px'; }
+  // backup date
+  const bk = byH(xs, 'SICHERN'); if (bk && !bk.querySelector('.bkwhen')) { const t = store.settings.lastBackup, d = t ? Math.floor((Date.now() - t) / 864e5) : null;
+    bk.querySelector('h2').insertAdjacentHTML('afterend', `<span class="small bkwhen" style="font-weight:700;color:${d === null || d > 30 ? '#C8402F' : 'var(--mut)'}">${d === null ? 'Noch nie gesichert' : 'Zuletzt gesichert ' + (d === 0 ? 'heute' : d === 1 ? 'gestern' : 'vor ' + d + ' Tagen')}</span>`); }
+  // about: short, licences fold out, recommend inside
+  const ab = sec.querySelector('.card.about');
+  if (ab && !ab.dataset.short) { ab.dataset.short = 1; const ps = [...ab.querySelectorAll('p')]; const box = document.createElement('div'); box.className = 'ablic'; box.hidden = true; ps.forEach(p => box.append(p));
+    ab.insertAdjacentHTML('beforeend', `<button class="setfold" data-ablic>Mitwirkende und Lizenzen <span>›</span></button>`); ab.append(box); ab.insertAdjacentHTML('beforeend', '<div class="abrec"></div>'); }
+  const rec = byH(xs, 'APP WEITEREMPFEHLEN'), slot = ab && ab.querySelector('.abrec');
+  if (rec && slot) { slot.innerHTML = ''; rec.classList.remove('card', 'xcard'); rec.dataset.moved = 'r'; const h = rec.querySelector('h2'); if (h) h.outerHTML = '<span class="setlbl" style="display:block;margin:12px 0 6px">Pally weiterempfehlen</span>'; slot.append(rec); }
+  // sound pack only matters when sounds are on
+  const kp = [...sec.querySelectorAll('.tg')].find(x => (x.firstElementChild || {}).textContent === 'Klangpaket'); if (kp) kp.classList.toggle('setdim', !store.settings.sounds);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-ablic]'); if (!b) return; const box = b.parentElement.querySelector('.ablic'); box.hidden = !box.hidden; b.classList.toggle('open', !box.hidden); });
+// ---- tournament statistics ----
+{ const _fmTo = finishMatch; finishMatch = function (abandon) { const m = match, fresh = m && !m._saved; const r = _fmTo(abandon);
+    try { const t = store.tour; if (fresh && !abandon && m && m.tour && t && m.players.length === 2) {
+      const mm = t.rounds.flat().find(x => x.w === m.winner && x.a && x.b && m.players.includes(x.a) && m.players.includes(x.b) && !x.st); if (mm) {
+        mm.st = {}; t.ps = t.ps || {};
+        for (const id of m.players) { const st = sideStats(m, id) || blankStats(), a = st.darts ? st.points / st.darts * 3 : 0; mm.st[id] = { avg: Math.round(a * 10) / 10, legs: m.legs[id] || 0, hi: st.highCO || 0, t180: st.t180 || 0 };
+          const P0 = t.ps[id] = t.ps[id] || { g: 0, w: 0, lw: 0, ll: 0, pts: 0, darts: 0, t180: 0, t140: 0, t100: 0, hi: 0 }, o = m.players.find(x => x !== id);
+          P0.g++; if (id === m.winner) P0.w++; P0.lw += m.legs[id] || 0; P0.ll += m.legs[o] || 0; P0.pts += st.points || 0; P0.darts += st.darts || 0; P0.t180 += st.t180 || 0; P0.t140 += st.t140 || 0; P0.t100 += st.t100 || 0; P0.hi = Math.max(P0.hi, st.highCO || 0); }
+        persist(); } } } catch (e) { console.error(e); }
+    return r; }; }
+bracketHtml = function (t) {
+  const nx = tourNext(t);
+  return `<div class="brk" style="grid-template-columns:repeat(${t.rounds.length},minmax(0,1fr))">${t.rounds.map((r, ri) => `<div class="brc"><span class="small mut">${roundName(t, ri)}</span>${r.map((m, mi) => `<div class="brm ${nx && nx.ri === ri && nx.mi === mi ? 'now' : ''}">${['a', 'b'].map(s => { const id = m[s], st = m.st && id && m.st[id];
+    return `<span class="brp ${m.w && m.w === id ? 'w' : m.w ? 'l' : ''}"><span class="brn">${id ? esc(P(id).name) : (m.bye && !id ? 'Freilos' : '–')}</span>${st ? `<b>${st.legs}</b>` : ''}</span>${st ? `<span class="bra">Ø ${stFmt(st.avg)}${st.hi ? ' · ' + st.hi : ''}</span>` : ''}`; }).join('')}</div>`).join('')}</div>`).join('')}</div>`;
+};
+function tourStatsHtml(t) {
+  const ps = t.ps || {}, ids = t.ids.filter(id => ps[id]); if (!ids.length) return '';
+  ids.sort((a, b) => ps[b].w - ps[a].w || (ps[b].lw - ps[b].ll) - (ps[a].lw - ps[a].ll) || (ps[b].darts ? ps[b].pts / ps[b].darts : 0) - (ps[a].darts ? ps[a].pts / ps[a].darts : 0));
+  const tot = (k) => ids.reduce((s, id) => s + ps[id][k], 0), best = ids.slice().sort((a, b) => (ps[b].darts ? ps[b].pts / ps[b].darts : 0) - (ps[a].darts ? ps[a].pts / ps[a].darts : 0))[0], hiId = ids.slice().sort((a, b) => ps[b].hi - ps[a].hi)[0];
+  return `<div class="card scard"><b>Turnier-Statistik</b><div style="overflow-x:auto"><table class="t trst"><thead><tr><th scope="col">Spieler</th><th scope="col">Siege</th><th scope="col">Legs</th><th scope="col">Ø</th><th scope="col">180</th><th scope="col">High</th></tr></thead><tbody>${ids.map(id => { const x = ps[id]; return `<tr><td><span class="row" style="gap:6px">${av(P(id), 20)}${esc(P(id).name)}</span></td><td>${x.w}/${x.g}</td><td>${x.lw}:${x.ll}</td><td>${x.darts ? stFmt(x.pts / x.darts * 3) : '–'}</td><td>${x.t180}</td><td>${x.hi || '–'}</td></tr>`; }).join('')}</tbody></table></div>
+    <span class="small mut">Bester Ø: ${esc(P(best).name)} (${stFmt(ps[best].pts / Math.max(1, ps[best].darts) * 3)}) · Höchstes Finish: ${ps[hiId].hi ? esc(P(hiId).name) + ' (' + ps[hiId].hi + ')' : '–'} · ${tot('t180')}× 180 im Turnier</span></div>`;
+}
+{ const _oT = openTour; openTour = function () { _oT(); const t = store.tour, sh = $('sheet'); if (!t || !sh) return;
+    const br = sh.querySelector('.brk'); if (br) br.insertAdjacentHTML('afterend', tourStatsHtml(t));
+    if (t.over) { const champ = t.rounds[t.rounds.length - 1][0].w, avEl = sh.querySelector('.av');
+      const head = avEl && avEl.parentElement; if (head) head.insertAdjacentHTML('afterbegin', `<div class="trchamp">${trophySvg(trSize(t.ids.length), 96)}</div>`);
+      if (!t.cele) { t.cele = 1; persist(); try { if (store.settings.celebrate !== false) { rainConfetti([P(champ).color, '#E3A83C', '#FFFFFF', '#C8402F'], 70); setTimeout(() => rainConfetti([P(champ).color, '#E3A83C', '#FFFFFF'], 40), 1200); } } catch (e) { } } } }; }
+(() => { const st = document.createElement('style'); st.textContent = `.setdim{opacity:.45}.setfold{display:flex;justify-content:space-between;width:100%;padding:10px 0 2px;font-weight:700;color:var(--ink);font-size:14px}.setfold span{transition:transform .2s}.setfold.open span{transform:rotate(90deg)}.ablic p{font-size:13px;color:var(--mut);margin:6px 0}.abrec .qrbox{margin:0 auto}
+.brp{display:flex;justify-content:space-between;gap:4px;align-items:baseline}.brp .brn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.brp b{flex:none}.bra{display:block;font-size:10px;color:var(--mut);margin:-2px 0 3px;white-space:nowrap}.trst td,.trst th{white-space:nowrap}.trchamp{display:flex;justify-content:center;margin-bottom:-4px;animation:trpop .6s cubic-bezier(.2,1.4,.5,1)}@keyframes trpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}`; document.head.appendChild(st); })();
 
 }
 </script>
