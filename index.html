@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 87, APP_DATE = '13.12.2026';
+const APP_VERSION = 88, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8315,6 +8315,7 @@ const drillArt = (k, W, K, R, G) => {
   const O = (cx, cy, r, c = W) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${S}"/>`;
   const arc = (r1, r2, a1, a2) => { const p = (r, a) => [(50 + r * Math.sin(a)).toFixed(1), (50 - r * Math.cos(a)).toFixed(1)]; const [x1, y1] = p(r2, a1), [x2, y2] = p(r2, a2), [x3, y3] = p(r1, a2), [x4, y4] = p(r1, a1); return `M${x1},${y1} A${r2},${r2} 0 0 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 0 0 ${x4},${y4} Z`; };
   const D = (x, y, a, c = K) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0 L-8 -1.6 L-20 -2.6 L-22 -1.4 L-32 -8 L-36 -8 L-32 0 L-36 8 L-32 8 L-22 1.4 L-20 2.6 L-8 1.6Z" fill="${c}"/>`;
+  const X = (x, y, a) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M-5 -5 L5 5 M5 -5 L-5 5" stroke="${K}" stroke-width="${S}" stroke-linecap="round"/>`;
   const ring = (n, r, on, rad) => [...Array(n)].map((_, i) => { const a = i / n * Math.PI * 2; return `<circle cx="${(50 + r * Math.sin(a)).toFixed(1)}" cy="${(50 - r * Math.cos(a)).toFixed(1)}" r="${rad}" fill="${W}" opacity="${i < on ? 1 : .4}"/>`; }).join('');
   return ({
     c121: `<rect x="8" y="30" width="72" height="44" rx="8" fill="${W}"/>${T(44, 62, '121', 26, K)}<circle cx="80" cy="28" r="16" fill="${R}"/>${T(80, 34, '+1', 16, W)}`,
@@ -8322,9 +8323,9 @@ const drillArt = (k, W, K, R, G) => {
     g420: `<circle cx="50" cy="50" r="40" fill="${W}"/>${O(50, 50, 40, K)}<circle cx="50" cy="50" r="33" fill="none" stroke="${G}" stroke-width="8"/>${T(50, 56, '420', 20, K)}<path d="M50 63 v8 m-5 -5 l5 5 l5 -5" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter"/>`,
     jdc: `<rect x="10" y="12" width="80" height="22" rx="5" fill="${W}"/>${T(50, 28, 'S · D · T', 12, K)}<rect x="10" y="40" width="80" height="22" rx="5" fill="${W}" opacity=".8"/>${T(50, 56, 'D1 – D20', 12, K)}<rect x="10" y="68" width="80" height="22" rx="5" fill="${R}"/>${T(50, 84, 'Bull', 12, W)}`,
     a1: `<path d="${arc(10, 44, -0.34, 0.34)}" fill="${W}"/><path d="${arc(26, 32, -0.34, 0.34)}" fill="${R}"/><path d="${arc(38, 44, -0.34, 0.34)}" fill="${R}"/><circle cx="50" cy="50" r="7" fill="${W}"/>${D(46, 20, -35)}${D(54, 18, -20)}${D(50, 27, -50)}`,
-    priest: `<circle cx="50" cy="50" r="40" fill="${W}"/><circle cx="50" cy="50" r="27" fill="none" stroke="${R}" stroke-width="9"/>${O(50, 50, 40, K)}<circle cx="50" cy="50" r="9" fill="${K}"/>${D(50, 23, -30)}${D(37, 28, -50)}${D(63, 28, -15)}`,
+    priest: `<circle cx="50" cy="50" r="40" fill="${W}"/><circle cx="50" cy="50" r="27" fill="none" stroke="${R}" stroke-width="9"/>${O(50, 50, 40, K)}<circle cx="50" cy="50" r="9" fill="${K}"/>${X(50, 23, 8)}${X(37, 28, -6)}${X(63, 28, 14)}`,
     paw: `${ring(20, 36, 13, 4)}<circle cx="50" cy="50" r="22" fill="${W}"/>${T(50, 57, '+9', 18, K)}`,
-    tgt: `${O(50, 50, 36)}${O(50, 50, 20)}${L('M50 6 v16 M50 78 v16 M6 50 h16 M78 50 h16')}<circle cx="50" cy="50" r="7" fill="${R}"/>${D(57, 43, -30)}${D(44, 55, -55)}${D(56, 57, -15)}`
+    tgt: `<circle cx="44" cy="54" r="38" fill="${W}"/>${O(44, 54, 38, K)}<circle cx="44" cy="54" r="25" fill="none" stroke="${R}" stroke-width="8"/><circle cx="44" cy="54" r="8" fill="${K}"/><rect x="58" y="4" width="40" height="24" rx="12" fill="${K}"/>${T(78, 21, '×99', 14, W)}`
   })[k];
 };
 for (const k of Object.keys(DRILLS)) {
@@ -8410,6 +8411,36 @@ renderTrain = function () {
   const r = RULES['tr-' + tr.k];
   if (r) body.insertAdjacentHTML('beforeend', `<details class="dhow"><summary>So geht's</summary><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="small mut">${esc(r[3])}</p></details>`);
 };
+// v88: Around the Clock, Doppel-Training and Bob's 27 get the drill screen
+const _renderTrainOld3 = renderTrain;
+renderTrain = function () {
+  _renderTrainOld3();
+  if (!tr || !['atc', 'dbl', 'bob'].includes(tr.k)) return;
+  const body = $('trBody'), card = body.querySelector('.card.tgt'); if (!card || body.querySelector('.dhead')) return;
+  const k = tr.k, tg = TARGETS21[tr.i], pc = TR_PAL[k] || '#2F7D4F', bull = tg === 25;
+  const big = k === 'atc' ? (bull ? 'Bull' : String(tg)) : (bull ? 'Bull' : 'D' + tg);
+  const hl = k === 'atc' ? [[tg, 'all']] : [[tg, 'D']];
+  const top = k === 'bob' ? `Runde ${tr.i + 1} von 21` : `Ziel ${tr.i + 1} von 21`;
+  const v = bull ? 50 : tg * 2;
+  const instr = k === 'atc' ? (bull ? 'Triff das Bull, 25 oder 50 zählen.' : `Triff die ${tg}. Single, Double und Triple zählen.`)
+    : k === 'dbl' ? (bull ? 'Triff das Bullseye.' : `Triff die Doppel-${tg}. Nur das Doppel zählt.`)
+    : `3 Darts auf ${bull ? 'das Bullseye' : 'die Doppel-' + tg}. Treffer +${v}, kein Treffer −${v}.`;
+  const bar = `<div class="dbar">${TARGETS21.map((_, i) => `<span class="${i < tr.i ? 'd' : i === tr.i ? 'n' : ''}"></span>`).join('')}</div>`;
+  card.outerHTML = `<div class="card dhead">${miniBoard(hl)}<div style="min-width:0"><div class="small mut" style="font-weight:800;letter-spacing:.06em">${top.toUpperCase()}</div><div class="dbig" style="color:${pc}">${big}</div><div class="small" style="margin-top:2px">${instr}</div></div></div>${bar}`;
+  body.querySelector('.prog')?.remove();
+  if (k === 'bob') {
+    const pts = [...body.querySelectorAll('.card')].find(c => !c.classList.contains('dhead') && c.querySelector('b'));
+    if (pts) pts.outerHTML = `<div class="card dstand"><span class="small mut" style="font-weight:800">PUNKTE</span><b>${tr.score}</b></div>`;
+  }
+  body.querySelectorAll('[data-h="u"]').forEach(b => { b.textContent = '↶ Rückgängig'; const g = b.parentElement; if (g && g.style.gridTemplateColumns) g.style.gridTemplateColumns = '1fr 1fr'; });
+  $('trBack').textContent = '‹ Beenden';
+  const r = RULES['tr-' + k];
+  if (r) body.insertAdjacentHTML('beforeend', `<details class="dhow"><summary>So geht's</summary><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="small mut">${esc(r[3])}</p></details>`);
+};
+$('trBack').onclick = (function (orig) { return () => {
+  if (tr && ['atc', 'dbl', 'bob'].includes(tr.k) && trUndo.length) return trConfirm('Training beenden?', 'Das Ergebnis dieses Trainings wird nicht gespeichert.', 'Beenden', () => { tr = null; trUndo = []; renderTrain(); });
+  return orig();
+}; })($('trBack').onclick);
 (() => { const st = document.createElement('style'); st.textContent = `
 .trcat .tgc{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .trmode{margin:6px 0 2px}
