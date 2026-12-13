@@ -6710,7 +6710,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 142, APP_DATE = '13.12.2026';
+const APP_VERSION = 143, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9524,6 +9524,33 @@ function aimHtml(pid) {
     return h + `<br><b>Aus der Rally:</b> Auf die T20 triffst du ${q} %.${side ? ` Daneben landen deine Darts am häufigsten in der ${side[0]} – ${+side[0] === 5 ? 'du ziehst also eher nach links' : +side[0] === 1 ? 'du ziehst also eher nach rechts' : 'achte auf eine gerade Wurflinie'}.` : ''}`; }; }
 (() => { const st = document.createElement('style'); st.textContent = `.aimrow{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.scard > .sth + .aimrow{border-top:0}.aimbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--soft)}.aimbar i{display:block;height:100%}.aimlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:700;color:var(--mut)}.aimlg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}`; document.head.appendChild(st); })();
 Object.assign(window, { chHitT: (m, n) => chHit(m, n) });
+
+// ===== v143: Pally Coach – sand colour, big title, level ring, focus, today's three tasks =====
+const CO_FOCUS = { co: 'Doppelquote', ra: 'Finishes bis 40', rb: 'Finishes 41–100', rc: 'Hohe Finishes', low: 'Konstanz', bog: 'Rest stellen' };
+function coStepName(k, pid) { if (k === 'focus') { const w = weakDouble(pid); return 'Doppel ' + (w ? (w.weak.k === 'DB' || w.weak.k === 'D25' ? 'Bull' : w.weak.k) : ''); } const t = TRAININGS.find(x => x.k === k); return t ? t.name : k; }
+tipHtml = function (pid) {
+  if (!pid) return ''; const an = coAnalyse(pid), st = coPlan(pid, an), left = st.steps.filter(k => !coDone(st, k)).length, w = an.ready && an.weak[0];
+  const L = an.ready ? an.level : 0, lo = L > 1 ? CO_AVG[L - 2] : 15, hi = L < 10 ? CO_AVG[L - 1] : lo + 10, pct = an.ready ? Math.max(.04, Math.min(1, (an.avg - lo) / Math.max(1, hi - lo))) : 0, C = 2 * Math.PI * 21;
+  const ring = `<svg class="coring" width="52" height="52" viewBox="0 0 50 50" aria-label="Level ${an.ready ? L : 'offen'}"><circle cx="25" cy="25" r="21" fill="none" stroke="#EBD9B4" stroke-width="5"/>${an.ready ? `<circle cx="25" cy="25" r="21" fill="none" stroke="#E3A83C" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 25 25)"/>` : ''}<text x="25" y="31" text-anchor="middle" font-size="17" font-weight="800" fill="#5A3D0C">${an.ready ? L : '–'}</text></svg>`;
+  const chev = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+  const lvName = an.ready ? CO_LV[L - 1] : 'Noch keine Einschätzung', today = left ? `Heute: ${CO_PLAN[st.focus][0]} · ${st.done.length}/${st.steps.length}` : 'Heute erledigt ✓';
+  const nextK = st.steps.find(k => !coDone(st, k)), mins = st.steps.reduce((t, k) => t + (CO_MIN[k] || 5), 0);
+  const tasks = st.steps.map((k, i) => { const dn = coDone(st, k), cur = k === nextK; return `<div class="cotk ${dn ? 'dn' : cur ? 'cur' : ''}"><span class="con">${dn ? '✓' : i + 1}</span><span class="cotn">${esc(coStepName(k, pid))}<small>${CO_MIN[k] || 5} Min.</small></span>${cur ? `<button class="cogo2" data-cohint="${pid}">Los</button>` : dn ? '<span class="comu">erledigt</span>' : `<span class="comu">${i === st.steps.indexOf(nextK) + 1 ? 'als Nächstes' : 'danach'}</span>`}</div>`; }).join('');
+  return `<div class="cocard co2 ${coOpen ? 'open' : ''}"><button class="cotop" data-cotog aria-expanded="${coOpen}">${ring}<span class="cottl"><b>Pally Coach</b><span>Persönliches Training</span></span><span class="cochev">${chev}</span></button>
+    <div class="copills"><span>${esc(lvName)}</span><span>${today}</span></div>
+    <div class="cobody"><div class="coline"><span>${an.ready ? `Level ${L} · ${CO_LV[L - 1]}` : 'Spiel ein paar Legs X01'}</span>${w ? `<span class="cofoc">Fokus: ${esc(CO_FOCUS[w.k] || w.name)}</span>` : ''}</div>
+    <div class="coplan2"><b>Tagesplan: ${CO_PLAN[st.focus][0]} · ca. ${mins} Min.</b>${tasks}</div>
+    <button class="codet2" data-cohead="${pid}">Deine Analyse ansehen ›</button></div></div>`;
+};
+(() => { const st = document.createElement('style'); st.textContent = `.cocard.co2{background:#FBF0D9;color:#5A3D0C;gap:0;padding:14px}.co2 .cotop{color:#5A3D0C;gap:12px}.co2 .coring{flex:none}.cottl{flex:1;display:flex;flex-direction:column;text-align:left}.cottl b{font-size:22px;line-height:1.1}.cottl span{font-size:12.5px;color:#8A6318;font-weight:600;margin-top:2px}
+.copills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.copills span{font-size:11.5px;font-weight:700;background:#fff;border-radius:999px;padding:4px 10px}.co2.open .copills{display:none}
+.co2 .cobody{margin-top:10px;gap:10px}.coline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:12.5px;font-weight:700}.cofoc{margin-left:auto;text-align:right;color:#8A6318}
+.coplan2{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}.coplan2 > b{font-size:13px;margin-bottom:4px}
+.cotk{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #F3E7CF;font-size:14px;font-weight:700;color:#A88A55}.coplan2 > b + .cotk{border-top:0}.cotk.cur{color:#5A3D0C}.cotk.dn{color:#8A6318}
+.con{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none;border:2px solid #E3C88E;box-sizing:border-box}.cotk.cur .con{background:#5A3D0C;color:#FBF0D9;border:0}.cotk.dn .con{background:#E3A83C;color:#fff;border:0}
+.cotn{flex:1;display:flex;flex-direction:column;min-width:0}.cotn small{font-size:11px;font-weight:600;opacity:.8}.comu{font-size:12px;font-weight:600}
+.cogo2{background:#5A3D0C;color:#FBF0D9;border-radius:999px;padding:6px 16px;font-weight:800;font-size:13px;flex:none}
+.codet2{width:100%;min-height:42px;border:1.5px solid #E3C88E;border-radius:12px;font-weight:800;font-size:14px;color:#5A3D0C;background:transparent}`; document.head.appendChild(st); })();
 
 }
 </script>
