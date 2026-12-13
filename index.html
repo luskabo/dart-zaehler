@@ -3995,7 +3995,7 @@ function chWeekStreak(s) {
   return n;
 }
 function chStreakNow(s) { const y = dayKey(Date.now() - 864e5); return s.lastDay === dayKey() || s.lastDay === y ? (s.streak || 0) : 0; }
-function chAwardStages(s) { const o = {}; for (const a of CH_AWARDS) { const v = a.val(s); o[a.k] = a.st.filter(x => v >= x).length; } return o; }
+function chAwardStages(s) { const o = {}; for (const a of CH_AWARDS) { const v = a.val(s); o[a.k] = a.st.filter(x => a.low ? v > 0 && v <= x : v >= x).length; } return o; }
 function chStatLine(ok) {
   const t = ch.task.type, p = ch.task.p;
   return t === 'score' ? `${ch.okVisits} von ${p.K} Aufnahmen mit ${p.P}+ · ${ch.visits.length} Aufnahmen` :
@@ -4150,7 +4150,7 @@ function chAwardsHtml(pid) {
   return `<div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Awards</b><span class="small mut">Level ${lv} · ${s.xp} XP</span></div>
     <div class="awgrid">${CH_AWARDS.map(a => { const k = st[a.k], v = a.val(s), nx = a.st[k];
       const shown = k ? a.st[k - 1] : a.st[0];
-      return `<div class="aw">${hexBadge(AW_COL[a.k], k ? metal[k - 1] : null, a.k === 'triple' ? 'T20' : a.k === 'double' ? 'D16' : shown, k ? MEDAL[k - 1] : 'offen', !!k)}<b class="small">${a.name}</b><span class="small mut" style="font-size:11px" title="${a.desc}">${nx ? `${Math.min(v, nx)} / ${nx}` : 'komplett'}</span></div>`; }).join('')}</div></div>`;
+      return `<div class="aw">${hexBadge(AW_COL[a.k], k ? metal[k - 1] : null, a.k === 'triple' ? 'T20' : a.k === 'double' ? 'D16' : shown, k ? MEDAL[k - 1] : 'offen', !!k)}<b class="small">${a.name}</b><span class="small mut" style="font-size:11px" title="${a.desc}">${nx ? (a.low ? `${v || '–'} → ${nx}` : `${Math.min(v, nx)} / ${nx}`) : 'komplett'}</span></div>`; }).join('')}</div></div>`;
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-chshare]')) { shareStage(chPid()); return; }
@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 88, APP_DATE = '13.12.2026';
+const APP_VERSION = 89, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7428,7 +7428,7 @@ const AW_WHY = { triple: 'Für Fortschritte bei den Triple-Aufgaben der Tages-Ch
 function openAward(pid, i) {
   const a = CH_AWARDS[i]; if (!a) return; const s = chState(pid), k = chAwardStages(s)[a.k], v = a.val(s);
   const cols = ['#B87333', '#9AA3AD', '#D4A017'];
-  openSheet(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:6px"><b style="font-size:22px">${esc(a.name)}</b><span>${AW_WHY[a.k] || esc(a.desc)}</span><span class="small mut">Bisher: ${v}${k ? ' · ' + MEDAL[k - 1] + ' erreicht' : ''}</span></div>
+  openSheet(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:6px"><b style="font-size:22px">${esc(a.name)}</b><span>${AW_WHY[a.k] || esc(a.desc)}</span><span class="small mut">Bisher: ${v || '–'}${k ? ' · ' + MEDAL[k - 1] + ' erreicht' : ''}</span></div>
     <div class="awtiers">${a.st.map((n, j) => `<div class="awt ${k > j ? 'ok' : ''}"><span class="awdot" style="background:${k > j ? cols[j] : "transparent"};box-shadow:inset 0 0 0 3px ${cols[j]}"></span><span style="flex:1"><b>${MEDAL[j]}</b><br><span class="small mut">${(AW_UNIT[a.k] || ((x) => x))(n)}</span></span>${k > j ? '<b style="color:#2F7D4F">✓</b>' : ''}</div>`).join('')}</div>
     <span class="small mut" style="text-align:center">${/^(tr_|reflex|cow|bogey|mem|restk)/.test(a.k) ? 'Diesen Award gibt es für deinen Bestwert unter Training.' : 'Awards gibt es über die Tages-Challenges auf der Startseite.'}</span>
     <button class="ghost-btn" data-close style="background:var(--soft)">OK</button>`, (sh) => sh.querySelector('[data-close]').onclick = closeSheet);
@@ -8281,18 +8281,28 @@ $('trBack').onclick = (function (orig) { return () => {
 Object.assign(window, { DRILLS, coMinDarts: (r) => coMinDarts(r), drillSubmit: (v) => drillSubmit(v) });
 // ---- v81: awards for the board drills ----
 [
-  ['c121', 'Checkout-Leiter', 'höchstes Finish im 121 Checkout', [125, 130, 140], (b) => b, (n) => `ein Finish ab ${n} im 121 Checkout`],
-  ['catch40', 'Fänger', 'Bestwert in Catch 40', [60, 90, 120], (b) => b, (n) => `${n} Punkte in Catch 40`],
-  ['g420', 'Doppel-Abbauer', 'abgebaute Punkte im Spiel 420', [220, 320, 420], (b) => 420 - b, (n) => `${n} von 420 abgebaut (Endstand ${420 - n})`],
-  ['jdc', 'JDC-Absolvent', 'Bestwert in der JDC Challenge', [800, 1200, 1600], (b) => b, (n) => `${n} Punkte in der JDC Challenge`],
-  ['a1', 'Gruppierer', 'Bestwert im A1 Drill', [15, 25, 35], (b) => b, (n) => `${n} Erfolge im A1 Drill`],
-  ['priest', 'Triple-Schüler', "Bestwert in Priestley's Triples", [30, 45, 60], (b) => b, (n) => `${n} Punkte in Priestley's Triples`],
-  ['paw', 'Weltreisender', 'Bestwert im RTW Scoring', [60, 90, 120], (b) => b, (n) => `${n} Punkte im RTW Scoring`],
-  ['tgt', 'Zielwasser', 'Bestwert im Target Training', [33, 45, 60], (b) => b, (n) => `${n} Treffer von 99 im Target Training`]
+  ['c121', 'Checkout-Leiter', 'höchstes Finish im 121 Checkout', [123, 126, 129], (b) => b, (n) => `ein Finish ab ${n} im 121 Checkout`],
+  ['catch40', 'Fänger', 'Bestwert in Catch 40', [50, 80, 110], (b) => b, (n) => `${n} Punkte in Catch 40`],
+  ['g420', 'Doppel-Abbauer', 'abgebaute Punkte im Spiel 420', [160, 280, 400], (b) => 420 - b, (n) => `${n} von 420 abgebaut (Endstand ${420 - n})`],
+  ['jdc', 'JDC-Absolvent', 'Bestwert in der JDC Challenge', [500, 800, 1200], (b) => b, (n) => `${n} Punkte in der JDC Challenge`],
+  ['a1', 'Gruppierer', 'Bestwert im A1 Drill', [10, 20, 32], (b) => b, (n) => `${n} Erfolge im A1 Drill`],
+  ['priest', 'Triple-Schüler', "Bestwert in Priestley's Triples", [25, 40, 55], (b) => b, (n) => `${n} Punkte in Priestley's Triples`],
+  ['paw', 'Weltreisender', 'Bestwert im RTW Scoring', [40, 60, 80], (b) => b, (n) => `${n} Punkte im RTW Scoring`],
+  ['tgt', 'Zielwasser', 'Bestwert im Target Training', [15, 25, 40], (b) => b, (n) => `${n} Treffer von 99 im Target Training`]
 ].forEach(([k, name, desc, st, conv, unit]) => {
   const ak = 'tr_' + k;
   CH_AWARDS.push({ k: ak, name, desc, st, val: (s) => { const p = chPidOf(s), d = p && trData(p, k); return d && d.best !== undefined ? Math.max(0, conv(d.best)) : 0; } });
   AW_UNIT[ak] = unit; AW_WHY[ak] = `Für deinen Bestwert im Board-Training ${DRILLS[k].name}.`; AW_COL[ak] = DRILLS[k].color;
+});
+// v89: awards for Around the Clock, Doppel-Training, Bob's 27 (darts: lower is better)
+[
+  ['atc', 'Uhrwerk', 'wenigste Darts bei Around the Clock', [60, 40, 30], true, (n) => `höchstens ${n} Darts bei Around the Clock`],
+  ['dbl', 'Doppel-Sammler', 'wenigste Darts im Doppel-Training', [120, 80, 55], true, (n) => `höchstens ${n} Darts im Doppel-Training`],
+  ['bob', 'Überlebenskünstler', "Bestwert in Bob's 27", [100, 300, 600], false, (n) => `${n} Punkte in Bob's 27`]
+].forEach(([k, name, desc, st, low, unit]) => {
+  const ak = 'tr_' + k, t = TRAININGS.find(x => x.k === k);
+  CH_AWARDS.push({ k: ak, name, desc, st, low, val: (s) => { const p = chPidOf(s), d = p && trData(p, k); return d && d.best !== undefined ? Math.max(0, d.best) : 0; } });
+  AW_UNIT[ak] = unit; AW_WHY[ak] = `Für deinen Bestwert im Board-Training ${t ? t.name : k}.`; AW_COL[ak] = t ? t.color : '#4F8F7A';
 });
 // ---- v84: training overview by purpose + colour families, richer drill screen ----
 const TR_CATS = [
