@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 94, APP_DATE = '13.12.2026';
+const APP_VERSION = 95, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7831,7 +7831,7 @@ TR_COL_OLD.reflex = '#7A4E9A';
 TR_ICON_OLD.reflex = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="27" r="15"/><path d="M24 27 L24 18 M20 7 H28 M24 7 V12 M36 14 l2.5 -2.5"/></svg>';
 TR_ICON.reflex = fSvg(`${fLs(50, 46, 25)}<circle cx="50" cy="46" r="25" fill="${FK}"/><circle cx="50" cy="46" r="20" fill="${FW}"/><rect x="45" y="13" width="10" height="7" rx="2" fill="${FK}"/><path d="M50 46 L50 31" stroke="${FR}" stroke-width="3.4" stroke-linecap="round"/><path d="M50 46 L60 52" stroke="${FK}" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="46" r="3" fill="${FK}"/>`);
 TR_ICON2.reflex = g2Svg(`<circle cx="50" cy="54" r="30" fill="${G2W}"/><circle cx="50" cy="54" r="30" fill="none" stroke="${G2K}" stroke-width="5"/><rect x="44" y="14" width="12" height="9" fill="${G2K}"/>${g2L('M50 54 V34', G2R, 4)}${g2L('M50 54 L63 62', G2K, 3.5)}`);
-RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und so schnell wie möglich das Finish tippen.', ['Letzter Dart: Zwei Darts fliegen auf dem Profi-Weg, manchmal landet einer knapp daneben. Du rechnest den Rest und tippst das Doppel.', 'Ganzer Weg: Du tippst alle Darts bis zum Checkout selbst.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
+RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und so schnell wie möglich das Finish tippen.', ['Letzter Dart: Zwei Darts fliegen auf dem Profi-Weg, manchmal landet einer knapp daneben. Du rechnest den Rest und tippst das Doppel.', 'Plan & Reaktion: Du tippst deinen ganzen Weg. Dann fliegen die Darts, manchmal landet einer daneben. Du korrigierst den letzten Dart.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
 const _bestTextRx = bestText;
 bestText = function (k, b) { if (k === 'reflex') return b ? `Bestwert ${b.best} Punkte` : 'noch kein Ergebnis'; return _bestTextRx(k, b); };
 const _startTrRx = startTr;
@@ -7846,7 +7846,7 @@ renderTrain = function () {
   $('trInfo').textContent = `Checkout-Reflex · ${esc(P(trPid).name)}`;
   if ($('rxB') && $('trBody').dataset.k === tr.k) { $('trBody').querySelectorAll('[data-rxm]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.rxm === tr.mode))); rxPrepSync(); return; }
   $('trBody').dataset.k = tr.k;
-  $('trBody').innerHTML = `<div class="seg">${[[1, 'Letzter Dart'], [2, 'Ganzer Weg']].map(([m, l]) => `<button data-rxm="${m}" aria-pressed="${tr.mode === m}">${l}</button>`).join('')}</div>
+  $('trBody').innerHTML = `<div class="seg">${[[1, 'Letzter Dart'], [2, 'Plan & Reaktion']].map(([m, l]) => `<button data-rxm="${m}" aria-pressed="${tr.mode === m}">${l}</button>`).join('')}</div>
     <div class="rxprep"><span>Bedenkzeit</span>${[[3, '3 s'], [6, '6 s'], [10, '10 s'], [0, 'Tippen']].map(([v, l]) => `<button data-rxp="${v}">${l}</button>`).join('')}</div>
     <div class="rxhd"><div class="rxch"><span id="rx0">–</span><span id="rx1">–</span><span id="rx2">–</span></div><div style="text-align:center"><div class="small mut" style="font-weight:700" id="rxLab">Rest</div><div class="rxrest" id="rxRest">–</div></div><div class="rxtm small mut" id="rxClk">0,0 s</div></div>
     <div class="rxwrap"><svg id="rxB" viewBox="-114 -114 228 228" aria-label="Dartscheibe zum Antippen"></svg><div class="rxcd" id="rxCd"><span>Rest</span><b id="rxCdn">–</b><span id="rxCdt">Start in 3</span></div><div class="rxbub" id="rxBub" hidden></div></div>
@@ -7958,9 +7958,11 @@ function rxNext() {
       later(2900, () => rxFly(a2, d2, '#8A929C', () => { tr.thrown.push(d2); tr.rest -= rxVal(d2); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); rxSet('rxMsg', 'Rechne den Rest und checke aus!'); clock(); }));
     });
   } else {
-    const pool = [121, 100, 96, 81, 170, 110, 64, 141, 76, 57, 132, 90, 40, 61, 107, 98, 115, 72, 87, 160];
-    tr.rest = pool[Math.floor(Math.random() * pool.length)]; rxSet('rxRest', tr.rest); rxSet('rxLab', 'Rest'); rxSet('rxMsg', 'Spiel den ganzen Weg');
-    countdown(tr.rest, () => { rxSet('rxMsg', 'Los!'); clock(); });
+    // v95: Plan & Reaktion – plan the whole route, darts fly, then correct the last dart
+    const pool = rxNext.pool || (rxNext.pool = [...Array(110).keys()].map(i => 61 + i).filter(r => { const w = COW(r); return w.length && w[0].length >= 2; }));
+    tr.start = tr.rest = pool[Math.floor(Math.random() * pool.length)]; tr.phase = 'plan'; tr.plan = [];
+    rxSet('rxRest', tr.rest); rxSet('rxLab', 'Rest'); rxSet('rxMsg', 'Plane deinen Weg …');
+    countdown(tr.rest, () => { rxSet('rxMsg', 'Tippe deinen ganzen Weg'); clock(); });
   }
 }
 function rxThrow(v) {
@@ -7969,7 +7971,7 @@ function rxThrow(v) {
   try { sfx.dart(m === 'T' ? 3 : m === 'D' ? 2 : 1, n); } catch (e) { }
   tr.thrown.push(v); rxChips();
   const stopClock = () => { clearInterval(tr.tick); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); };
-  if (tr.mode === 1 || tr.thrown.length >= 3 || tr.rest - rxVal(v) <= 1) stopClock();
+  if (tr.mode === 1 || tr.phase === 'fix') stopClock();
   const res = (ok, big, small) => { const el = $('rxMsg'); if (el) el.innerHTML = `<div class="rxres ${ok ? 'ok' : 'no'}"><b>${big}</b><span>${small}</span></div>`; };
   const win = (pts) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += pts; rxPin(v); sfx.ton(); res(true, '✓ Richtig', `${rxName(v)} · ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(3000, rxNext); };
   const fail = (txt) => { tr.live = false; stopClock(); rxPin(v, '#C8402F'); sfx.bust(); res(false, '✗ Leider nicht', txt); later(3500, rxNext); };
@@ -7977,17 +7979,40 @@ function rxThrow(v) {
     if (m === 'D' && rxVal(v) === tr.rest) return win(Math.max(20, Math.round(100 - Math.max(0, t - .6) * 30)));
     return fail(`${rxName(v)} getippt · richtig wäre ${tr.rest === 50 ? 'Bull' : tr.rest <= 40 && tr.rest % 2 === 0 ? 'D' + tr.rest / 2 : 'kein Finish'}`);
   }
-  tr.rest -= rxVal(v); rxSet('rxRest', tr.rest);
-  if (tr.rest === 0 && m === 'D') return win(Math.max(20, Math.round(100 - Math.max(0, t - 2) * 18)));
-  if (tr.rest <= 1) return fail('Bust!');
-  if (tr.thrown.length >= 3) return fail(`Nicht ausgecheckt. Rest ${tr.rest}.`);
+  if (tr.phase === 'fix') {
+    const need = tr.rest, fp = Math.max(10, Math.round(50 - Math.max(0, t - .6) * 15)), right = need === 50 ? 'Bull' : 'D' + need / 2;
+    if (m === 'D' && rxVal(v) === need) { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += tr.planPts + fp; rxPin(v); sfx.ton(); res(true, '✓ Richtig', `${tr.missed ? 'Korrigiert auf ' : ''}${rxName(v)} · ${t.toFixed(2).replace('.', ',')} s · +${tr.planPts + fp}`); later(3000, rxNext); return; }
+    tr.pts += tr.planPts; rxSet('rxScore', `Runde ${tr.round} / 10 · ${tr.pts} Punkte`);
+    return fail(`${rxName(v)} getippt · richtig wäre ${right}${tr.planPts ? ` · Plan +${tr.planPts}` : ''}`);
+  }
+  // plan phase
+  tr.plan.push(v); tr.rest -= rxVal(v); rxSet('rxRest', tr.rest);
+  if (tr.rest === 0 && m === 'D') {
+    clearInterval(tr.tick); tr.live = false; tr.planPts = Math.max(10, Math.round(50 - Math.max(0, t - 2) * 6)); rxPin(v);
+    const n = tr.plan.length; if (n === 1) { tr.hits++; tr.sum += t; tr.pts += 100; sfx.ton(); res(true, '✓ Direkt ausgecheckt', `${rxName(v)} · +100`); later(3000, rxNext); return; }
+    // the last set-up dart may land next to its aim, but a one-dart finish always remains
+    const hits = tr.plan.slice(0, n - 1), li = hits.length - 1, before = tr.start - hits.slice(0, li).reduce((q, x) => q + rxVal(x), 0);
+    tr.missed = false;
+    if (Math.random() < .6) { for (let k = 0; k < 12; k++) { const x = rxMiss(hits[li]); if (x !== hits[li] && rxOneDart(before - rxVal(x))) { hits[li] = x; tr.missed = true; break; } } }
+    res(true, '✓ Weg gültig', `${tr.plan.map(rxName).join(' · ')} · +${tr.planPts}`);
+    later(1600, () => {
+      const g = $('rxPins'); if (g) g.innerHTML = ''; tr.thrown = []; rxChips(); tr.rest = tr.start; rxSet('rxRest', tr.start); rxSet('rxLab', 'Rest vor der Aufnahme'); rxSet('rxMsg', 'Deine Darts fliegen …');
+      hits.forEach((h, i) => later(300 + i * 2600, () => rxFly(tr.plan[i], h, '#8A929C', () => {
+        tr.thrown.push(h); tr.rest -= rxVal(h); rxChips(); sfx.dart(h[0] === 'T' ? 3 : h[0] === 'D' ? 2 : 1, +h.slice(1));
+        if (i === hits.length - 1) { tr.phase = 'fix'; rxSet('rxMsg', 'Dein letzter Dart?'); tr.live = true; tr.t0 = performance.now(); tr.tick = setInterval(() => rxSet('rxClk', (Math.round((performance.now() - tr.t0) / 100) / 10).toFixed(1).replace('.', ',') + ' s'), 100); }
+      })));
+    });
+    return;
+  }
+  if (tr.rest <= 1) { stopClock(); return fail('Bust! Kein gültiger Weg.'); }
+  if (tr.plan.length >= 3) { stopClock(); return fail(`Nicht ausgecheckt, Rest ${tr.rest}.`); }
   rxPin(v);
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rxm]'); if (!b || !tr || tr.k !== 'reflex') return;
   const m = Number(b.dataset.rxm); if (m === tr.mode) return;
   const go = () => { store.settings.rxMode = m; persist(); clearInterval(tr.tick); tr.token = 0; startTr('reflex'); };
-  if (tr.round > 1 || tr.live || (tr.thrown && tr.thrown.length)) return trConfirm(`Zu „${m === 1 ? 'Letzter Dart' : 'Ganzer Weg'}“ wechseln?`, 'Das laufende Training wird beendet und neu gestartet.', 'Wechseln und neu starten', go);
+  if (tr.round > 1 || tr.live || (tr.thrown && tr.thrown.length)) return trConfirm(`Zu „${m === 1 ? 'Letzter Dart' : 'Plan & Reaktion'}“ wechseln?`, 'Das laufende Training wird beendet und neu gestartet.', 'Wechseln und neu starten', go);
   go();
 });
 (() => {
@@ -8332,7 +8357,7 @@ $('trBack').onclick = (function (orig) { return () => {
   if (tr && DRILLS[tr.k]) { tr = null; renderTrain(); return; }
   return orig();
 }; })($('trBack').onclick);
-Object.assign(window, { rxSetup: () => rxSetup(), DRILLS, coMinDarts: (r) => coMinDarts(r), drillSubmit: (v) => drillSubmit(v) });
+Object.assign(window, { rxSetup: () => rxSetup(), rxT: { COW: (r) => COW(r), rxMiss: (v) => rxMiss(v), rxOneDart: (r) => rxOneDart(r), rxVal: (v) => rxVal(v) }, DRILLS, coMinDarts: (r) => coMinDarts(r), drillSubmit: (v) => drillSubmit(v) });
 // ---- v81: awards for the board drills ----
 [
   ['c121', 'Checkout-Leiter', 'höchstes Finish im 121 Checkout', [123, 126, 129], (b) => b, (n) => `ein Finish ab ${n} im 121 Checkout`],
