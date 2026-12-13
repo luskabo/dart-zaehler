@@ -844,6 +844,7 @@ function endVisit(m, bust, checkout) {
     const coVal = m.restStart;
     m.rest[p] = 0; m.restStart = 0;
     m.legs[p]++;
+    for (const q of Object.keys(m.stats)) m.stats[q].legs = (m.stats[q].legs || 0) + 1;
     if (!m.members) { const starter = m.players[m.legStarter], dec = m.cfg.legsToWin > 1 && m.players.every(q => (q === p ? m.legs[q] - 1 : m.legs[q]) === m.cfg.legsToWin - 1);
       for (const q of m.players) { const sq = m.stats[q]; if (!sq) continue; const k = q === starter ? 'hold' : 'brk', e = sq[k] = sq[k] || [0, 0]; e[0]++; if (q === p) e[1]++; if (dec) { const d = sq.dec = sq.dec || [0, 0]; d[0]++; if (q === p) d[1]++; } } }
     m.legLog.push({ set: m.setNo, leg: m.legNo, winner: p, checkout: coVal, darts: legDarts });
@@ -5454,7 +5455,7 @@ function showLegEnd(ev) {
   });
 }
 function statMerge(c, s) { // v106 detail fields
-  for (const k of ['busts', 'vn', 'vs', 'vq', 'l5n', 'l5d', 'l12', 'l15', 'l18']) if (s[k]) c[k] = (c[k] || 0) + s[k];
+  for (const k of ['busts', 'vn', 'vs', 'vq', 'l5n', 'l5d', 'l12', 'l15', 'l18', 'legs']) if (s[k]) c[k] = (c[k] || 0) + s[k];
   for (const [o, n] of [['vb', s.vb], ['fin', s.fin]]) if (n) { c[o] = c[o] || {}; for (const [k, v] of Object.entries(n)) c[o][k] = (c[o][k] || 0) + v; }
   for (const f of ['cor', 'fk', 'fm']) if (s[f]) { c[f] = c[f] || {}; for (const [k, v] of Object.entries(s[f])) { const e = c[f][k] = c[f][k] || [0, 0]; e[0] += v[0]; e[1] += v[1]; } }
   for (const f of ['dbl1', 'fa', 'hold', 'brk', 'dec', 'bog']) if (s[f]) { const e = c[f] = c[f] || [0, 0]; e[0] += s[f][0]; e[1] += s[f][1]; }
@@ -6685,7 +6686,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 111, APP_DATE = '13.12.2026';
+const APP_VERSION = 112, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8655,7 +8656,9 @@ AW_UNIT.allround = (n) => `${n} verschiedene Trainings abgeschlossen`; AW_WHY.al
     return r; }; }
 Object.assign(window, { trFinishT: (a, b, c) => trFinish(a, b, c) });
 // ===== v107: statistics by period (today / 7 / 30 days / year / total) =====
-const ST_PER = [['d', 'Heute'], ['7', '7 Tage'], ['30', '30 Tage'], ['y', 'Jahr'], ['all', 'Gesamt']];
+const ST_PER = [['last', 'Letzte Sitzung'], ['30', '30 Legs'], ['100', '100 Legs'], ['all', 'Gesamt']];
+const stLegs = (d) => d.legs || Math.max(1, Math.round((d.darts || 0) / 22));
+const stPerOf = () => { const v = store.settings.statsPer; return ['last', '30', '100', 'all'].includes(v) ? v : '30'; };
 const stKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function stRange(per, back) { // [fromKey, toKey] for the period, back=1 → the period before
   const len = { d: 1, '7': 7, '30': 30, y: 365 }[per] || 0, end = new Date(); end.setHours(12, 0, 0, 0); end.setDate(end.getDate() - len * (back || 0));
@@ -8663,20 +8666,22 @@ function stRange(per, back) { // [fromKey, toKey] for the period, back=1 → the
 }
 function stAgg(c, per, back) {
   if (per === 'all') return back ? null : Object.assign({ dayList: Object.entries(c.days || {}).sort() }, c);
-  const [f, t] = stRange(per, back), a = Object.assign(blankStats(), { matches: 0, wins: 0, dbl: {}, dayList: [] });
-  for (const [k, d] of Object.entries(c.days || {}).sort()) {
-    if (k < f || k > t) continue; a.dayList.push([k, d]);
+  const days = Object.entries(c.days || {}).sort().reverse(), a = Object.assign(blankStats(), { matches: 0, wins: 0, dbl: {}, dayList: [], legsN: 0 });
+  // newest days until the leg target is reached; back=1 → the block of days right before it
+  const need = per === 'last' ? 0 : +per, pick = (from) => { const out = []; let n = 0, i = from; if (per === 'last') { if (days[i]) out.push(days[i]); return [out, i + 1]; } for (; i < days.length && n < need; i++) { out.push(days[i]); n += stLegs(days[i][1]); } return [out, i]; };
+  let [cur, nx] = pick(0);
+  if (back) { if (per === 'last') { let n = 0, out = []; for (let i = 1; i < days.length && n < 100; i++) { out.push(days[i]); n += stLegs(days[i][1]); } cur = out; } else cur = pick(nx)[0]; }
+  for (const [k, d] of cur.reverse()) { a.dayList.push([k, d]); a.legsN += stLegs(d);
     for (const x of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits', 'legsWon', 'matches', 'wins']) a[x] += d[x] || 0;
     a.highCO = Math.max(a.highCO, d.highCO || 0); if (d.bestLeg) a.bestLeg = a.bestLeg ? Math.min(a.bestLeg, d.bestLeg) : d.bestLeg;
-    for (const [s, v] of Object.entries(d.segs || {})) a.segs[s] = (a.segs[s] || 0) + v;
-    for (const [s, v] of Object.entries(d.dbl || {})) { const e = a.dbl[s] = a.dbl[s] || [0, 0]; e[0] += v[0]; e[1] += v[1]; }
-    statMerge(a, d);
-  }
+    for (const [s2, v] of Object.entries(d.segs || {})) a.segs[s2] = (a.segs[s2] || 0) + v;
+    for (const [s2, v] of Object.entries(d.dbl || {})) { const e = a.dbl[s2] = a.dbl[s2] || [0, 0]; e[0] += v[0]; e[1] += v[1]; }
+    statMerge(a, d); }
   return a.darts ? a : (back ? null : a);
 }
 const stM = {
   avg: (a) => a.darts ? a.points / a.darts * 3 : null, f9: (a) => a.f9darts ? a.f9pts / a.f9darts * 3 : null,
-  co: (a) => a.coChances ? a.coHits / a.coChances * 100 : null, ton: (a) => a.darts ? (a.t100 || 0) + (a.t140 || 0) + (a.t180 || 0) : null,
+  co: (a) => a.coChances ? a.coHits / a.coChances * 100 : null, ton: (a) => a.darts ? ((a.t100 || 0) + (a.t140 || 0) + (a.t180 || 0)) / (a.darts / 3) * 100 : null,
   dpl: (a) => a.l5n ? a.l5d / a.l5n : null, bust: (a) => (a.vn || a.busts) ? (a.busts || 0) / ((a.vn || 0) + (a.busts || 0)) * 100 : null
 };
 const stArea = (a) => { let n = 0, t = 0; for (const [k, v] of Object.entries(a.segs || {})) { const num = +k.replace(/\D/g, ''); if (!num || k === 'Bull') continue; t += v; if ([20, 1, 5].includes(num)) n += v; } return t >= 30 ? n / t * 100 : null; };
@@ -8702,33 +8707,38 @@ function stInsights(a) {
   return { good: good.slice(0, 3), bad: bad.slice(0, 3), tip };
 }
 function stFatigue(a) { let f = 0, s = 0, n = 0; for (const [, d] of a.dayList || []) { const g = d.games || []; if (g.length < 3) continue; const h = Math.floor(g.length / 2); f += g.slice(0, h).reduce((t, x) => t + x.avg, 0) / h; s += g.slice(h).reduce((t, x) => t + x.avg, 0) / (g.length - h); n++; } return n ? [f / n, s / n] : null; }
-function stForm(a, per, color) {
-  let pts = [];
-  if (per === 'd') pts = ((a.dayList[0] || [])[1] || { games: [] }).games.map((g, i) => [String(i + 1), g.avg]);
-  else if (per === 'y' || per === 'all') { const mo = {}; for (const [k, d] of a.dayList) { const m = k.slice(0, 7), e = mo[m] = mo[m] || [0, 0]; e[0] += d.points; e[1] += d.darts; } pts = Object.entries(mo).sort().slice(-12).map(([m, [p, d]]) => [['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'][+m.slice(5) - 1], d ? p / d * 3 : 0]); }
-  else pts = a.dayList.map(([k, d]) => [k.slice(8) + '.', d.darts ? d.points / d.darts * 3 : 0]);
-  if (pts.length < 2) return '<span class="small mut">Ab zwei Spieltagen erscheint hier dein Verlauf.</span>';
+const stDate = (k) => `${+k.slice(8)}.${+k.slice(5, 7)}.`;
+function stWeek(k) { const d = new Date(k + 'T12:00:00'), day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); return stKey(d); }
+function stForm(c, fm, color) { // calendar view: average per play day / week / month with comparison to the period before
+  const b = {}; for (const [k, d] of Object.entries(c.days || {})) { const key = fm === 'd' ? k : fm === 'w' ? stWeek(k) : k.slice(0, 7), e = b[key] = b[key] || [0, 0, 0]; e[0] += d.points || 0; e[1] += d.darts || 0; e[2] += stLegs(d); }
+  const MO = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  const lab = (k) => fm === 'm' ? MO[+k.slice(5) - 1] : stDate(k);
+  const pts = Object.entries(b).sort().filter(([, e]) => e[1]).slice(fm === 'd' ? -30 : -12).map(([k, e]) => [lab(k), e[0] / e[1] * 3, e[2], k]);
+  if (pts.length < 2) return '<span class="small mut">Ab zwei Spiel' + (fm === 'd' ? 'tagen' : fm === 'w' ? 'wochen' : 'monaten') + ' erscheint hier dein Verlauf.</span>';
   const W = 330, H = 100, lo = Math.floor(Math.min(...pts.map(p => p[1])) / 5) * 5, hi = Math.ceil(Math.max(...pts.map(p => p[1])) / 5) * 5 || 5;
   const x = (i) => 24 + i * (W - 34) / (pts.length - 1), y = (v) => 8 + (H - 28) * (1 - (v - lo) / Math.max(1, hi - lo)), every = Math.ceil(pts.length / 7);
+  const [l1, l0] = [pts[pts.length - 1], pts[pts.length - 2]], df = l1[1] - l0[1], nm = { d: ['Letzter Spieltag', 'davor'], w: ['Letzte Spielwoche', 'davor'], m: ['Letzter Spielmonat', 'davor'] }[fm];
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Average-Verlauf"><text x="0" y="${y(hi) + 4}" font-size="10" fill="var(--mut)">${hi}</text><text x="0" y="${y(lo) + 4}" font-size="10" fill="var(--mut)">${lo}</text>
     <polyline points="${pts.map((p, i) => x(i).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-    ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3.5" fill="${color}"/>${i % every === 0 || i === pts.length - 1 ? `<text x="${x(i).toFixed(1)}" y="${H - 4}" font-size="10" fill="var(--mut)" text-anchor="middle">${p[0]}</text>` : ''}`).join('')}</svg>`;
+    ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3.5" fill="${color}"/>${i % every === 0 || i === pts.length - 1 ? `<text x="${x(i).toFixed(1)}" y="${H - 4}" font-size="10" fill="var(--mut)" text-anchor="middle">${p[0]}</text>` : ''}`).join('')}</svg>
+    <span class="small mut">${nm[0]} (${l1[0]}): <b style="color:var(--ink)">Ø ${stFmt(l1[1])}</b> · ${nm[1]} Ø ${stFmt(l0[1])} <span class="${df >= 0 ? 'stup' : 'stdn'}">${df >= 0 ? '▲' : '▼'} ${stFmt(Math.abs(df))}</span></span>`;
 }
 function stHtml(p) {
-  const c = store.career[p.id] || blankStats(), per = store.settings.statsPer || '7', a = stAgg(c, per), b = stAgg(c, per, 1);
+  const c = store.career[p.id] || blankStats(), per = stPerOf(), a = stAgg(c, per), b = stAgg(c, per, 1);
   const seg = `<div class="seg stper">${ST_PER.map(([k, l]) => `<button data-per="${k}" aria-pressed="${per === k}">${l}</button>`).join('')}</div>`;
-  if (!a.darts) return seg + `<div class="card scard"><b>Noch keine Würfe ${per === 'd' ? 'heute' : 'in diesem Zeitraum'}</b><span class="small mut">Seit dem letzten Update zählt die App jedes X01-Spiel pro Tag. „Gesamt“ zeigt auch ältere Spiele.</span></div>`;
-  const cmp = b ? `vs. ${{ d: 'gestern', '7': 'Vorwoche', '30': 'Vormonat', y: 'Vorjahr' }[per]}` : '';
-  let h = seg + `<div class="card scard"><div class="sth"><b>Überblick</b><span class="small mut">${cmp || a.darts + ' Darts'}</span></div><div class="stk">
+  if (!a.darts) return seg + `<div class="card scard"><b>Noch keine Würfe erfasst</b><span class="small mut">Seit dem letzten Update zählt die App jedes X01-Spiel. „Gesamt“ zeigt auch ältere Spiele.</span></div>`;
+  const dl = a.dayList.length, base = per === 'all' ? `${a.darts} Darts` : `${a.legsN} Legs · ${dl === 1 ? stDate(a.dayList[0][0]) : dl + ' Spieltage'}`;
+  const cmp = b ? (per === 'last' ? 'vs. Ø der 100 Legs davor' : `vs. ${per} Legs davor`) : '';
+  let h = seg + `<div class="card scard"><div class="sth"><b>Überblick</b><span class="small mut">${base}</span></div>${cmp ? `<span class="small mut" style="margin-top:-6px">${cmp}</span>` : ''}<div class="stk">
     ${stKpi('3-Dart-Ø', stM.avg(a), b && stM.avg(b), '', false, 1)}${stKpi('First 9', stM.f9(a), b && stM.f9(b), '', false, 1)}${stKpi('Checkout', stM.co(a), b && stM.co(b), ' %', false, 0)}
-    ${stKpi('100+', stM.ton(a), b && stM.ton(b), '', false, 0)}${stKpi('Darts / Leg', stM.dpl(a), b && stM.dpl(b), '', true, 1)}${stKpi('Busts', stM.bust(a), b && stM.bust(b), ' %', true, 0)}</div></div>`;
+    ${stKpi('100+ Aufnahmen', stM.ton(a), b && stM.ton(b), ' %', false, 0)}${stKpi('Darts / Leg', stM.dpl(a), b && stM.dpl(b), '', true, 1)}${stKpi('Busts', stM.bust(a), b && stM.bust(b), ' %', true, 0)}</div></div>`;
   const ins = stInsights(a);
   if (ins.good.length || ins.bad.length) { const t = ins.tip && TRAININGS.find(x => x.k === ins.tip[0]);
     h += `<div class="card scard"><b>Stärken & Schwächen</b><div class="stsw"><div class="g"><b>STARK</b>${ins.good.map(esc).join('<br>') || '–'}</div><div class="r"><b>DARAN ARBEITEN</b>${ins.bad.map(esc).join('<br>') || '–'}</div></div>
     ${t ? `<button class="sttip" data-sttr="${t.k}"><span>Empfehlung: ${esc(ins.tip[1])}</span><i>Starten</i></button>` : ''}</div>`; }
   else h += `<div class="card scard"><b>Stärken & Schwächen</b><span class="small mut">Nach ein paar Spielen in diesem Zeitraum zeigt dir die App hier, was gut läuft und woran du arbeiten kannst.</span></div>`;
   const ar = stArea(a), arb = b && stArea(b);
-  h += `<div class="card scard" style="align-items:center"><div class="sth" style="align-self:stretch"><b>Wurfbild</b><span class="small mut">${b && b.darts ? 'dieser vs. vorheriger Zeitraum' : a.darts + ' Darts'}</span></div>
+  h += `<div class="card scard" style="align-items:center"><div class="sth" style="align-self:stretch"><b>Wurfbild</b><span class="small mut">${b && b.darts ? (per === 'last' ? 'Sitzung vs. 100 Legs davor' : 'jetzt vs. davor') : a.darts + ' Darts'}</span></div>
     ${b && b.darts ? `<div class="sttwo"><div>${heatSvg(a.segs, p.color, 150)}<span>Jetzt · ${a.darts} Darts</span></div><div>${heatSvg(b.segs, p.color, 150)}<span>Davor · ${b.darts} Darts</span></div></div>` : heatSvg(a.segs, p.color, 280)}
     ${ar !== null ? `<span class="small mut"><b style="color:var(--ink)">${Math.round(ar)} %</b> im 20er-Bereich (20, 1, 5)${arb !== null && arb !== undefined ? ` · <span class="${ar >= arb ? 'stup' : 'stdn'}">${ar >= arb ? '▲' : '▼'} ${Math.abs(Math.round(ar - arb))} %</span>` : ''}</span>` : ''}</div>`;
   if (a.vn) { const vb = a.vb || {}, ks = [['0', '0–39'], ['40', '40–59'], ['60', '60–99'], ['100', '100+'], ['140', '140+'], ['180', '180']], mx = Math.max(1, ...ks.map(([k]) => vb[k] || 0)), m = a.vs / a.vn, sd = Math.sqrt(Math.max(0, a.vq / a.vn - m * m));
@@ -8737,8 +8747,8 @@ function stHtml(p) {
   if (Object.keys(cr).length) { const row = (k, l) => { const e = cr[k] || [0, 0], q = e[0] ? Math.round(e[1] / e[0] * 100) : null; return `<div class="strw"><span>${l}</span><div class="sttr"><i style="width:${q || 0}%"></i></div><b>${q === null ? '–' : q + ' %'}</b><span class="small mut">${e[1]}/${e[0]}</span></div>`; };
     const fav = Object.entries(a.fin || {}).sort((x, y) => y[1] - x[1]).slice(0, 3);
     h += `<div class="card scard"><b>Checkout nach Rest</b>${row('a', '2–40')}${row('b', '41–100')}${row('c', '101–170')}${fav.length ? `<span class="small mut">Lieblings-Finishes: ${fav.map(([k, v]) => `${k} (${v}×)`).join(' · ')}</span>` : ''}</div>`; }
-  const fat = stFatigue(a);
-  h += `<div class="card scard"><div class="sth"><b>Form</b><span class="small mut">${per === 'd' ? 'Ø pro Spiel' : per === 'y' || per === 'all' ? 'Ø pro Monat' : 'Ø pro Tag'}</span></div>${stForm(a, per, p.color)}${fat ? `<span class="small mut">Pro Sitzung: erste Spiele Ø ${stFmt(fat[0])} · spätere Spiele Ø ${stFmt(fat[1])}</span>` : ''}</div>`;
+  const fat = stFatigue(a), fm = ['d', 'w', 'm'].includes(store.settings.statsForm) ? store.settings.statsForm : 'w';
+  h += `<div class="card scard"><div class="sth"><b>Verlauf</b><div class="seg stfm">${[['d', 'Tag'], ['w', 'Woche'], ['m', 'Monat']].map(([k, l]) => `<button data-fm="${k}" aria-pressed="${fm === k}">${l}</button>`).join('')}</div></div>${stForm(c, fm, p.color)}${fat ? `<span class="small mut">Pro Sitzung: erste Spiele Ø ${stFmt(fat[0])} · spätere Spiele Ø ${stFmt(fat[1])}</span>` : ''}</div>`;
   return h;
 }
 { const _rsP = renderStats;
@@ -8748,7 +8758,7 @@ function stHtml(p) {
     const p = P(sp.dataset.sp); if (!p) return;
     const cards = [...body.querySelectorAll(':scope > .card.scard')], byT = (t) => cards.find(c => (c.querySelector('b') || {}).textContent === t);
     ['Average-Verlauf', 'Wurfbild'].forEach(t => { const c = byT(t); if (c) c.remove(); });
-    const per = store.settings.statsPer || '7', c = store.career[p.id] || blankStats(), a = stAgg(c, per), dblC = byT('Doppel-Quote');
+    const per = stPerOf(), c = store.career[p.id] || blankStats(), a = stAgg(c, per), dblC = byT('Doppel-Quote');
     if (dblC) dblC.outerHTML = doublesHtml(a.darts ? a : { dbl: {} });
     const first = cards[0], wrap = document.createElement('div'); wrap.className = 'stwrap'; wrap.innerHTML = stHtml(p);
     body.querySelector('.chips').after(wrap);
@@ -8757,10 +8767,11 @@ function stHtml(p) {
 }
 $('statsBody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-per]'); if (b) { store.settings.statsPer = b.dataset.per; persist(); renderStats(); return; }
+  const fb = e.target.closest('[data-fm]'); if (fb) { store.settings.statsForm = fb.dataset.fm; persist(); renderStats(); return; }
   const t = e.target.closest('[data-sttr]'); if (t) { const k = t.dataset.sttr; store.settings.trMode = KOPF.has(k) ? 'kopf' : 'board'; persist(); openTraining(); setTimeout(() => { const el = document.querySelector(`[data-tr="${k}"]`); if (el) el.click(); }, 50); }
 });
 (() => { const st = document.createElement('style'); st.textContent = `.stwrap{display:flex;flex-direction:column;gap:12px}
-.stper{margin-bottom:0}.stper button{font-size:12px;min-height:36px}
+.stper{margin-bottom:0}.stper button{font-size:12px;min-height:36px;padding:0 4px}.seg.stfm{padding:2px;border-radius:10px;margin:0}.seg.stfm button{font-size:11px;min-height:26px;padding:0 9px;flex:none}
 .sth{display:flex;justify-content:space-between;align-items:baseline}
 .stk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stk div{background:var(--soft);border-radius:12px;padding:8px;display:flex;flex-direction:column;min-width:0}.stk b{font-size:20px}.stk span{font-size:11px;color:var(--mut);font-weight:600}
 .stup{color:#2F7D4F;font-weight:800}.stdn{color:#C8402F;font-weight:800}.stk .stup,.stk .stdn{font-size:11px}
