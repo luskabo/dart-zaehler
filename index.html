@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 100, APP_DATE = '13.12.2026';
+const APP_VERSION = 101, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7933,7 +7933,7 @@ function rxSetup() { // v99: 2- or 3-dart routes from 21 up; the last set-up dar
   const src = Math.random() < .5 ? two : three, start = src[Math.floor(Math.random() * src.length)];
   const route = COW(start)[0], aims = route.slice(0, -1), hits = aims.slice(), li = hits.length - 1;
   const before = start - hits.slice(0, li).reduce((q, x) => q + rxVal(x), 0); let missed = false;
-  if (Math.random() < .7) for (let k = 0; k < 12; k++) { const x = rxMiss(aims[li]); if (x !== aims[li] && rxSetupOk(before - rxVal(x))) { hits[li] = x; missed = true; break; } }
+  if (Math.random() < .7) for (let k = 0; k < 12; k++) { const x = rxMiss(aims[li]); const rr = before - rxVal(x), w2 = rr >= 2 && COW(rr); if (x !== aims[li] && (aims.length === 1 ? w2 && w2.length && w2[0].length <= 2 : rxSetupOk(rr))) { hits[li] = x; missed = true; break; } }
   return { start, route, aims, hits, missed };
 }
 function rxChips() { [0, 1, 2].forEach(i => { const el = $('rx' + i); if (el) { el.textContent = tr.thrown[i] ? rxName(tr.thrown[i]) : '–'; el.className = tr.thrown[i] ? 'on' : ''; } }); }
@@ -7950,7 +7950,7 @@ function rxNext() {
     cd.onclick = null; let n = prep; rxSet('rxCdt', 'Start in ' + n); const step = () => { n--; if (n > 0) { rxSet('rxCdt', 'Start in ' + n); later(1000, step); } else { cd.style.display = 'none'; cb(); } }; later(1000, step); };
   const clock = () => { tr.live = true; tr.t0 = performance.now(); tr.tick = setInterval(() => rxSet('rxClk', (Math.round((performance.now() - tr.t0) / 100) / 10).toFixed(1).replace('.', ',') + ' s'), 100); };
   if (tr.mode === 1) {
-    const R0 = rxSetup(), { start, aims, hits } = R0; tr.route = R0.route;
+    const R0 = rxSetup(), { start, aims, hits } = R0; tr.route = R0.route; tr.missed = R0.missed; tr.twoStep = false;
     tr.rest = start; rxSet('rxRest', start); rxSet('rxLab', 'Auszumachen'); { const c = $('rxCalc'); if (c) { c.hidden = false; c.textContent = `${start} = ${R0.route.map(rxName).join(' + ')}`; } }
     const g = $('rxPins'); if (g) g.insertAdjacentHTML('beforeend', `<g id="rxRoute">${R0.route.map((v, i) => { const [x, y] = rxAimPt(v); return `<g data-rt="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5" fill="#fff" stroke="#2B2522" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#2B2522">${i + 1}</text></g>`; }).join('')}</g>`);
     const go = () => {
@@ -7964,7 +7964,7 @@ function rxNext() {
   } else {
     // v95: Plan & Reaktion – plan the whole route, darts fly, then correct the last dart
     const pool = rxNext.pool || (rxNext.pool = [...Array(110).keys()].map(i => 61 + i).filter(r => { const w = COW(r); return w.length && w[0].length >= 2; }));
-    tr.start = tr.rest = pool[Math.floor(Math.random() * pool.length)]; tr.phase = 'plan'; tr.plan = [];
+    tr.start = tr.rest = pool[Math.floor(Math.random() * pool.length)]; tr.phase = 'plan'; tr.plan = []; tr.twoStep = false; tr.planPts = 0;
     rxSet('rxRest', tr.rest); rxSet('rxLab', 'Rest'); { const c = $('rxCalc'); if (c) c.hidden = true; } rxSet('rxMsg', 'Plane deinen Weg …');
     countdown(tr.rest, () => { rxSet('rxMsg', 'Tippe deinen ganzen Weg'); clock(); });
   }
@@ -7975,25 +7975,27 @@ function rxThrow(v) {
   try { sfx.dart(m === 'T' ? 3 : m === 'D' ? 2 : 1, n); } catch (e) { }
   tr.thrown.push(v); rxChips();
   const stopClock = () => { clearInterval(tr.tick); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); };
-  if (tr.mode === 1 || tr.phase === 'fix') stopClock();
+  if ((tr.mode === 1 || tr.phase === 'fix') && tr.thrown.length >= 3) stopClock();
   const res = (ok, big, small) => { const el = $('rxMsg'); if (el) el.innerHTML = `<div class="rxres ${ok ? 'ok' : 'no'}"><b>${big}</b><span>${small}</span></div>`; };
   const win = (pts) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += pts; rxPin(v); sfx.ton(); res(true, '✓ Richtig', `${rxName(v)} · ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(3000, rxNext); };
   const fail = (txt) => { tr.live = false; stopClock(); rxPin(v, '#C8402F'); sfx.bust(); res(false, '✗ Leider nicht', txt); later(3500, rxNext); };
-  if (tr.mode === 1) {
-    const r = tr.rest, sp = (f) => Math.max(20, Math.round(100 * f - Math.max(0, t - .8) * 25)), dn = (x) => x === 50 ? 'Bull' : 'D' + x / 2;
-    if (rxOneDart(r)) {
-      if (m === 'D' && rxVal(v) === r) return win(sp(1));
-      return fail(`${rxName(v)} getippt · richtig wäre ${dn(r)}`);
+  if (tr.mode === 1 || tr.phase === 'fix') { // v101: with two darts left you may finish with two (or one); with one left: finish or set up
+    const bonus = tr.mode === 1 ? 0 : (tr.planPts || 0), r = tr.rest, left = 4 - tr.thrown.length, dn = (x) => x === 50 ? 'Bull' : 'D' + x / 2;
+    const sp = (f) => (tr.mode === 1 ? Math.max(20, Math.round(100 * f - Math.max(0, t - .8) * 25)) : Math.max(10, Math.round(50 * f - Math.max(0, t - .6) * 15)));
+    const ok = (big, txt, f) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; const pts = sp(f) + bonus; tr.pts += pts; rxPin(v); sfx.ton(); res(true, big, `${txt} · ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(3200, rxNext); };
+    const bad = (txt) => { tr.pts += bonus; return fail(txt + (bonus ? ` · Plan +${bonus}` : '')); };
+    const way = (x) => { const w = COW(x); return w.length && w[0].length <= 2 ? w[0].map(rxName).join(' + ') : ''; };
+    if (m === 'D' && rxVal(v) === r) return ok('✓ Ausgecheckt', `${tr.missed ? 'Korrigiert: ' : ''}${rxName(v)}`, tr.twoStep ? .85 : 1);
+    if (left >= 2) {
+      const r2 = r - rxVal(v);
+      if (rxOneDart(r)) return bad(`${rxName(v)} getippt · direkt auschecken mit ${dn(r)}`);
+      if (rxOneDart(r2)) { tr.rest = r2; tr.twoStep = true; rxPin(v); rxSet('rxMsg', 'Und der nächste?'); return; }
+      return bad(`${rxName(v)} getippt · mit 2 Darts ging ${way(r) || 'kein Finish'}`);
     }
-    const left = r - rxVal(v), k = RX_GOOD.indexOf(left), best = rxBestSetup(r);
-    if (k >= 0) { const good = k < 9; tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; const pts = sp(good ? 1 : .7); tr.pts += pts; rxPin(v); sfx.ton(); res(true, good ? '✓ Gut gestellt' : '✓ Gestellt', `Rest ${r}, kein Finish · ${rxName(v)} → ${dn(left)} · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(3200, rxNext); return; }
-    return fail(`Rest ${r}, kein Finish · z. B. ${rxName(best)} → ${dn(r - rxVal(best))}`);
-  }
-  if (tr.phase === 'fix') {
-    const need = tr.rest, fp = Math.max(10, Math.round(50 - Math.max(0, t - .6) * 15)), right = need === 50 ? 'Bull' : 'D' + need / 2;
-    if (m === 'D' && rxVal(v) === need) { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += tr.planPts + fp; rxPin(v); sfx.ton(); res(true, '✓ Richtig', `${tr.missed ? 'Korrigiert auf ' : ''}${rxName(v)} · ${t.toFixed(2).replace('.', ',')} s · +${tr.planPts + fp}`); later(3000, rxNext); return; }
-    tr.pts += tr.planPts; rxSet('rxScore', `Runde ${tr.round} / 10 · ${tr.pts} Punkte`);
-    return fail(`${rxName(v)} getippt · richtig wäre ${right}${tr.planPts ? ` · Plan +${tr.planPts}` : ''}`);
+    if (rxOneDart(r)) return bad(`${rxName(v)} getippt · richtig wäre ${dn(r)}`);
+    const lft = r - rxVal(v), k = RX_GOOD.indexOf(lft), best = rxBestSetup(r);
+    if (k >= 0) return ok(k < 9 ? '✓ Gut gestellt' : '✓ Gestellt', `Rest ${r}, kein Finish · ${rxName(v)} → ${dn(lft)}`, k < 9 ? 1 : .7);
+    return bad(`Rest ${r}, kein Finish · z. B. ${rxName(best)} → ${dn(r - rxVal(best))}`);
   }
   // plan phase
   tr.plan.push(v); tr.rest -= rxVal(v); rxSet('rxRest', tr.rest);
@@ -8003,7 +8005,7 @@ function rxThrow(v) {
     // the last set-up dart may land next to its aim, but a one-dart finish always remains
     const hits = tr.plan.slice(0, n - 1), li = hits.length - 1, before = tr.start - hits.slice(0, li).reduce((q, x) => q + rxVal(x), 0);
     tr.missed = false;
-    if (Math.random() < .6) { for (let k = 0; k < 12; k++) { const x = rxMiss(hits[li]); if (x !== hits[li] && rxOneDart(before - rxVal(x))) { hits[li] = x; tr.missed = true; break; } } }
+    if (Math.random() < .6) { for (let k = 0; k < 12; k++) { const x = rxMiss(hits[li]); const rr = before - rxVal(x), w2 = rr >= 2 && COW(rr); if (x !== hits[li] && (hits.length === 1 ? w2 && w2.length && w2[0].length <= 2 : rxOneDart(rr))) { hits[li] = x; tr.missed = true; break; } } }
     res(true, '✓ Weg gültig', `${tr.plan.map(rxName).join(' · ')} · +${tr.planPts}`);
     later(1600, () => {
       const g = $('rxPins'); if (g) g.innerHTML = ''; tr.thrown = []; rxChips(); tr.rest = tr.start; rxSet('rxRest', tr.start); rxSet('rxLab', 'Rest vor der Aufnahme'); rxSet('rxMsg', 'Deine Darts fliegen …');
