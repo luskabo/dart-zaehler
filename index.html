@@ -6696,7 +6696,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 115, APP_DATE = '13.12.2026';
+const APP_VERSION = 116, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8954,6 +8954,7 @@ function makeDemo() {
     for (let i = 0; i < g; i++) { const skd = { t: .16 + prog * .14, d: .1 + prog * .13, bull: .08 + prog * .06 }; demoMatch(p.id, 'demo-opp', skd, osk, now - d * 864e5 + i * 15 * 60e3); } }
   store.training = store.training || {}; const T = store.training[p.id] = {}, lg = (v) => [...Array(24)].map((_, i) => ({ at: now - (380 - i * 16) * 864e5, v: Math.round(v * (.7 + i * .013)) }));
   Object.assign(T, { atc: { best: 34, last: 38, count: 6, log: lg(40) }, dbl: { best: 96, last: 104, count: 5, log: lg(110) }, catch40: { best: 48, last: 41, count: 4, log: lg(45) }, reflex: { best: 610, best1: 610, last: 560, count: 5, log: lg(600) }, tgt: { best: 24, bestT: 24, last: 21, count: 3, log: lg(23) } });
+  store.badges = store.badges || {}; const hv = store.badges[p.id] = {}; badgeList(p.id).filter(b => b.ok).forEach((b, i) => { hv[b.id] = now - i * 3 * 864e5; });
   persist(); toast('Demo-Profi angelegt', color); renderHome();
   return p.id;
 }
@@ -8993,16 +8994,17 @@ function renderErfolge() {
   const p = P(erPid), bl = badgeList(p.id), got = bl.filter(b => b.ok).length;
   body.innerHTML = `<div class="chips">${ps.map(x => `<button class="chip ${x.id === erPid ? 'on' : ''}" data-ep="${x.id}" aria-pressed="${x.id === erPid}">${av(x, 20, 'margin-right:6px')}${esc(x.name)}</button>`).join('')}</div>
     ${chAwardsHtml(p.id)}
-    <div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Abzeichen</b><span class="small mut">${got} von ${bl.length}</span></div>
-      <div class="bgrid">${bl.map(b => `<div class="bdg" title="${esc(b.desc)}">${medal(b, b.ok)}<b>${esc(b.name)}</b>${b.ok ? `<span class="small mut" style="font-size:11px">${esc(b.desc)}</span>` : `<span class="pg"><i style="width:${Math.min(100, Math.round(b.cur / b.goal * 100))}%"></i></span><span class="small mut" style="font-size:11px">${esc(b.desc)}</span>`}</div>`).join('')}</div></div>`;
+    <div class="card scard" data-bpid="${p.id}">${badgeCardHtml(p.id)}</div>`;
   body.querySelectorAll('.awgrid .aw').forEach((el, i) => { el.dataset.awi = i; el.dataset.awp = p.id; el.setAttribute('role', 'button'); el.tabIndex = 0; el.style.cursor = 'pointer'; });
 }
-$('erfolgeBody').addEventListener('click', (e) => { const c = e.target.closest('[data-ep]'); if (c) { erPid = c.dataset.ep; renderErfolge(); return; } const a = e.target.closest('[data-awi]'); if (a) openAward(a.dataset.awp, Number(a.dataset.awi)); });
+$('erfolgeBody').addEventListener('click', (e) => { const c = e.target.closest('[data-ep]'); if (c) { erPid = c.dataset.ep; renderErfolge(); return; } const bd = e.target.closest('[data-bdg]'); if (bd) { const cc = bd.closest('[data-bpid]'); if (cc) openBadge(cc.dataset.bpid, bd.dataset.bdg); return; } const a = e.target.closest('[data-awi]'); if (a) openAward(a.dataset.awp, Number(a.dataset.awi)); });
 // home: coach and daily challenge move to the training page
 { const _rhS = renderHome; renderHome = function () { _rhS(); for (const id of ['coachBox', 'dailyBox']) { const el = $(id); if (el) el.hidden = true; } }; }
 { const _rtS = renderTrain; renderTrain = function () { _rtS(); if (tr) return; const body = $('trBody'), hint = body.querySelector('.cohint'); if (!hint || body.querySelector('#trDaily')) return; hint.insertAdjacentHTML('afterend', `<div id="trDaily">${chHomeHtml()}</div>`); }; }
 document.addEventListener('click', (e) => { if (e.target.closest('[data-chsel],[data-owner]')) { const d = $('trDaily'); if (d) setTimeout(() => { d.innerHTML = chHomeHtml(); }, 0); } });
 (() => { const st = document.createElement('style'); st.textContent = `.mngbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;padding:0 14px}#settings .mngbtn{justify-content:flex-start}#trDaily{margin-bottom:12px}`; document.head.appendChild(st); })();
+// awards and badges live in "Erfolge" now – remove them from the statistics page
+{ const _rsE = renderStats; renderStats = function () { _rsE(); const body = $('statsBody'); body.querySelectorAll(':scope > .card').forEach(c => { const t = (c.querySelector('b') || {}).textContent; if (c.dataset.bpid || t === 'Awards' || t === 'Abzeichen') c.remove(); }); }; }
 
 }
 </script>
