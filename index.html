@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 90, APP_DATE = '13.12.2026';
+const APP_VERSION = 91, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8464,6 +8464,31 @@ $('trBack').onclick = (function (orig) { return () => {
 .dstand{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}.dstand b{font-size:30px}
 .deff{display:block;font-size:11px;font-weight:600;opacity:.75;margin-top:2px}
 .dhow{background:var(--card);border-radius:14px;padding:10px 14px}.dhow summary{font-weight:700;cursor:pointer}.dhow ul{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.45}`; document.head.appendChild(st); })();
+// v91: unified icons for the older trainings
+const trArt2 = (k, W, K, R, G) => {
+  const S = 4, T = (x, y, t, s, f) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="800" fill="${f}" text-anchor="middle" font-family="inherit">${t}</text>`;
+  const L = (d, c = W) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${S}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const O = (cx, cy, r, c = W) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="${S}"/>`;
+  const f = (n) => n.toFixed(1);
+  const arc = (r1, r2, a1, a2) => { const p = (r, a) => [f(50 + r * Math.sin(a)), f(50 - r * Math.cos(a))]; const [x1, y1] = p(r2, a1), [x2, y2] = p(r2, a2), [x3, y3] = p(r1, a2), [x4, y4] = p(r1, a1); return `M${x1},${y1} A${r2},${r2} 0 0 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 0 0 ${x4},${y4} Z`; };
+  const dots = (n, r, on, rad) => [...Array(n)].map((_, i) => { const a = i / n * Math.PI * 2; return `<circle cx="${f(50 + r * Math.sin(a))}" cy="${f(50 - r * Math.cos(a))}" r="${rad}" fill="${W}" opacity="${i < on ? 1 : .4}"/>`; }).join('');
+  return ({
+    dbl: `<circle cx="50" cy="50" r="40" fill="${W}"/>${[...Array(16)].map((_, i) => `<path d="${arc(30, 38, (i - .5) / 16 * Math.PI * 2, (i + .5) / 16 * Math.PI * 2)}" fill="${i % 2 ? G : R}"/>`).join('')}${O(50, 50, 40, K)}${T(50, 62, 'D', 32, K)}`,
+    bob: `<path d="M14 70 A36 36 0 0 1 86 70" fill="none" stroke="${W}" stroke-width="8" opacity=".45"/><path d="M14 70 A36 36 0 0 1 50 34" fill="none" stroke="${W}" stroke-width="8"/><rect x="26" y="50" width="48" height="36" rx="6" fill="${W}"/>${T(50, 78, '27', 24, K)}`,
+    atc: `${dots(20, 40, 13, 4)}<circle cx="50" cy="50" r="27" fill="${W}"/>${L('M50 50 V32', K)}${L('M50 50 L63 58', R)}<circle cx="50" cy="50" r="4" fill="${K}"/>`,
+    reflex: `<rect x="43" y="12" width="14" height="9" rx="2" fill="${W}"/><circle cx="50" cy="58" r="34" fill="${W}"/>${O(50, 58, 34, K)}${L('M50 58 V36', R)}${L('M50 58 L63 66', K)}<circle cx="50" cy="58" r="4" fill="${K}"/>`,
+    cow: `<circle cx="50" cy="50" r="40" fill="${W}"/>${O(50, 50, 40, K)}${L('M28 64 L46 32 L70 56', R)}<circle cx="28" cy="64" r="6" fill="${K}"/><circle cx="46" cy="32" r="6" fill="${K}"/><circle cx="70" cy="56" r="6" fill="${K}"/>`,
+    bogey: `<rect x="8" y="30" width="72" height="44" rx="8" fill="${W}"/>${T(44, 62, '169', 26, K)}<circle cx="80" cy="28" r="16" fill="${R}"/>${T(80, 34, '?', 18, W)}`,
+    mem: `<circle cx="50" cy="50" r="40" fill="${W}"/>${O(50, 50, 40, K)}${[...Array(20)].map((_, i) => `<path d="${arc(30, 36, (i - .5) / 20 * Math.PI * 2, (i + .45) / 20 * Math.PI * 2)}" fill="${i === 3 ? R : K}" opacity="${i === 3 ? 1 : .18}"/>`).join('')}<circle cx="50" cy="50" r="16" fill="${K}"/>${T(50, 57, '?', 20, W)}`,
+    rest: `<rect x="14" y="14" width="72" height="72" rx="8" fill="${W}"/>${T(50, 44, '170', 22, K)}${L('M28 52 H72', K)}${T(50, 76, '− 60', 20, R)}`
+  })[k];
+};
+for (const k of ['dbl', 'bob', 'atc', 'reflex', 'cow', 'bogey', 'mem', 'rest']) {
+  const a = trArt2(k, G2W, G2K, G2R, '#2F7D4F');
+  TR_ICON2[k] = g2Svg(a, 'translate(42 2) scale(.56)');
+  TR_ICON[k] = fSvg(`<g transform="translate(8 6) scale(.84)">${a}</g>`);
+  TR_ICON_OLD[k] = `<svg viewBox="0 0 100 100" width="46" height="46" aria-hidden="true">${trArt2(k, '#fff', 'rgba(43,37,34,.55)', 'rgba(43,37,34,.3)', 'rgba(43,37,34,.15)')}</svg>`;
+}
 
 }
 </script>
