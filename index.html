@@ -6685,7 +6685,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 109, APP_DATE = '13.12.2026';
+const APP_VERSION = 110, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8813,7 +8813,7 @@ function coAnalyse(pid) {
   const NAMES = { co: 'Doppelquote', ra: 'Finishes 2–40', rb: 'Finishes 41–100', rc: 'Finishes 101–170', low: 'Aufnahmen unter 40', bog: 'Bogey-Reste' };
   const weak = [];
   for (const k of Object.keys(m)) { if (!m[k]) continue; const ref = CO_REF[k][level - 1], v = m[k][0], low = k === 'low' || k === 'bog', gap = low ? (v - ref) / Math.max(1, ref) : (ref - v) / Math.max(1, ref);
-    if (gap > .15) weak.push({ k, name: NAMES[k], v, hit: m[k][1], n: m[k][2], ref, gap, low }); }
+    const W = { co: 1, ra: 1, rb: .9, low: .9, bog: .7, rc: .3 }; if (gap > .15) weak.push({ k, name: NAMES[k], v, hit: m[k][1], n: m[k][2], ref, gap: Math.min(gap, .6) * W[k], low }); }
   weak.sort((x, y) => y.gap - x.gap);
   const toNext = level < 10 ? CO_AVG[level - 1] - avg : 0;
   return { ready: true, a, avg, f9, level, raw, axes, m, weak, toNext };
@@ -8897,6 +8897,56 @@ document.addEventListener('click', (e) => {
 .coax{display:grid;grid-template-columns:74px 1fr 22px;align-items:center;gap:8px;font-size:13px;font-weight:700}.cosc{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}.cosc i{height:10px;border-radius:3px;background:var(--soft)}.cosc i.f{background:#3E7F99}.cosc i.w{background:#C8402F}
 .costep{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:9px;width:100%;color:var(--ink)}.costep.done{opacity:.55}.cot{width:48px;text-align:center;font-weight:800;font-size:11.5px;color:var(--mut);flex:none}`; document.head.appendChild(st); })();
 Object.assign(window, { coAnalyseT: (p) => coAnalyse(p), coSheetT: () => coSheet() });
+// ===== v110: demo player (type "#demo" as a new player name) – simulated matches for testing the coach =====
+function demoThrow(t, sk) { // t like 'T20','S5','D16','D25','S25' → [mult, num]
+  const m = t[0], n = +t.slice(1), r = Math.random(), nb = n === 25 ? [20, 3] : (() => { const i = RX.N.indexOf(n); return [RX.N[(i + 19) % 20], RX.N[(i + 1) % 20]]; })(), side = () => nb[Math.random() < .5 ? 0 : 1];
+  if (n === 25) return r < sk.bull ? [2, 25] : r < sk.bull + .35 ? [1, 25] : [1, RX.N[Math.floor(Math.random() * 20)]];
+  if (m === 'T') return r < sk.t ? [3, n] : r < sk.t + .44 ? [1, n] : r < sk.t + .44 + .2 ? [1, side()] : r < sk.t + .7 ? [3, side()] : [1, n];
+  if (m === 'D') return r < sk.d ? [2, n] : r < sk.d + .34 ? [1, n] : r < sk.d + .6 ? [0, 0] : [Math.random() < .5 ? 2 : 1, side()];
+  return r < .82 ? [1, n] : r < .88 ? [3, n] : [1, side()];
+}
+function demoAim(rest, dl) {
+  if (rest > 170) return 'T20';
+  const w = COW(rest); if (!w.length) return rest > 60 ? 'T20' : (rxBestSetup(rest) || 'S20');
+  const r = w[0]; if (r.length <= dl) return r[0];
+  if (dl === 1) return rxBestSetup(rest) || 'T20';
+  return r[0];
+}
+function demoMatch(pid, oid, sk, osk, at) {
+  const m = newMatch({ start: 501, inMode: 'S', outMode: 'D', legsToWin: 2, setsToWin: 1 }, [pid, oid]);
+  for (let guard = 0; guard < 400 && !m.over; guard++) {
+    const p = curP(m), s = p === pid ? sk : osk; let ev = null;
+    for (let i = 0; i < 3; i++) { const [mm, n] = demoThrow(demoAim(liveRest(m), 3 - m.visit.length), s); ev = throwDart(m, mm, n); if (!ev || ev.type !== 'dart') break; }
+    if (ev && ev.type === 'full') ev = commitVisit(m);
+    if (ev && ev.type === 'leg') nextLeg(m);
+  }
+  addX01Career(pid, m.stats[pid], m.winner === pid, at);
+}
+function makeDemo() {
+  const used = store.roster.map(p => p.color), color = COLORS.find(c => !used.includes(c)) || COLORS[0];
+  const p = { id: uid(), name: 'Demo-Profi', color }; store.roster.push(p); store.career[p.id] = Object.assign(blankStats(), { matches: 0, wins: 0 });
+  const sk = { t: .27, d: .15, bull: .12 }, osk = { t: .22, d: .17, bull: .1 }, now = Date.now();
+  for (let d = 44; d >= 0; d--) { if (Math.random() < .4 && d) continue; const g = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < g; i++) { const skd = { t: sk.t + (44 - d) * .0012, d: sk.d, bull: sk.bull }; demoMatch(p.id, 'demo-opp', skd, osk, now - d * 864e5 + i * 15 * 60e3); } }
+  store.training = store.training || {}; const T = store.training[p.id] = {}, lg = (v) => [...Array(6)].map((_, i) => ({ at: now - (40 - i * 7) * 864e5, v: Math.round(v * (.8 + i * .05)) }));
+  Object.assign(T, { atc: { best: 34, last: 38, count: 6, log: lg(40) }, dbl: { best: 96, last: 104, count: 5, log: lg(110) }, catch40: { best: 48, last: 41, count: 4, log: lg(45) }, reflex: { best: 610, best1: 610, last: 560, count: 5, log: lg(600) }, tgt: { best: 24, bestT: 24, last: 21, count: 3, log: lg(23) } });
+  persist(); toast('Demo-Profi angelegt', color); renderHome();
+  return p.id;
+}
+document.addEventListener('submit', (e) => {
+  const f = e.target.closest && e.target.closest('[data-addform]'); if (!f) return; const inp = f.querySelector('input');
+  if (inp && inp.value.trim().toLowerCase() === '#demo') { e.preventDefault(); e.stopImmediatePropagation(); inp.value = ''; makeDemo(); }
+}, true);
+// coach for any human player: switch chips in the coach sheet
+let coPid = null;
+{ const _meCo = () => (typeof meId === 'function' ? meId() : chPid());
+  const _coSheet = coSheet;
+  coSheet = function () {
+    const owner = _meCo(), ps = store.roster.filter(p => !p.bot && !p.guest); if (!coPid || !ps.some(p => p.id === coPid)) coPid = owner;
+    const saved = store.settings.owner; store.settings.owner = coPid; try { _coSheet(); } finally { store.settings.owner = saved; }
+    const sh = $('sheet'); if (sh && ps.length > 1) { sh.querySelector('b').insertAdjacentHTML('afterend', `<div class="chips">${ps.map(p => `<button class="chip ${p.id === coPid ? 'on' : ''}" data-copid="${p.id}">${esc(p.name)}</button>`).join('')}</div>`); }
+  };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-copid]'); if (b) { coPid = b.dataset.copid; coSheet(); } });
+}
 
 }
 </script>
