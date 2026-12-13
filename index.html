@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 104, APP_DATE = '13.12.2026';
+const APP_VERSION = 105, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8599,6 +8599,22 @@ for (const k of ['dbl', 'bob', 'atc', 'reflex', 'cow', 'bogey', 'mem', 'rest']) 
     const nb = d.best; d.best1 = key === 'best1' ? nb : b1; d.best2 = key === 'best2' ? nb : b2; d.best = d.best1 ?? 0;
     if (d.best1 === undefined) delete d.best1; if (d.best2 === undefined) delete d.best2; persist(); return r;
   }; }
+Object.assign(window, { trFinishT: (a, b, c) => trFinish(a, b, c) });
+// v105: award gaps – Stratege (Plan & Reaktion), fair Target Training (T20/T19 only), Allrounder
+{ const _trFinTg = trFinish;
+  trFinish = function (summary, best, better) {
+    const isT = tr && tr.k === 'tgt' && ['T20', 'T19'].includes(tr.target), p = trPid, hits = tr && tr.hits;
+    const keep = tr && tr.k === 'tgt' ? (trData(p, 'tgt') || {}).bestT : undefined;
+    const r = _trFinTg(summary, best, better);
+    if (isT || keep !== undefined) { const d = store.training[p] && store.training[p].tgt; if (d) { d.bestT = Math.max(keep || 0, isT ? hits || 0 : 0); persist(); } }
+    return r;
+  }; }
+{ const a = CH_AWARDS.find(x => x.k === 'tr_tgt');
+  if (a) { a.desc = 'Bestwert im Target Training auf T20 oder T19'; a.val = (s) => { const p = chPidOf(s), d = p && trData(p, 'tgt'); return d && d.bestT ? d.bestT : 0; }; AW_UNIT.tr_tgt = (n) => `${n} Treffer von 99 auf T20 oder T19`; AW_WHY.tr_tgt = 'Für deinen Bestwert im Target Training. Es zählen nur die Ziele T20 und T19.'; } }
+CH_AWARDS.push({ k: 'stratege', name: 'Stratege', desc: 'Bestwert im Checkout-Reflex, Modus Plan & Reaktion', st: [400, 600, 800], val: (s) => { const p = chPidOf(s), d = p && trData(p, 'reflex'); return d && d.best2 ? d.best2 : 0; } });
+AW_UNIT.stratege = (n) => `${n} Punkte in Plan & Reaktion`; AW_WHY.stratege = 'Für deinen Bestwert im Checkout-Reflex, Modus „Plan & Reaktion“: Weg planen und nach Fehlwürfen richtig reagieren.'; AW_COL.stratege = TR_PAL.cow || '#5F6F99';
+CH_AWARDS.push({ k: 'allround', name: 'Allrounder', desc: 'Verschiedene Trainings abgeschlossen', st: [5, 10, 16], val: (s) => { const p = chPidOf(s), all = (p && store.training && store.training[p]) || {}; return TRAININGS.filter(t => all[t.k] && all[t.k].count).length; } });
+AW_UNIT.allround = (n) => `${n} verschiedene Trainings abgeschlossen`; AW_WHY.allround = 'Für Vielseitigkeit: jedes Training, das du mindestens einmal abgeschlossen hast, zählt.'; AW_COL.allround = '#E3A83C';
 Object.assign(window, { trFinishT: (a, b, c) => trFinish(a, b, c) });
 
 }
