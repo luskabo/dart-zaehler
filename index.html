@@ -6686,7 +6686,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 113, APP_DATE = '13.12.2026';
+const APP_VERSION = 114, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8830,18 +8830,19 @@ function coAnalyse(pid) {
   return { ready: true, a, avg, f9, level, raw, axes, m, weak, toNext };
 }
 const CO_PLAN = {
-  co: ['Doppel', 'Doppel sicherer treffen', ['atc', 'dbl', 'bob']], ra: ['Doppel', 'Finishes bis 40 sicherer machen', ['atc', 'dbl', 'reflex']],
+  co: ['Doppel', 'Doppel sicherer treffen', ['atc', 'focus', 'bob']], ra: ['Doppel', 'Finishes bis 40 sicherer machen', ['atc', 'focus', 'reflex']],
   rb: ['Finishing', 'Finishes 41–100 sicherer machen', ['atc', 'catch40', 'reflex']], rc: ['Hohe Finishes', 'Finishes über 100 trainieren', ['atc', 'c121', 'cow']],
   low: ['Scoring', 'schwache Aufnahmen reduzieren', ['atc', 'tgt', 'priest']], bog: ['Setup', 'bessere Reste stellen', ['atc', 'cow', 'bogey']],
   start: ['Einstieg', 'Grundlagen: Treffen, Doppel, Finish', ['atc', 'dbl', 'catch40']]
 };
-const CO_MIN = { atc: 5, dbl: 10, bob: 8, catch40: 12, reflex: 5, c121: 8, cow: 5, bogey: 4, tgt: 10, priest: 6 };
-const CO_WHAT = { atc: 'Aufwärmen', dbl: 'D1 bis Bull', bob: '21 Runden', catch40: '40 Finishes 61–100', reflex: '10 Runden', c121: '10 Versuche ab 121', cow: '10 Wege', bogey: '15 Aufgaben', tgt: '99 Darts auf T20', priest: 'T10 bis T20' };
+const CO_MIN = { focus: 6, atc: 5, dbl: 10, bob: 8, catch40: 12, reflex: 5, c121: 8, cow: 5, bogey: 4, tgt: 10, priest: 6 };
+const CO_WHAT = { focus: '30 Darts auf dein schwächstes Doppel', atc: 'Aufwärmen', dbl: 'D1 bis Bull', bob: '21 Runden', catch40: '40 Finishes 61–100', reflex: '10 Runden', c121: '10 Versuche ab 121', cow: '10 Wege', bogey: '15 Aufgaben', tgt: '99 Darts auf T20', priest: 'T10 bis T20' };
 function coPlan(pid, an) {
   store.coach = store.coach || {}; const st = store.coach[pid] = store.coach[pid] || {}, today = stKey(new Date());
   const focus = an.ready && an.weak.length ? an.weak[0].k : 'start';
   if (st.focus !== focus) { st.focus = focus; st.since = today; if (st.date === today && !(st.done || []).length) st.steps = CO_PLAN[focus][2].slice(); }
   if (st.date !== today) { st.date = today; st.steps = CO_PLAN[focus][2].slice(); st.done = []; }
+  if (!weakDouble(pid)) st.steps = st.steps.map(k => k === 'focus' ? 'dbl' : k);
   return st;
 }
 function coEffect(pid, st) { // compare the focus metric before / since the focus started
@@ -8880,17 +8881,17 @@ function coSheet() {
   const pl = CO_PLAN[st.focus], eff = coEffect(pid, st);
   h += `<div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Heute: ${pl[0]}</b><span class="small mut">${(st.done || []).length}/${st.steps.length}</span></div>
     <span class="small mut">${st.focus === 'start' ? 'Ein ausgewogener Einstieg.' : `Weil ${esc((an.weak[0] || {}).name || '')} deine größte Baustelle ist – Ziel: ${pl[1]}.`}</span>
-    ${st.steps.map(k => { const t = TRAININGS.find(x => x.k === k) || { name: k }; return `<button class="costep ${coDone(st, k) ? 'done' : ''}" data-costep="${k}"><span class="cot">≈ ${CO_MIN[k] || 5} Min</span><span style="width:28px;height:28px;border-radius:9px;flex:none;background:${TR_PAL[k] || '#8A7E6E'}"></span><span style="flex:1;text-align:left"><b>${esc(t.name)}</b><br><span class="small mut">${CO_WHAT[k] || ''}</span></span>${coDone(st, k) ? '<b class="stup">✓</b>' : '<b class="small mut">›</b>'}</button>`; }).join('')}</div>`;
+    ${st.steps.map(k => { const wd = k === 'focus' && weakDouble(pid), t = wd ? { name: 'Doppel-Drill ' + (wd.weak.k === 'D25' || wd.weak.k === 'DB' ? 'Bull' : wd.weak.k) } : TRAININGS.find(x => x.k === k) || { name: k }; return `<button class="costep ${coDone(st, k) ? 'done' : ''}" data-costep="${k}"><span class="cot">≈ ${CO_MIN[k] || 5} Min</span><span style="width:28px;height:28px;border-radius:9px;flex:none;background:${TR_PAL[k === 'focus' ? 'dbl' : k] || '#8A7E6E'}"></span><span style="flex:1;text-align:left"><b>${esc(t.name)}</b><br><span class="small mut">${CO_WHAT[k] || ''}</span></span>${coDone(st, k) ? '<b class="stup">✓</b>' : '<b class="small mut">›</b>'}</button>`; }).join('')}</div>`;
   if (eff) { const nb = eff.now[0], q = (e) => e[0] ? Math.round(e[1] / e[0] * 100) : null;
     h += `<div class="card scard"><span class="small mut" style="font-weight:800;letter-spacing:.06em">WIRKT ES?</span><span class="small">${nb < 30 ? `<span class="mut">Noch zu wenig Daten: ${nb} von 30 Versuchen seit Beginn des Schwerpunkts.</span>` : `${esc((an.weak[0] || {}).name || 'Schwerpunkt')}: ${q(eff.before) ?? '–'} % → <b>${q(eff.now)} %</b> (${eff.now[1]}/${eff.now[0]})`}</span></div>`; }
   h += `<span class="small mut">Referenzwerte sind Richtwerte von Pally, keine offiziellen Standards.</span>`;
-  openSheet(h, (sh) => sh.onclick = (e) => { const b = e.target.closest('[data-costep]'); if (b) { closeSheet(); coStart(b.dataset.costep); } });
+  openSheet(h, (sh) => sh.onclick = (e) => { const b = e.target.closest('[data-costep]'); if (b) { closeSheet(); coStart(b.dataset.costep, pid); } });
 }
 function coDisc(pid) { const tr = (store.training || {})[pid] || {}, days = new Set(), lim = Date.now() - 30 * 864e5;
   for (const d of Object.values(tr)) for (const l of d.log || []) if (l.at >= lim) days.add(stKey(new Date(l.at)));
   for (const [k] of Object.entries((store.career[pid] || {}).days || {})) if (k >= stKey(new Date(lim))) days.add(k);
   return `${days.size} aktive Tage in den letzten 30 Tagen`; }
-function coStart(k) { store.settings.trMode = KOPF.has(k) || k === 'rest' ? 'kopf' : 'board'; if (k === 'reflex') store.settings.rxMode = 1; if (k === 'tgt') store.settings.tgtTarget = 'T20'; persist(); openTraining(); setTimeout(() => { const el = document.querySelector(`[data-tr="${k}"]`); if (el) el.click(); }, 60); }
+function coStart(k, pid) { if (pid) trPid = pid; if (k === 'focus') { const w = weakDouble(trPid); if (w) { persist(); openTraining(); startFocus('focus', w.weak.k); return; } k = 'dbl'; } store.settings.trMode = KOPF.has(k) || k === 'rest' ? 'kopf' : 'board'; if (k === 'reflex') store.settings.rxMode = 1; if (k === 'tgt') store.settings.tgtTarget = 'T20'; persist(); openTraining(); setTimeout(() => { const el = document.querySelector(`[data-tr="${k}"]`); if (el) el.click(); }, 60); }
 { const _trFinCo = trFinish;
   trFinish = function (summary, best, better) { const k = tr && tr.k, p = trPid; const r = _trFinCo(summary, best, better);
     try { const st = store.coach && store.coach[p]; if (st && st.date === stKey(new Date()) && st.steps.includes(k) && !st.done.includes(k)) { st.done.push(k); persist(); } } catch (e) { }
@@ -8899,7 +8900,7 @@ function coStart(k) { store.settings.trMode = KOPF.has(k) || k === 'rest' ? 'kop
   renderHome = function () { _rhCo(); const db = $('dailyBox'); if (!db) return; let cb = $('coachBox'); if (!cb) { cb = document.createElement('div'); cb.id = 'coachBox'; db.before(cb); } cb.innerHTML = coHomeHtml(); }; }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-coach]')) return coSheet();
-  if (e.target.closest('[data-cogo]')) { const pid = typeof meId === 'function' ? meId() : chPid(); const st = store.coach && store.coach[pid]; const nx = st && st.steps.find(k => !coDone(st, k)); if (nx) coStart(nx); else coSheet(); }
+  if (e.target.closest('[data-cogo]')) { const pid = typeof meId === 'function' ? meId() : chPid(); const st = store.coach && store.coach[pid]; const nx = st && st.steps.find(k => !coDone(st, k)); if (nx) coStart(nx, pid); else coSheet(); }
 });
 (() => { const st = document.createElement('style'); st.textContent = `#coachBox{margin-bottom:12px}.coach{display:flex;flex-direction:column;gap:10px;padding:12px}
 .cohd{display:flex;gap:10px;align-items:center;cursor:pointer}.colv{width:42px;height:42px;border-radius:12px;background:#4F8F7A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1;flex:none}.colv small{font-size:7px;letter-spacing:.05em}
@@ -8961,6 +8962,15 @@ let coPid = null;
   };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-copid]'); if (b) { coPid = b.dataset.copid; coSheet(); } });
 }
+// v114: the old individual-training card on the training page becomes a hint to the coach's daily plan
+tipHtml = function (pid) {
+  if (!pid) return ''; const an = coAnalyse(pid), st = coPlan(pid, an), left = st.steps.filter(k => !coDone(st, k)).length;
+  return `<button class="cohint" data-cohint="${pid}"><span class="colv" style="width:34px;height:34px;font-size:15px">${an.ready ? an.level : '–'}<small>LEVEL</small></span><span style="flex:1;text-align:left;display:flex;flex-direction:column"><b>Tagesplan: ${CO_PLAN[st.focus][0]}</b><span class="small mut">${left ? `${st.done.length} von ${st.steps.length} erledigt` : 'heute erledigt ✓'}</span></span><b class="small">${left ? 'Weiter ›' : 'Coach ›'}</b></button>`;
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-cohint]'); if (!b) return; const pid = b.dataset.cohint, st = coPlan(pid, coAnalyse(pid)), nx = st.steps.find(k => !coDone(st, k)); if (nx) coStart(nx, pid); else { coPid = pid; coSheet(); } });
+(() => { const st = document.createElement('style'); st.textContent = '.cohint{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:12px;color:var(--ink);box-shadow:0 1px 3px rgba(43,37,34,.06)}'; document.head.appendChild(st); })();
+{ const _fdCo = focusDone; focusDone = function () { const p = trPid, kind = tr && tr.k; const r = _fdCo(); try { const st = store.coach && store.coach[p]; if (kind === 'focus' && st && st.date === stKey(new Date()) && st.steps.includes('focus') && !st.done.includes('focus')) { st.done.push('focus'); persist(); } } catch (e) { } return r; }; }
+Object.assign(window, { coStartT: (k, p) => coStart(k, p) });
 
 }
 </script>
