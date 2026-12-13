@@ -6710,7 +6710,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 138, APP_DATE = '13.12.2026';
+const APP_VERSION = 139, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7211,7 +7211,7 @@ function openTour() {
   openSheet(`<div class="top"><b style="font-size:20px">${champ ? 'Turniersieger' : 'Turnier'}</b><button class="ghost-btn" data-close style="background:var(--soft)">Schließen</button></div>
     ${champ ? `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${av(P(champ), 72)}<b style="font-size:26px">${esc(P(champ).name)}</b><span class="small mut">gewinnt das Turnier</span></div>` : ''}
     ${bracketHtml(t)}
-    ${nx ? `<div class="card" style="outline:2px solid #E3A83C;display:flex;flex-direction:column;gap:2px"><span class="small mut">${roundName(t, nx.ri)}</span><b>${esc(P(nx.m.a).name)} gegen ${esc(P(nx.m.b).name)}</b></div><button class="big-btn" data-tgo>Spiel starten</button>` : ''}
+    ${nx ? `<div class="card" style="outline:2px solid #E3A83C;outline-offset:-2px;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px"><span class="small mut">${roundName(t, nx.ri)}</span><b>${esc(P(nx.m.a).name)} gegen ${esc(P(nx.m.b).name)}</b></div><button class="big-btn" data-tgo>Spiel starten</button>` : ''}
     ${champ ? '<button class="big-btn" data-tshare>Turniersieg teilen</button>' : ''}
     <button class="ghost-btn" data-tend style="background:var(--soft)">${champ ? 'Turnier abschließen' : 'Turnier abbrechen'}</button>`, (sh) => sh.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -9428,9 +9428,9 @@ function setPolish() {
   // about: short, licences fold out, recommend inside
   const ab = sec.querySelector('.card.about');
   if (ab && !ab.dataset.short) { ab.dataset.short = 1; const ps = [...ab.querySelectorAll('p')]; const box = document.createElement('div'); box.className = 'ablic'; box.hidden = true; ps.forEach(p => box.append(p));
-    ab.insertAdjacentHTML('beforeend', '<div class="abrec"></div>'); ab.insertAdjacentHTML('beforeend', `<button class="setfold" data-ablic>Mitwirkende und Lizenzen <span>›</span></button>`); ab.append(box); }
-  const rec = byH(xs, 'APP WEITEREMPFEHLEN'), slot = ab && ab.querySelector('.abrec');
-  if (rec && slot) { slot.innerHTML = ''; rec.classList.remove('card', 'xcard'); rec.dataset.moved = 'r'; const h = rec.querySelector('h2'); if (h) h.outerHTML = '<span class="setlbl" style="display:block;margin:12px 0 6px">Pally weiterempfehlen</span>'; slot.append(rec); }
+    ab.insertAdjacentHTML('beforeend', `<button class="setfold" data-ablic>Mitwirkende und Lizenzen <span>›</span></button>`); ab.append(box); }
+  const rec = byH(xs, 'APP WEITEREMPFEHLEN');
+  if (rec && ab) { rec.classList.remove('card', 'xcard'); rec.classList.add('setrec'); rec.dataset.moved = 'r'; const h = rec.querySelector('h2'); if (h) h.outerHTML = '<span class="setlbl" style="display:block;margin:4px 0 8px">Pally weiterempfehlen</span>'; ab.after(rec); }
   // sound pack only matters when sounds are on
   const kp = [...sec.querySelectorAll('.tg')].find(x => (x.firstElementChild || {}).textContent === 'Klangpaket'); if (kp) kp.classList.toggle('setdim', !store.settings.sounds);
 }
@@ -9446,9 +9446,9 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-ab
         persist(); } } } catch (e) { console.error(e); }
     return r; }; }
 bracketHtml = function (t) {
-  const nx = tourNext(t);
-  return `<div class="brk" style="grid-template-columns:repeat(${t.rounds.length},minmax(0,1fr))">${t.rounds.map((r, ri) => `<div class="brc"><span class="small mut">${roundName(t, ri)}</span>${r.map((m, mi) => `<div class="brm ${nx && nx.ri === ri && nx.mi === mi ? 'now' : ''}">${['a', 'b'].map(s => { const id = m[s], st = m.st && id && m.st[id];
-    return `<span class="brp ${m.w && m.w === id ? 'w' : m.w ? 'l' : ''}"><span class="brn">${id ? esc(P(id).name) : (m.bye && !id ? 'Freilos' : '–')}</span>${st ? `<b>${st.legs}</b>` : ''}</span>${st ? `<span class="bra">Ø ${stFmt(st.avg)}${st.hi ? ' · ' + st.hi : ''}</span>` : ''}`; }).join('')}</div>`).join('')}</div>`).join('')}</div>`;
+  const nx = tourNext(t), cols = `grid-template-columns:repeat(${t.rounds.length},minmax(0,1fr))`;
+  return `<div class="brh" style="${cols}">${t.rounds.map((r, ri) => `<span>${roundName(t, ri)}</span>`).join('')}</div><div class="brk brk2" style="${cols}">${t.rounds.map((r, ri) => `<div class="brc">${r.map((m, mi) => `<div class="brm ${nx && nx.ri === ri && nx.mi === mi ? 'now' : ''}">${['a', 'b'].map(s => { const id = m[s], st = m.st && id && m.st[id];
+    return `<span class="brp ${m.w && m.w === id ? 'w' : m.w ? 'l' : ''}">${id ? av(P(id), 18, 'flex:none') : '<i class="brdot"></i>'}<span class="brn">${id ? esc(P(id).name) : (m.bye && !id ? 'Freilos' : 'offen')}</span>${st ? `<b>${st.legs}</b>` : ''}</span>${st ? `<span class="bra">Ø ${stFmt(st.avg)}${st.hi ? ' · Finish ' + st.hi : ''}</span>` : ''}`; }).join('')}</div>`).join('')}</div>`).join('')}</div>`;
 };
 function tourStatsHtml(t) {
   const ps = t.ps || {}, ids = t.ids.filter(id => ps[id]); if (!ids.length) return '';
@@ -9463,7 +9463,7 @@ function tourStatsHtml(t) {
       const head = avEl && avEl.parentElement; if (head) head.insertAdjacentHTML('afterbegin', `<div class="trchamp">${trophySvg(trSize(t.ids.length), 96)}</div>`);
       if (!t.cele) { t.cele = 1; persist(); try { if (store.settings.celebrate !== false) { rainConfetti([P(champ).color, '#E3A83C', '#FFFFFF', '#C8402F'], 70); setTimeout(() => rainConfetti([P(champ).color, '#E3A83C', '#FFFFFF'], 40), 1200); } } catch (e) { } } } }; }
 (() => { const st = document.createElement('style'); st.textContent = `.setdim{opacity:.45}.setfold{display:flex;justify-content:space-between;width:100%;padding:10px 0 2px;font-weight:700;color:var(--ink);font-size:14px}.setfold span{transition:transform .2s}.setfold.open span{transform:rotate(90deg)}.ablic p{font-size:13px;color:var(--mut);margin:6px 0}.abrec .qrbox{margin:0 auto}
-.brp{display:flex;justify-content:space-between;gap:4px;align-items:baseline}.brp .brn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.brp b{flex:none}.bra{display:block;font-size:10px;color:var(--mut);margin:-2px 0 3px;white-space:nowrap}.trst td,.trst th{white-space:nowrap}.trchamp{display:flex;justify-content:center;margin-bottom:-4px;animation:trpop .6s cubic-bezier(.2,1.4,.5,1)}@keyframes trpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}`; document.head.appendChild(st); })();
+.brh{display:grid;gap:8px;margin-bottom:-4px}.brh span{font-size:12px;font-weight:700;color:var(--mut)}.brk2 .brc{justify-content:space-around}.brp{display:flex;gap:6px;align-items:center;min-height:24px}.brp b{margin-left:auto}.brdot{width:18px;height:18px;border-radius:50%;background:var(--soft);flex:none}.brm{padding:6px 8px}.bra{padding-left:24px}.brp .brn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.brp b{flex:none}.bra{display:block;font-size:10px;color:var(--mut);margin:-3px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trst td,.trst th{white-space:nowrap}.trchamp{display:flex;justify-content:center;margin-bottom:-4px;animation:trpop .6s cubic-bezier(.2,1.4,.5,1)}@keyframes trpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}`; document.head.appendChild(st); })();
 
 // ===== v138: voice preview can be stopped, QR follows the theme, version 1.xx, tournament tile height =====
 let voicePlaying = false, voiceT = null;
@@ -9474,7 +9474,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-te
 { const _rhV = renderHome; renderHome = function () { _rhV(); const x = document.querySelector('[data-testvoice]'); if (x) x.textContent = voicePlaying ? '■ Stoppen' : '▶ Probe hören';
     const av = $('appVer'); if (av) av.textContent = av.textContent.replace(/Version (\d{3,})(?![\d.])/, (m, v) => 'Version ' + (Number(v) / 100).toFixed(2));
     requestAnimationFrame(() => { const g = $('modeGrid'), sq = g && g.querySelector('.mtile:not(.tourtile)'), tt = g && g.querySelector('.tourtile'); if (sq && tt && sq.offsetHeight) tt.style.height = sq.offsetHeight + 'px'; }); }; }
-(() => { const st = document.createElement('style'); st.textContent = `.abrec .qrbox{background:transparent;padding:0;margin:4px auto 0;display:flex;justify-content:center}.abrec .qrbox svg rect{fill:transparent}.abrec .qrbox svg path{fill:var(--ink)}.abrec{display:flex;flex-direction:column;align-items:center;text-align:center}.abrec > div{display:flex;flex-direction:column;align-items:center}
+(() => { const st = document.createElement('style'); st.textContent = `.setrec{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 0 8px;gap:6px}.setrec .qrbox{background:transparent;padding:0;margin:0 auto;display:flex;justify-content:center}.setrec .qrbox svg rect{fill:transparent}.setrec .qrbox svg path{fill:var(--ink)}.setrec > *{align-self:center}
 .mtile.tourtile .ill{width:50%;left:auto;right:4px}`; document.head.appendChild(st); })();
 
 }
