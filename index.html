@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 96, APP_DATE = '13.12.2026';
+const APP_VERSION = 97, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7831,7 +7831,7 @@ TR_COL_OLD.reflex = '#7A4E9A';
 TR_ICON_OLD.reflex = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="27" r="15"/><path d="M24 27 L24 18 M20 7 H28 M24 7 V12 M36 14 l2.5 -2.5"/></svg>';
 TR_ICON.reflex = fSvg(`${fLs(50, 46, 25)}<circle cx="50" cy="46" r="25" fill="${FK}"/><circle cx="50" cy="46" r="20" fill="${FW}"/><rect x="45" y="13" width="10" height="7" rx="2" fill="${FK}"/><path d="M50 46 L50 31" stroke="${FR}" stroke-width="3.4" stroke-linecap="round"/><path d="M50 46 L60 52" stroke="${FK}" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="46" r="3" fill="${FK}"/>`);
 TR_ICON2.reflex = g2Svg(`<circle cx="50" cy="54" r="30" fill="${G2W}"/><circle cx="50" cy="54" r="30" fill="none" stroke="${G2K}" stroke-width="5"/><rect x="44" y="14" width="12" height="9" fill="${G2K}"/>${g2L('M50 54 V34', G2R, 4)}${g2L('M50 54 L63 62', G2K, 3.5)}`);
-RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und so schnell wie möglich das Finish tippen.', ['Letzter Dart: Du siehst den Profi-Weg. Dann fliegen zwei Darts, der zweite geht oft daneben. Du tippst den letzten Dart: das Doppel oder, wenn kein Finish mehr geht, ein Feld, das dir ein Doppel stellt.', 'Plan & Reaktion: Du tippst deinen ganzen Weg. Dann fliegen die Darts, manchmal landet einer daneben. Du korrigierst den letzten Dart.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
+RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und so schnell wie möglich das Finish tippen.', ['Letzter Dart: Präg dir den Profi-Weg ein und tippe auf „Wurf“. Dann fliegen zwei Darts, der zweite geht oft daneben. Du tippst den letzten Dart: das Doppel oder, wenn kein Finish mehr geht, ein Feld, das dir ein Doppel stellt.', 'Plan & Reaktion: Du tippst deinen ganzen Weg. Dann fliegen die Darts, manchmal landet einer daneben. Du korrigierst den letzten Dart.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
 const _bestTextRx = bestText;
 bestText = function (k, b) { if (k === 'reflex') return b ? `Bestwert ${b.best} Punkte` : 'noch kein Ergebnis'; return _bestTextRx(k, b); };
 const _startTrRx = startTr;
@@ -7854,7 +7854,7 @@ renderTrain = function () {
   rxBoard(); rxPrepSync();
 };
 const rxPrep = () => { const v = store.settings.rxPrep; return v === undefined ? 3 : v; };
-function rxPrepSync() { document.querySelectorAll('[data-rxp]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.rxp === rxPrep()))); }
+function rxPrepSync() { const row = document.querySelector('.rxprep'); if (row && tr) row.style.display = tr.mode === 1 ? 'none' : ''; document.querySelectorAll('[data-rxp]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.rxp === rxPrep()))); }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-rxp]'); if (!b) return; store.settings.rxPrep = +b.dataset.rxp; persist(); rxPrepSync(); });
 const RX = { N: [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], R: { bull: 8, ob: 16, ti: 54, to: 66, di: 86, do: 100 } };
 const rxPt = (r, a) => [r * Math.sin(a), -r * Math.cos(a)];
@@ -7956,15 +7956,13 @@ function rxNext() {
   if (tr.mode === 1) {
     const R0 = rxSetup(), { start, d1, d2, a1, a2 } = R0; tr.route = R0.route;
     tr.rest = start; rxSet('rxRest', start); { const lb = $('rxLab'); if (lb) { lb.innerHTML = `${start} = ${R0.route.map((v, i) => `<span data-ri="${i}">${rxName(v)}</span>`).join(' + ')}`; lb.classList.add('calc'); } }
-    const g = $('rxPins'); if (g) g.insertAdjacentHTML('beforeend', `<g id="rxRoute">${R0.route.map((v, i) => { const [x, y] = rxAimPt(v); return `<g data-rt="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="rgba(43,37,34,.55)" stroke="#fff" stroke-width="1.8" stroke-dasharray="3 2"/><text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">${i + 1}</text></g>`; }).join('')}</g>`);
+    const g = $('rxPins'); if (g) g.insertAdjacentHTML('beforeend', `<g id="rxRoute">${R0.route.map((v, i) => { const [x, y] = rxAimPt(v); return `<g data-rt="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5" fill="#fff" stroke="#2B2522" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y + 3.4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#2B2522">${i + 1}</text></g>`; }).join('')}</g>`);
     const go = () => {
-      rxSet('rxMsg', '');
+      const rt = $('rxRoute'); if (rt) rt.remove(); const lb = $('rxLab'); if (lb) { lb.classList.remove('calc'); lb.textContent = 'Rest vor der Aufnahme'; } rxSet('rxMsg', '');
       later(300, () => rxFly(a1, d1, '#8A929C', () => { tr.thrown.push(d1); tr.rest -= rxVal(d1); rxChips(); sfx.dart(d1[0] === 'T' ? 3 : 1, +d1.slice(1)); }));
       later(2900, () => rxFly(a2, d2, '#8A929C', () => { tr.thrown.push(d2); tr.rest -= rxVal(d2); rxChips(); sfx.dart(d2[0] === 'T' ? 3 : 1, +d2.slice(1)); if (d2 !== a2) { document.querySelectorAll('#rxRoute [data-rt="1"], #rxRoute [data-rt="2"]').forEach(x => x.setAttribute('opacity', '.3')); document.querySelectorAll('#rxLab [data-ri="1"], #rxLab [data-ri="2"]').forEach(x => x.classList.add('gone')); } rxSet('rxMsg', 'Dein letzter Dart?'); clock(); }));
     };
-    const prep = rxPrep(), msg = $('rxMsg');
-    if (!prep) { if (msg) { msg.innerHTML = '<button class="rxgo">Bereit</button>'; msg.querySelector('button').onclick = () => { if (tr && tr.token === tok) go(); }; } }
-    else { let n = prep; rxSet('rxMsg', `Präg dir den Weg ein … ${n}`); const step = () => { n--; if (n > 0) { rxSet('rxMsg', `Präg dir den Weg ein … ${n}`); later(1000, step); } else go(); }; later(1000, step); }
+    const msg = $('rxMsg'); if (msg) { msg.innerHTML = '<div class="small mut" style="margin-bottom:6px">Präg dir den Weg ein</div><button class="rxgo">Wurf</button>'; msg.querySelector('button').onclick = () => { if (tr && tr.token === tok) go(); }; }
   } else {
     // v95: Plan & Reaktion – plan the whole route, darts fly, then correct the last dart
     const pool = rxNext.pool || (rxNext.pool = [...Array(110).keys()].map(i => 61 + i).filter(r => { const w = COW(r); return w.length && w[0].length >= 2; }));
