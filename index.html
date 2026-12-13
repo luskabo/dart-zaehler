@@ -6701,7 +6701,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 120, APP_DATE = '13.12.2026';
+const APP_VERSION = 121, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8188,7 +8188,7 @@ function cowThrow(v) {
   res.hidden = false; $('cowNx').onclick = cowNext;
   rxSet('rxScore', `Aufgabe ${tr.round} / 10 · ${tr.ok} gültig`);
 }
-(() => { const st = document.createElement('style'); st.textContent = '.cowres{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px}.cowr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}.cowr.mut{color:var(--mut)}'; document.head.appendChild(st); })();
+(() => { const st = document.createElement('style'); st.textContent = '.cocard .codet{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:44px;border:1.5px solid #E8A93A;border-radius:12px;color:#E8A93A;font-weight:800;font-size:14px;background:transparent}.cowres{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px}.cowr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}.cowr.mut{color:var(--mut)}'; document.head.appendChild(st); })();
 CH_AWARDS.push({ k: 'cow', name: 'Wegekenner', desc: 'Bestwert in Checkout-Wege', st: [6, 8, 10], val: (s) => { const p = chPidOf(s), d = p && trData(p, 'cow'); return d ? d.best || 0 : 0; } });
 AW_UNIT.cow = (n) => `${n} von 10 gültigen Wegen`; AW_WHY.cow = 'Für deinen Bestwert im Kopf-Training Checkout-Wege.'; AW_COL.cow = '#2F6F8F';
 Object.assign(window, { cowThrow: (v) => cowThrow(v) });
@@ -8981,8 +8981,8 @@ let coPid = null;
 // v114: the old individual-training card on the training page becomes a hint to the coach's daily plan
 tipHtml = function (pid) {
   if (!pid) return ''; const an = coAnalyse(pid), st = coPlan(pid, an), left = st.steps.filter(k => !coDone(st, k)).length, w = an.ready && an.weak[0];
-  return `<div class="cocard"><div class="cotop" data-cohead="${pid}"><span class="colv">${an.ready ? an.level : '–'}<small>LEVEL</small></span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span class="cokick">DEIN COACH</span><b>${an.ready ? CO_LV[an.level - 1] : 'Noch keine Einschätzung'}</b><span class="cosub">${w ? 'Baustelle: ' + esc(w.name) : an.ready ? 'Keine deutliche Baustelle' : 'Spiel ein paar Legs X01'}</span></span><span class="cosub">Details ›</span></div>
-    <button class="coplan" data-cohint="${pid}"><span style="flex:1;text-align:left;display:flex;flex-direction:column"><b>Tagesplan: ${CO_PLAN[st.focus][0]}</b><span class="cosub">${left ? `${st.done.length} von ${st.steps.length} erledigt` : 'heute erledigt ✓'}</span></span><i>${left ? (st.done.length ? 'Weiter' : 'Los') : 'Ansehen'}</i></button></div>`;
+  return `<div class="cocard"><div class="cotop" data-cohead="${pid}"><span class="colv">${an.ready ? an.level : '–'}<small>LEVEL</small></span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span class="cokick">DEIN COACH</span><b>${an.ready ? CO_LV[an.level - 1] : 'Noch keine Einschätzung'}</b><span class="cosub">${w ? 'Baustelle: ' + esc(w.name) : an.ready ? 'Keine deutliche Baustelle' : 'Spiel ein paar Legs X01'}</span></span></div>
+    <button class="coplan" data-cohint="${pid}"><span style="flex:1;text-align:left;display:flex;flex-direction:column"><b>Tagesplan: ${CO_PLAN[st.focus][0]}</b><span class="cosub">${left ? `${st.done.length} von ${st.steps.length} erledigt` : 'heute erledigt ✓'}</span></span><i>${left ? (st.done.length ? 'Weiter' : 'Los') : 'Ansehen'}</i></button><button class="codet" data-cohead="${pid}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg>Deine Analyse ansehen ›</button></div>`;
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-cohint]'); if (!b) return; const pid = b.dataset.cohint, st = coPlan(pid, coAnalyse(pid)), nx = st.steps.find(k => !coDone(st, k)); if (nx) coStart(nx, pid); else { coPid = pid; coSheet(); } });
 (() => { const st = document.createElement('style'); st.textContent = '.cohint{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:12px;color:var(--ink);box-shadow:0 1px 3px rgba(43,37,34,.06)}'; document.head.appendChild(st); })();
