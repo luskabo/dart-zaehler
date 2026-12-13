@@ -6685,7 +6685,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 110, APP_DATE = '13.12.2026';
+const APP_VERSION = 111, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8786,7 +8786,7 @@ const coLvAvg = (v) => { let l = 1; for (const t of CO_AVG) if (v >= t) l++; ret
 const coLvRef = (k, v, low) => { const r = CO_REF[k]; let l = 1; for (let i = 1; i < 10; i++) if (low ? v <= r[i] : v >= r[i]) l = i + 1; return l; };
 function coBase(c) { // most recent play days until ~600 darts (≈ 30 legs)
   const days = Object.entries(c.days || {}).sort().reverse(), a = Object.assign(blankStats(), { matches: 0, wins: 0, dbl: {}, dayList: [] });
-  for (const [k, d] of days) { if (a.darts >= 600) break; a.dayList.unshift([k, d]);
+  for (const [k, d] of days) { if (a.darts >= 1500) break; a.dayList.unshift([k, d]);
     for (const x of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits', 'legsWon', 'matches', 'wins']) a[x] += d[x] || 0;
     for (const [s, v] of Object.entries(d.segs || {})) a.segs[s] = (a.segs[s] || 0) + v;
     for (const [s, v] of Object.entries(d.dbl || {})) { const e = a.dbl[s] = a.dbl[s] || [0, 0]; e[0] += v[0]; e[1] += v[1]; }
@@ -8812,8 +8812,8 @@ function coAnalyse(pid) {
   const raw = coLvAvg(avg), caps = [axes.Finishing, axes.Konstanz].filter(x => x !== null), level = Math.max(1, Math.min(raw, ...(caps.length ? caps.map(x => x + 1) : [10])));
   const NAMES = { co: 'Doppelquote', ra: 'Finishes 2–40', rb: 'Finishes 41–100', rc: 'Finishes 101–170', low: 'Aufnahmen unter 40', bog: 'Bogey-Reste' };
   const weak = [];
-  for (const k of Object.keys(m)) { if (!m[k]) continue; const ref = CO_REF[k][level - 1], v = m[k][0], low = k === 'low' || k === 'bog', gap = low ? (v - ref) / Math.max(1, ref) : (ref - v) / Math.max(1, ref);
-    const W = { co: 1, ra: 1, rb: .9, low: .9, bog: .7, rc: .3 }; if (gap > .15) weak.push({ k, name: NAMES[k], v, hit: m[k][1], n: m[k][2], ref, gap: Math.min(gap, .6) * W[k], low }); }
+  for (const k of Object.keys(m)) { if (!m[k]) continue; const ref = CO_REF[k][raw - 1], v = m[k][0], low = k === 'low' || k === 'bog', gap = low ? (v - ref) / Math.max(1, ref) : (ref - v) / Math.max(1, ref);
+    const W = { co: 1, ra: 1, rb: .9, low: .9, bog: .7, rc: .3 }; if (gap > .08) weak.push({ k, name: NAMES[k], v, hit: m[k][1], n: m[k][2], ref, gap: Math.min(gap, .6) * W[k], low }); }
   weak.sort((x, y) => y.gap - x.gap);
   const toNext = level < 10 ? CO_AVG[level - 1] - avg : 0;
   return { ready: true, a, avg, f9, level, raw, axes, m, weak, toNext };
@@ -8847,7 +8847,7 @@ function coHomeHtml() {
   const head = an.ready ? `<div class="colv">${an.level}<small>LEVEL</small></div><div style="flex:1;min-width:0"><b>${CO_LV[an.level - 1]}</b><div class="small mut">Ø ${stFmt(an.avg)} aus den letzten ${an.a.darts} Darts</div></div>`
     : `<div class="colv" style="background:#8A7E6E">–<small>LEVEL</small></div><div style="flex:1;min-width:0"><b>Dein Coach</b><div class="small mut">Spiele ein paar Legs X01, dann bekommst du eine Einschätzung.</div></div>`;
   return `<div class="card coach"><div class="cohd" data-coach="1">${head}<span class="small mut">Coach ›</span></div>
-    ${w ? `<div class="cobs"><b>Baustelle:</b> ${esc(w.name)}<br><span class="small mut">${stFmt(w.v, 0)} % (${w.hit}/${w.n}) · üblich auf Level ${an.level}: ca. ${stFmt(w.ref, 0)} %</span></div>` : an.ready ? `<div class="small mut">Keine deutliche Baustelle – alle Bereiche passen zu deinem Level.</div>` : ''}
+    ${w ? `<div class="cobs"><b>Baustelle:</b> ${esc(w.name)}<br><span class="small mut">${stFmt(w.v, 0)} % (${w.hit}/${w.n}) · üblich auf Level ${an.raw}: ca. ${stFmt(w.ref, 0)} %</span></div>` : an.ready ? `<div class="small mut">Keine deutliche Baustelle – alle Bereiche passen zu deinem Level.</div>` : ''}
     <button class="cogo" data-cogo="1"><span>${left.length ? `Tagesplan · ${CO_PLAN[st.focus][0]} · ≈ ${mins} Min` : 'Tagesplan erledigt ✓'}</span><i>${left.length ? (st.done.length ? 'Weiter' : 'Los') : 'Ansehen'}</i></button></div>`;
 }
 function coSheet() {
@@ -8863,7 +8863,7 @@ function coSheet() {
       <span class="small mut">Basis: letzte ${an.a.darts} Darts (${an.a.dayList.length} Spieltage). ${an.level < 10 ? (an.raw > an.level ? `Dein Ø reicht für Level ${an.raw}, Finishing oder Konstanz halten dich auf Level ${an.level}.` : `Für Level ${an.level + 1}: Ø ${CO_AVG[an.level - 1]} (noch ${stFmt(Math.max(0, an.toNext))}), Finishing und Konstanz mindestens Level ${an.level}.`) : ''}</span>
       <span class="small mut" style="border-top:1px solid var(--line);padding-top:6px">Disziplin: ${coDisc(pid)}</span></div>
       <div class="card scard"><span class="small mut" style="font-weight:800;letter-spacing:.06em">WARUM NOCH NICHT BESSER?</span>
-      ${an.weak.length ? an.weak.slice(0, 3).map((w, i) => `<div class="cobs ${i ? 'y' : ''}"><b>${esc(w.name)}</b> · ${stFmt(w.v, 0)} % (${w.hit}/${w.n})<br><span class="small mut">üblich auf Level ${an.level}: ca. ${stFmt(w.ref, w.ref < 1 ? 1 : 0)} %${w.low ? ' (weniger ist besser)' : ''}</span></div>`).join('') : '<span class="small mut">Keine deutliche Baustelle. Alle gemessenen Bereiche passen zu deinem Level.</span>'}
+      ${an.weak.length ? an.weak.slice(0, 3).map((w, i) => `<div class="cobs ${i ? 'y' : ''}"><b>${esc(w.name)}</b> · ${stFmt(w.v, 0)} % (${w.hit}/${w.n})<br><span class="small mut">üblich auf Level ${an.raw}: ca. ${stFmt(w.ref, w.ref < 1 ? 1 : 0)} %${w.low ? ' (weniger ist besser)' : ''}</span></div>`).join('') : '<span class="small mut">Keine deutliche Baustelle. Alle gemessenen Bereiche passen zu deinem Level.</span>'}
       ${!Object.keys(an.a.dbl || {}).length ? '<span class="small mut">Doppel je Feld und erster Dart aufs Doppel: nur bei Eingabe Dart für Dart.</span>' : ''}</div>`;
   }
   const pl = CO_PLAN[st.focus], eff = coEffect(pid, st);
@@ -8926,8 +8926,11 @@ function makeDemo() {
   const used = store.roster.map(p => p.color), color = COLORS.find(c => !used.includes(c)) || COLORS[0];
   const p = { id: uid(), name: 'Demo-Profi', color }; store.roster.push(p); store.career[p.id] = Object.assign(blankStats(), { matches: 0, wins: 0 });
   const sk = { t: .27, d: .15, bull: .12 }, osk = { t: .22, d: .17, bull: .1 }, now = Date.now();
-  for (let d = 44; d >= 0; d--) { if (Math.random() < .4 && d) continue; const g = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < g; i++) { const skd = { t: sk.t + (44 - d) * .0012, d: sk.d, bull: sk.bull }; demoMatch(p.id, 'demo-opp', skd, osk, now - d * 864e5 + i * 15 * 60e3); } }
-  store.training = store.training || {}; const T = store.training[p.id] = {}, lg = (v) => [...Array(6)].map((_, i) => ({ at: now - (40 - i * 7) * 864e5, v: Math.round(v * (.8 + i * .05)) }));
+  // ~13 months: 3–4 play days a week, a two-week break in summer, skill grows over time
+  for (let d = 395; d >= 0; d--) { const dow = new Date(now - d * 864e5).getDay(); if (d && (Math.random() < (dow === 0 || dow === 6 ? .35 : .6) || (d > 150 && d < 165))) continue;
+    const prog = (395 - d) / 395, g = 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < g; i++) { const skd = { t: .16 + prog * .14, d: .1 + prog * .13, bull: .08 + prog * .06 }; demoMatch(p.id, 'demo-opp', skd, osk, now - d * 864e5 + i * 15 * 60e3); } }
+  store.training = store.training || {}; const T = store.training[p.id] = {}, lg = (v) => [...Array(24)].map((_, i) => ({ at: now - (380 - i * 16) * 864e5, v: Math.round(v * (.7 + i * .013)) }));
   Object.assign(T, { atc: { best: 34, last: 38, count: 6, log: lg(40) }, dbl: { best: 96, last: 104, count: 5, log: lg(110) }, catch40: { best: 48, last: 41, count: 4, log: lg(45) }, reflex: { best: 610, best1: 610, last: 560, count: 5, log: lg(600) }, tgt: { best: 24, bestT: 24, last: 21, count: 3, log: lg(23) } });
   persist(); toast('Demo-Profi angelegt', color); renderHome();
   return p.id;
