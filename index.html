@@ -6710,7 +6710,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 146, APP_DATE = '13.12.2026';
+const APP_VERSION = 147, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9616,7 +9616,18 @@ document.addEventListener('click', (e) => { if (!tr || !AIM_TR.includes(tr.k)) r
 .co2 .copills span{background:#fff;color:#3E6FB8}
 .co2 .coline{color:#fff}.co2 .cofoc{color:#DCE7F7}
 .co2 .coplan2{color:#23395F}.co2 .cotk{color:#8FA3C2;border-top-color:#E8EEF7}.co2 .cotk.cur{color:#23395F}.co2 .cotk.dn{color:#5E79A6}.co2 .con{border-color:#C9D6EA}.co2 .cotk.cur .con{background:#3E6FB8;color:#fff}.co2 .cotk.dn .con{background:#E3A83C;color:#fff}
-.co2 .cogo2{background:#3E6FB8;color:#fff}.co2 .codet2{border-color:rgba(255,255,255,.55);color:#fff}`; document.head.appendChild(st); })();
+.co2 .cogo2{background:#3E6FB8;color:#fff}.co2 .codet2{border:0;color:#fff;background:rgba(40,82,150,.82);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}`; document.head.appendChild(st); })();
+
+// ===== v147: Pally Rally unfolded – dark body with gold pinstripes =====
+(() => { const st = document.createElement('style'); st.textContent = `
+#trDaily .chbody{background:repeating-linear-gradient(125deg,rgba(227,168,60,.14) 0 1.2px,transparent 1.2px 9px),#2B2522;color:#FFF8EC}
+#trDaily .chcl{color:rgba(255,248,236,.7)}#trDaily .chc.sel .chcl{color:#FFF8EC}
+#trDaily .chc.sel .chcd{box-shadow:0 0 0 3px #2B2522,0 0 0 5px #E3A83C!important}
+#trDaily .chdet{background:#3A322D;color:#FFF8EC}#trDaily .chdet .mut,#trDaily .chbody .small.mut{color:rgba(255,248,236,.7)!important}
+#trDaily .chgo:not(.sec){background:#E3A83C;color:#2B2522}#trDaily .chgo.sec{background:transparent;color:#FFF8EC;box-shadow:inset 0 0 0 1.5px rgba(227,168,60,.7)}
+#trDaily .chdone{background:rgba(47,125,79,.25);color:#BFE3CB}#trDaily .chdone.miss{background:rgba(227,168,60,.2);color:#F3D9A4}
+#trDaily .chlink{color:rgba(255,248,236,.7)}#trDaily .chck{box-shadow:0 0 0 2px #2B2522}`; document.head.appendChild(st); })();
+(() => { const st = document.createElement('style'); st.textContent = `#trDaily .chal2:not(.zz) .chhead{background:#FBF0D9;color:#5A3D0C}#trDaily .chal2:not(.zz) .chk{color:#8A6318;opacity:1}`; document.head.appendChild(st); })();
 
 }
 </script>
