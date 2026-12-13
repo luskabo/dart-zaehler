@@ -6814,7 +6814,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 151, APP_DATE = '13.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 152, APP_DATE = '13.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9721,6 +9721,15 @@ document.addEventListener('click', (e) => { if (!tr || !AIM_TR.includes(tr.k)) r
 
 .quick{background:radial-gradient(circle at calc(100% - 62px) 65px,transparent 0 50px,rgba(31,58,99,.85) 230px),repeating-conic-gradient(from 9deg at calc(100% - 62px) 65px,rgba(255,255,255,.06) 0 18deg,transparent 18deg 36deg),#1F3A63!important}
 #trDaily .chbody .chcd{--card:#FFF8EC;--soft:#F1E9DC;--ink:#2B2522;--mut:#7A6E64}
+
+/* v152: light lower part with gold pinstripes */
+#trDaily{--rb:linear-gradient(100deg,transparent 30%,#EDE7DA 98%),repeating-linear-gradient(125deg,rgba(227,168,60,.16) 0 .7px,transparent .7px 9px),#F7F5F0;--bt:#23395F;--bm:#7A6A4F;--ring1:#F7F5F0;--go:#E3A83C;--got:#1F3A63;--sel:#E3A83C;--det:#FFFFFF}
+#trDaily .chbody .chcd{--soft:#FFFFFF!important;--mut:#23395F!important;--plq-ring:#E3C88E}
+#trDaily .chbody .chcd svg circle:nth-child(2){filter:drop-shadow(0 1px 2px rgba(31,58,99,.12))}
+#trDaily .chbody .small.mut,#trDaily .chdet .mut{color:#7A6A4F!important}
+#trDaily .chgo.sec{background:#FFFFFF!important;color:#23395F!important;box-shadow:inset 0 0 0 1.5px #E3C88E!important}
+#trDaily .chdone{background:rgba(47,125,79,.12)!important;color:#2F7D4F!important}#trDaily .chdone.miss{background:rgba(227,168,60,.18)!important;color:#8A6318!important}
+#trDaily .chlink{color:#5E79A6!important}#trDaily .chck{box-shadow:0 0 0 2px #F7F5F0!important}
 `; document.head.appendChild(st); })();
 
 }
