@@ -3849,11 +3849,11 @@ const CH_UNLOCK = { board: { gold: 3 }, bg: { carbon: 5 }, walk: { stadium: 8 },
 const CH_AWARDS = [
   { k: 'triple', name: 'Triple-Jäger', desc: 'Stufe in der Triple-Präzision', st: [2, 4, 6], val: (s) => Math.max(s.tiers.hit || 0, s.tiers.hitv || 0, s.tiers.alt || 0) },
   { k: 'double', name: 'Doppel-Meister', desc: 'Stufe im Doppel-Training', st: [2, 4, 6], val: (s) => s.tiers.dbl || 0 },
-  { k: 'co', name: 'Checkout-König', desc: 'höchstes geschafftes Challenge-Finish', st: [40, 81, 121], val: (s) => s.maxCo || 0 },
+  { k: 'co', name: 'Checkout-König', desc: 'höchstes geschafftes Tour-Finish', st: [40, 81, 121], val: (s) => s.maxCo || 0 },
   { k: 'ice', name: 'Eiskalt unter Druck', desc: 'geschaffte Druck-Aufgaben', st: [1, 5, 15], val: (s) => s.press || 0 },
   { k: 'streak', name: 'Dranbleiber', desc: 'Trainingstage am Stück', st: [5, 10, 20], val: (s) => s.bestStreak || 0 },
   { k: 'wgoal', name: 'Konstanz', desc: 'Wochen in Folge mit 3 Trainingstagen', st: [2, 4, 8], val: (s) => s.bestWeeks || 0 },
-  { k: 'week', name: 'Runden-Sieger', desc: 'geschaffte Abschluss-Challenges', st: [1, 4, 12], val: (s) => s.weeks || 0 }
+  { k: 'week', name: 'Runden-Sieger', desc: 'geschaffte Tour-Abschlüsse', st: [1, 4, 12], val: (s) => s.weeks || 0 }
 ];
 const dayKey = (t) => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const MEDAL = ['Bronze', 'Silber', 'Gold'], MEDAL_COL = ['#B87333', '#9AA3AD', '#D4A017'];
@@ -4073,7 +4073,7 @@ function shareStage(pid) {
 async function drawStage(p, s, day, plan, lv, ph) {
   const { c, g } = await cardBase('#2F7D4F', null, ph);
   g.fillStyle = CREAM;
-  g.font = '700 40px "Plus Jakarta Sans", system-ui, sans-serif'; g.globalAlpha = .85; g.fillText(`TAGES-CHALLENGE · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}`, 72, ph ? 560 : 250); g.globalAlpha = 1;
+  g.font = '700 40px "Plus Jakarta Sans", system-ui, sans-serif'; g.globalAlpha = .85; g.fillText(`PALLY-TOUR · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}`, 72, ph ? 560 : 250); g.globalAlpha = 1;
   const y0 = ph ? 560 : 250, PS = ph ? 110 : 170, GAP = ph ? 128 : 200;
   fitText(g, plan.title, 936, ph ? 64 : 84); g.fillText(plan.title, 72, y0 + (ph ? 78 : 100));
   g.font = `800 ${ph ? 48 : 64}px "Plus Jakarta Sans", system-ui, sans-serif`; g.fillText('geschafft!', 72, y0 + (ph ? 138 : 180));
@@ -4087,7 +4087,7 @@ async function drawStage(p, s, day, plan, lv, ph) {
   }
   g.font = '700 34px "Plus Jakarta Sans", system-ui, sans-serif';
   g.fillText(`${p.name} · Level ${lv} · ${chTitle(lv)}${s.streak > 1 ? ` · ${s.streak} Tage am Stück` : ''}`, 72, 1180);
-  footer(g, 'Tages-Challenge');
+  footer(g, 'Pally-Tour');
   return c;
 }
 function chUnlockText(lv0, lv1) {
@@ -4125,7 +4125,7 @@ function curPrefFor(pid) { try { return prefFor(pid); } catch (e) { return []; }
 // ---- home card ----
 function chHomeHtml() {
   const pid = chPid();
-  if (!pid) return `<div class="card chal2"><div class="chhead"><span class="chk">TAGES-CHALLENGE</span><b class="chtitle">Lege unter „Spieler“ einen Spieler an</b></div></div>`;
+  if (!pid) return `<div class="card chal2"><div class="chhead"><span class="chk">PALLY-TOUR</span><b class="chtitle">Lege unter „Spieler“ einen Spieler an</b></div></div>`;
   const pl = P(pid), s = chState(pid), lv = chLevel(s.xp), lo = lv > 1 ? chNextXp(lv - 1) : 0, hi = chNextXp(lv), pct = Math.max(0, Math.min(1, (s.xp - lo) / (hi - lo)));
   const plan = chToday(pid), day = s.days[dayKey()] || { done: {}, tried: {} }, streak = chStreakNow(s), nDone = Object.keys(day.done).length;
   const R = 22, C = 2 * Math.PI * R;
@@ -4145,16 +4145,16 @@ function chHomeHtml() {
   if (won && !day.homeCele) { day.homeCele = true; persist(); setTimeout(() => { if (store.settings.celebrate && !$('home').hidden) rainConfetti([pl.color, '#F5C542', '#FFFFFF'], 30); }, 400); }
   return `<div class="card chal2 ${won ? 'won' : ''}">
     <div class="chhead">
-      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">TAGES-CHALLENGE · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}</span><b class="chtitle">${won ? `Etappe ${plan.stage + 1} geschafft!` : esc(plan.title)}</b></span>
+      <div class="chhtop"><span style="display:flex;flex-direction:column;min-width:0"><span class="chk">PALLY-TOUR · ETAPPE ${plan.stage + 1} VON ${CH_STAGES.length}</span><b class="chtitle">${won ? `Etappe ${plan.stage + 1} geschafft!` : esc(plan.title)}</b></span>
         <span class="chring" role="img" aria-label="Level ${lv}, ${s.xp} von ${hi} XP"><svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/><circle cx="29" cy="29" r="${R}" fill="none" stroke="#F5C542" stroke-width="5" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 29 29)"/></svg><b>${lv}</b></span></div>
       <div class="chweek">${wk}</div>
-      <div class="chmeta"><span>Diese Woche <b>${Math.min(3, chWeekDays(s))}/3</b> Trainingstage</span>${chWeekStreak(s) ? `<span><b>${chWeekStreak(s)}</b> ${chWeekStreak(s) === 1 ? 'Woche' : 'Wochen'} Serie</span>` : ''}${won ? `<button class="chinfo" data-chshare="1" aria-label="Etappe teilen" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg></button>` : ''}<button class="chinfo" data-chinfo="1" aria-label="So funktionieren die Challenges"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
+      <div class="chmeta"><span>Diese Woche <b>${Math.min(3, chWeekDays(s))}/3</b> Trainingstage</span>${chWeekStreak(s) ? `<span><b>${chWeekStreak(s)}</b> ${chWeekStreak(s) === 1 ? 'Woche' : 'Wochen'} Serie</span>` : ''}${won ? `<button class="chinfo" data-chshare="1" aria-label="Etappe teilen" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg></button>` : ''}<button class="chinfo" data-chinfo="1" aria-label="So funktioniert die Pally-Tour"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></div>
     </div>
     <div class="chbody"><div class="chcircles">${circles}</div>${detail}</div>
   </div>`;
 }
 function chInfo() {
-  openSheet(`<b style="font-size:20px">Tages-Challenge</b>
+  openSheet(`<b style="font-size:20px">Pally-Tour</b><span class="small mut">Dein Trainingsprogramm in 7 Etappen – du spielst sie, wann du Zeit hast.</span>
     <div class="infolist">
       <span><b>Etappe</b>3 kurze Aufgaben pro Trainingstag, Reihenfolge egal.</span>
       <span><b>Weiter</b>Alle drei gespielt → nächster Trainingstag, nächste Etappe. Nichts verfällt.</span>
@@ -4755,7 +4755,7 @@ function openTheme(pid) {
     <h2>ZAHLEN-SCHEIBE</h2>${opt('board', [['classic', 'Klassisch'], ['pastel', 'Pastell'], ['player', 'In meiner Farbe'], ['night', 'Nacht'], ['gold', 'Gold']], p.board || 'classic')}
     <h2>WALK-ON (ZU SPIELBEGINN)</h2>${opt('walk', [['off', 'Aus'], ['riff', 'Riff'], ['stomp', 'Stomp'], ['gallop', 'Gallop'], ['slide', 'Slide'], ['fill', 'Trommelwirbel'], ['fanfare', 'Fanfare'], ['arcade', 'Arcade'], ['stadium', 'Stadion']], p.walk || 'off')}
     <h2>PROFILRAHMEN</h2>${opt('frame', [['none', 'Ohne'], ['bronze', 'Bronze'], ['silver', 'Silber'], ['gold', 'Gold']], p.frame || 'none')}
-    <span class="small mut">Extras mit Schloss gibt es über die Tages-Challenges auf der Startseite: Jede geschaffte Aufgabe bringt XP, mit jedem Level kommt etwas dazu.</span>
+    <span class="small mut">Extras mit Schloss gibt es über die Pally-Tour im Training: Jede geschaffte Aufgabe bringt XP, mit jedem Level kommt etwas dazu.</span>
     <h2>LIEBLINGS-DOPPEL ZUM AUSMACHEN</h2><div class="chips">${PREF_OPTS.map(d => { const on = (p.pref || []).includes(d); return `<button class="chip ${on ? 'on' : ''}" data-ppref="${d}" aria-pressed="${on}">${d}</button>`; }).join('')}</div><span class="small mut">${(p.pref || []).length ? 'Checkout-Vorschläge für diesen Spieler nutzen bevorzugt diese Doppel.' : 'Nichts gewählt: es gelten die allgemeinen Lieblings-Doppel aus den Einstellungen.'}</span>
     <h2>NAME EINSPRECHEN</h2><div class="chips"><button class="chip" data-rec="${pid}">● Aufnehmen</button><button class="chip" data-recfile="${pid}">Datei wählen</button><button class="chip" data-recplay="${pid}">▶ Anhören</button>${hasNameRec(pid) ? `<button class="chip" data-recdel="${pid}">Löschen</button>` : ''}</div>
     <span class="small mut" id="recNote">${hasNameRec(pid) ? 'Eigene Aufnahme vorhanden. Die Caller-Stimme ruft diesen Namen so auf.' : '„Aufnehmen“ startet das Mikrofon. Die App schneidet die Aufnahme zu und gleicht die Lautstärke an. Alternativ eine Audiodatei wählen.'}</span>`, (sh) => sh.onclick = (e) => {
@@ -6576,7 +6576,7 @@ function openProfile() {
     <h2>NAMENSANSAGE</h2><div class="chips"><button class="chip" data-prec>● Aufnehmen</button><button class="chip" data-pplay>▶ Anhören</button></div><span class="small mut" id="recNote">${hasNameRec(p.id) ? 'Eigene Aufnahme vorhanden.' : 'Noch keine Aufnahme.'}</span>
     <button class="big-btn" data-pqr>Mein QR-Code</button>
     <button class="ghost-btn" data-prx style="background:var(--soft)">Ergebnisse empfangen</button>
-    ${others.length ? `<h2>PROFIL GEHÖRT ZU</h2><div class="chips"><button class="chip on" aria-pressed="true">${esc(p.name)}</button>${others.map(x => `<button class="chip" data-owner="${x.id}">${esc(x.name)}</button>`).join('')}</div><span class="small mut">Für dieses Profil laufen Challenges, Level und Awards.</span>` : ''}`, (sh) => {
+    ${others.length ? `<h2>PROFIL GEHÖRT ZU</h2><div class="chips"><button class="chip on" aria-pressed="true">${esc(p.name)}</button>${others.map(x => `<button class="chip" data-owner="${x.id}">${esc(x.name)}</button>`).join('')}</div><span class="small mut">Für dieses Profil laufen Pally-Tour, Level und Awards.</span>` : ''}`, (sh) => {
     const nm = sh.querySelector('#myName');
     nm.onchange = () => { const v = nm.value.trim().slice(0, 16); if (v) { p.name = v; persist(); renderHome(); } };
     sh.onclick = (e) => {
@@ -6712,7 +6712,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 124, APP_DATE = '13.12.2026';
+const APP_VERSION = 125, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7484,14 +7484,14 @@ for (const fnName of ['openTheme', 'openProfile']) {
   if (fnName === 'openTheme') openTheme = wrapped; else openProfile = wrapped;
 }
 // ---- tap explanations for challenge awards ----
-const AW_UNIT = { triple: (n) => `Stufe ${n} in der Triple-Präzision`, double: (n) => `Stufe ${n} im Doppel-Training`, co: (n) => `ein Challenge-Finish ab ${n}`, ice: (n) => `${n} Druck-Aufgabe${n > 1 ? 'n' : ''} geschafft`, streak: (n) => `${n} Trainingstage am Stück`, wgoal: (n) => `${n} Wochen in Folge mit 3 Trainingstagen`, week: (n) => `${n} Abschluss-Challenge${n > 1 ? 's' : ''} geschafft` };
-const AW_WHY = { triple: 'Für Fortschritte bei den Triple-Aufgaben der Tages-Challenges.', double: 'Für Fortschritte bei den Doppel-Aufgaben der Tages-Challenges.', co: 'Für das höchste Finish, das du in einer Checkout-Aufgabe geschafft hast.', ice: 'Für Aufgaben unter Druck, etwa ein Doppel mit dem letzten Dart.', streak: 'Fürs Dranbleiben: an aufeinanderfolgenden Tagen trainieren.', wgoal: 'Für Konstanz: das Wochenziel von 3 Trainingstagen mehrere Wochen in Folge.', week: 'Für jede geschaffte Abschluss-Challenge einer Etappe.' };
+const AW_UNIT = { triple: (n) => `Stufe ${n} in der Triple-Präzision`, double: (n) => `Stufe ${n} im Doppel-Training`, co: (n) => `ein Tour-Finish ab ${n}`, ice: (n) => `${n} Druck-Aufgabe${n > 1 ? 'n' : ''} geschafft`, streak: (n) => `${n} Trainingstage am Stück`, wgoal: (n) => `${n} Wochen in Folge mit 3 Trainingstagen`, week: (n) => `${n} Tour-Abschl${n > 1 ? 'üsse' : 'uss'} geschafft` };
+const AW_WHY = { triple: 'Für Fortschritte bei den Triple-Aufgaben der Pally-Tour.', double: 'Für Fortschritte bei den Doppel-Aufgaben der Pally-Tour.', co: 'Für das höchste Finish, das du in einer Checkout-Aufgabe geschafft hast.', ice: 'Für Aufgaben unter Druck, etwa ein Doppel mit dem letzten Dart.', streak: 'Fürs Dranbleiben: an aufeinanderfolgenden Tagen trainieren.', wgoal: 'Für Konstanz: das Wochenziel von 3 Trainingstagen mehrere Wochen in Folge.', week: 'Für jeden geschafften Abschluss der Pally-Tour.' };
 function openAward(pid, i) {
   const a = CH_AWARDS[i]; if (!a) return; const s = chState(pid), k = chAwardStages(s)[a.k], v = a.val(s);
   const cols = ['#B87333', '#9AA3AD', '#D4A017'];
   openSheet(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:6px"><b style="font-size:22px">${esc(a.name)}</b><span>${AW_WHY[a.k] || esc(a.desc)}</span><span class="small mut">Bisher: ${v || '–'}${k ? ' · ' + MEDAL[k - 1] + ' erreicht' : ''}</span></div>
     <div class="awtiers">${a.st.map((n, j) => `<div class="awt ${k > j ? 'ok' : ''}"><span class="awdot" style="background:${k > j ? cols[j] : "transparent"};box-shadow:inset 0 0 0 3px ${cols[j]}"></span><span style="flex:1"><b>${MEDAL[j]}</b><br><span class="small mut">${(AW_UNIT[a.k] || ((x) => x))(n)}</span></span>${k > j ? '<b style="color:#2F7D4F">✓</b>' : ''}</div>`).join('')}</div>
-    <span class="small mut" style="text-align:center">${/^(tr_|reflex|cow|bogey|mem|restk)/.test(a.k) ? 'Diesen Award gibt es für deinen Bestwert unter Training.' : 'Awards gibt es über die Tages-Challenges auf der Startseite.'}</span>
+    <span class="small mut" style="text-align:center">${/^(tr_|reflex|cow|bogey|mem|restk)/.test(a.k) ? 'Diesen Award gibt es für deinen Bestwert unter Training.' : 'Awards gibt es über die Pally-Tour im Training.'}</span>
     <button class="ghost-btn" data-close style="background:var(--soft)">OK</button>`, (sh) => sh.querySelector('[data-close]').onclick = closeSheet);
 }
 const _renderStatsAW = renderStats;
@@ -9034,14 +9034,14 @@ document.addEventListener('click', (e) => { const h = e.target.closest('[data-co
 // daily challenge on the training page: card with gold header (open) / green (done), header taps to unfold
 let trDailyOpen = false;
 function trDailyFix(d) { if (!d) return; d.classList.toggle('cmp', !trDailyOpen); const top = d.querySelector('.chhtop'); if (!top || top.querySelector('.chchev')) return; top.dataset.chtop = 1;
-  const k = top.querySelector('.chk'), mt = k && k.textContent.match(/ETAPPE (\d+) VON (\d+)/); if (k) k.textContent = 'TAGES-CHALLENGE'; const tt = top.querySelector('.chtitle'); if (mt && tt) tt.insertAdjacentHTML('afterend', `<span class="chet">Etappe ${mt[1]} von ${mt[2]}</span>`);
+  const k = top.querySelector('.chk'); if (k) k.textContent = k.textContent.replace(/ETAPPE (\d+) VON (\d+)/, 'ETAPPE $1/$2'); const rg = top.querySelector('.chring'); if (rg) top.prepend(rg);
   top.insertAdjacentHTML('beforeend', `<span class="chchev" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>`); top.setAttribute('role', 'button'); top.setAttribute('aria-expanded', trDailyOpen); }
 { const _rtD = renderTrain; renderTrain = function () { _rtD(); trDailyFix($('trDaily')); }; }
 document.addEventListener('click', (e) => { const t = e.target.closest('#trDaily [data-chtop]'); if (!t) return; trDailyOpen = !trDailyOpen; const d = $('trDaily'); d.classList.toggle('cmp', !trDailyOpen); t.setAttribute('aria-expanded', trDailyOpen); });
 (() => { const st = document.createElement('style'); st.textContent = `.cocard .colv{background:#fff;color:#2F5E8C}.cocard{background:#2F5E8C;color:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .cotop{display:flex;align-items:center;gap:10px;cursor:pointer;width:100%;color:#fff;background:none;padding:0}.cokick{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#BFD6EE}.cosub{font-size:12px;color:#DCE8F5}
 .coplan{display:flex;align-items:center;gap:8px;width:100%;background:#3E6E9E;border-radius:12px;padding:10px 12px;color:#fff}.coplan i{font-style:normal;background:#fff;color:#2F5E8C;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px}
-#trDaily .chhtop{cursor:pointer}#trDaily .chchev{flex:none;display:flex;transition:transform .2s}#trDaily:not(.cmp) .chchev{transform:rotate(180deg)}#trDaily .chal2:not(.won) .chhead{background:#E3A83C;color:#2B2522}#trDaily .chet{font-size:12px;font-weight:700;opacity:.75;margin-top:2px}#trDaily .chal2:not(.won) .chk{opacity:.7}#trDaily .chal2:not(.won) .wdd{background:rgba(43,37,34,.12)}#trDaily .chal2:not(.won) .wdd.part{background:rgba(43,37,34,.3)}#trDaily .chal2:not(.won) .wdd.full{background:#2B2522;color:#E3A83C}#trDaily .chal2:not(.won) .wdd.fut{background:transparent;border-color:rgba(43,37,34,.28)}#trDaily .chal2:not(.won) .wd.today .wdd{box-shadow:0 0 0 2px #2B2522}#trDaily .chal2:not(.won) .wd.today .wdl{color:#2B2522}#trDaily .chal2:not(.won) .chring circle:first-of-type{stroke:rgba(43,37,34,.15)}#trDaily .chal2:not(.won) .chring circle:last-of-type{stroke:#2B2522}#trDaily .chring svg{width:100%;height:100%}#trDaily.cmp .chweek,#trDaily.cmp .chmeta,#trDaily.cmp .chbody{display:none}#trDaily.cmp .chhead{padding:12px 14px}#trDaily.cmp .chring{width:46px;height:46px}#trDaily.cmp .chring b{font-size:17px}#trDaily.cmp .chtitle{font-size:18px}
+#trDaily .chal2{border-radius:16px;margin:0}#trDaily .chhead{padding:12px 14px;gap:10px}#trDaily .chhtop{cursor:pointer;justify-content:flex-start;gap:10px}#trDaily .chhtop > span:not(.chring):not(.chchev){flex:1}#trDaily .chtitle{font-size:16px;margin-top:0}#trDaily .chk{font-size:10.5px;letter-spacing:.06em}#trDaily .chring{width:42px;height:42px}#trDaily .chring svg{width:100%;height:100%}#trDaily .chring b{font-size:17px}#trDaily .chchev{flex:none;display:flex;transition:transform .2s}#trDaily:not(.cmp) .chchev{transform:rotate(180deg)}#trDaily .chal2:not(.won) .chhead{background:#E3A83C;color:#2B2522}#trDaily .chal2:not(.won) .chk{opacity:1;color:#6B4A12}#trDaily .chal2:not(.won) .wdd{background:rgba(43,37,34,.12)}#trDaily .chal2:not(.won) .wdd.part{background:rgba(43,37,34,.3)}#trDaily .chal2:not(.won) .wdd.full{background:#2B2522;color:#E3A83C}#trDaily .chal2:not(.won) .wdd.fut{background:transparent;border-color:rgba(43,37,34,.28)}#trDaily .chal2:not(.won) .wd.today .wdd{box-shadow:0 0 0 2px #2B2522}#trDaily .chal2:not(.won) .wd.today .wdl{color:#2B2522}#trDaily .chal2:not(.won) .chring circle:first-of-type{stroke:rgba(43,37,34,.22)}#trDaily .chal2:not(.won) .chring circle:last-of-type{stroke:#2B2522}#trDaily .chgo:not(.sec){background:#2F5E8C}#trDaily.cmp .chweek,#trDaily.cmp .chmeta,#trDaily.cmp .chbody{display:none}
 .mtile .trbest{position:absolute;top:8px;left:8px;background:rgba(255,248,236,.92);color:#2B2522;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:800;z-index:2;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`; document.head.appendChild(st); })();
 
 }
