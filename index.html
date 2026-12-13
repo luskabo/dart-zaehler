@@ -5893,9 +5893,10 @@ function bestText(k, b) {
   if (k === 'bob') return `Bestwert ${Math.max(0, b.best)} Punkte`;
   return `Bestwert ${b.best} von 10 richtig`;
 }
-function trWhoHtml() { const me = P(trPid), others = store.roster.filter(p => !p.bot && p.id !== trPid);
-  return `<div class="trwho"><h2>WER TRAINIERT?</h2><div class="trwrow"><span class="chip on">${av(me, 20, 'margin-right:6px')}${esc(me.name)}</span>${others.length ? `<button class="trsw" data-trsw aria-expanded="false">Anderer Spieler ▾</button>` : ''}</div>${others.length ? `<div class="trmenu" hidden>${others.map(p => `<button data-pid="${p.id}">${av(p, 20, 'margin-right:8px')}${esc(p.name)}${p.id === meId() ? ' <span class="mut small">(ich)</span>' : ''}</button>`).join('')}</div>` : ''}</div>`; }
-document.addEventListener('click', (e) => { const m = document.querySelector('#trBody .trmenu'); if (m && !m.hidden && !e.target.closest('.trwho')) { m.hidden = true; const b = document.querySelector('[data-trsw]'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+function whoHtml(pid, label, sel) { const me = P(pid), others = store.roster.filter(p => !p.bot && p.id !== pid);
+  return `<div class="trwho"><h2>${label}</h2><div class="trwrow"><span class="chip on" data-${sel}="${pid}" aria-pressed="true">${av(me, 20, 'margin-right:6px')}${esc(me.name)}</span>${others.length ? `<button class="trsw" data-trsw aria-expanded="false">Anderer Spieler ▾</button>` : ''}</div>${others.length ? `<div class="trmenu" hidden>${others.map(p => `<button data-${sel}="${p.id}">${av(p, 20, 'margin-right:8px')}${esc(p.name)}${p.id === meId() ? ' <span class="mut small">(ich)</span>' : ''}</button>`).join('')}</div>` : ''}</div>`; }
+function trWhoHtml() { return whoHtml(trPid, 'WER TRAINIERT?', 'pid'); }
+document.addEventListener('click', (e) => { const sw = e.target.closest('[data-trsw]'); for (const w of document.querySelectorAll('.trwho')) { const m = w.querySelector('.trmenu'), b = w.querySelector('[data-trsw]'); if (!m) continue; const open = !!sw && w.contains(sw) && m.hidden; m.hidden = !open; b.setAttribute('aria-expanded', open); } });
 function openTraining() { tr = null; showView('train'); renderTrain(); }
 function renderTrain() {
   const body = $('trBody');
@@ -5973,7 +5974,6 @@ function trFinish(summary, best, better) {
 }
 $('trBody').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.trsw !== undefined) { const m = $('trBody').querySelector('.trmenu'); if (m) { m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); } return; }
   if (d.pid) { trPid = d.pid; renderTrain(); return; }
   if (d.tr) { startTr(d.tr); return; }
   if (!tr) return;
@@ -6125,11 +6125,11 @@ function trendSvg(log, color, W) {
 function renderStats() {
   const ros = store.roster;
   if (!ros.length) { $('statsBody').innerHTML = '<div class="card empty">Lege zuerst unter „Spieler“ jemanden an.</div>'; return; }
-  if (!statsPid || !ros.some(p => p.id === statsPid)) statsPid = (ros.find(p => store.career[p.id]) || ros[0]).id;
+  if (!statsPid || !ros.some(p => p.id === statsPid && !p.bot)) statsPid = meId() || (ros.find(p => !p.bot) || ros[0]).id;
   const p = P(statsPid), c = store.career[p.id] || blankStats(), crc = (store.crCareer || {})[p.id];
   const co = c.coChances ? Math.round(c.coHits / c.coChances * 100) + ' %' : '–';
   const bl = badgeList(p.id), got = bl.filter(b => b.ok).length;
-  let h = `<div class="chips">${ros.map(x => `<button class="chip ${x.id === statsPid ? 'on' : ''}" data-sp="${x.id}" aria-pressed="${x.id === statsPid}">${av(x, 20, 'margin-right:6px')}${esc(x.name)}</button>`).join('')}</div>
+  let h = `${whoHtml(statsPid, 'WESSEN STATISTIK?', 'sp')}
     <div class="card scard"><div class="row"><span class="av" style="background:${p.color}">${esc(p.name[0] || '?')}</span><span style="flex:1;display:flex;flex-direction:column"><b style="font-size:17px">${esc(p.name)}</b><span class="small mut">${c.matches || 0} Spiele · ${c.wins || 0} Siege · ${c.legsWon || 0} Legs</span></span></div>
       <div class="kpis"><div><b>${fmt1(avg3(c))}</b><span>3-Dart-Ø</span></div><div><b>${c.f9darts ? fmt1(c.f9pts / c.f9darts * 3) : '–'}</b><span>First 9</span></div><div><b>${co}</b><span>Checkout</span></div>
       <div><b>${c.t180 || 0}</b><span>180er</span></div><div><b>${c.t140 || 0}</b><span>140+</span></div><div><b>${c.t100 || 0}</b><span>100+</span></div>
@@ -6167,7 +6167,7 @@ function menuChange(e) {
 }
 $('startBtn').onclick = () => { if (!store.selected.length) return; launch(store.settings.mode || 'x01', store.selected.slice()); };
 function showTab(t) {
-  if (t === 'stats') { showView('stats'); renderStats(); }
+  if (t === 'stats') { statsPid = null; showView('stats'); renderStats(); }
   else if (t === 'erfolge') { showView('erfolge'); renderErfolge(); }
   else if (t === 'train') { if (!tr) trPid = null; openTraining(); }
   else { renderHome(); showView(t); }
@@ -6701,7 +6701,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 119, APP_DATE = '13.12.2026';
+const APP_VERSION = 120, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8776,7 +8776,7 @@ function stHtml(p) {
     const per = stPerOf(), c = store.career[p.id] || blankStats(), a = stAgg(c, per), dblC = byT('Doppel-Quote');
     if (dblC) dblC.outerHTML = doublesHtml(a.darts ? a : { dbl: {} });
     const first = cards[0], wrap = document.createElement('div'); wrap.className = 'stwrap'; wrap.innerHTML = stHtml(p);
-    body.querySelector('.chips').after(wrap);
+    body.querySelector('.trwho').after(wrap);
     if (first && first.isConnected) { first.insertAdjacentHTML('afterbegin', '<span class="small mut" style="font-weight:800;letter-spacing:.06em">GESAMT & REKORDE</span>'); wrap.after(first); }
   };
 }
