@@ -4263,14 +4263,15 @@ async function initCloud() {
 }
 
 // ---- sound, voice, vibration ----
-let actx = null;
+let actx = null, hushUntil = 0;
+function stopAllSounds(ms) { hushUntil = Date.now() + (ms === undefined ? 4000 : ms); try { speechSynthesis.cancel(); } catch (e) { } try { sayBuf.length = 0; clearTimeout(sayT); } catch (e) { } try { vq = Promise.resolve(); } catch (e) { } if (actx) { const c = actx; actx = null; try { c.close(); } catch (e) { } } }
 function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (actx && actx.state === 'suspended') actx.resume().catch(() => { }); return actx; }
 let PREVIEW_UNTIL = 0;
 const previewOn = () => Date.now() < PREVIEW_UNTIL;
 function preview() { PREVIEW_UNTIL = Date.now() + 6000; }
 function tone(freq, dur, type, vol, delay) {
   if ((!store.settings.sounds || store.settings.muted) && !previewOn()) return;
-  const a = audio(); if (!a) return;
+  const a = audio(); if (!a || Date.now() < hushUntil) return;
   const t0 = a.currentTime + (delay || 0);
   const o = a.createOscillator(), g = a.createGain();
   o.type = type || 'sine'; o.frequency.value = freq;
@@ -4312,7 +4313,7 @@ function playPack(pack, k) {
 let _noise = null;
 function woodClick(freq, dur) {
   if (store.settings.muted) return;
-  const a = audio(); if (!a) return;
+  const a = audio(); if (!a || Date.now() < hushUntil) return;
   if (!_noise) { _noise = a.createBuffer(1, a.sampleRate * 0.2, a.sampleRate); const d = _noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const t0 = a.currentTime, src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
   src.buffer = _noise; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 9;
@@ -4352,7 +4353,7 @@ function nameBuf(pid) {
 }
 let vq = Promise.resolve(), vsrc = null;
 function playParts(parts) {
-  const a = audio(); if (!a) return;
+  const a = audio(); if (!a || Date.now() < hushUntil) return;
   const bufs = parts.map(p => typeof p === 'object' && p.name ? nameBuf(p.name) : typeof p === 'object' && p.score != null ? (VX['SCORE_' + String(p.score).padStart(3, '0')] ? vbuf(vfile('SCORE_' + String(p.score).padStart(3, '0'))) : Promise.resolve(null)) : (vfile(p) ? vbuf(vfile(p)) : Promise.resolve(null)));
   vq = vq.then(() => Promise.all(bufs)).then(list => new Promise(res => {
     if (store.settings.muted && !previewOn()) return res();
@@ -4383,7 +4384,7 @@ function say(text, level, lang) {
   clearTimeout(sayT); sayT = setTimeout(flushSay, 60);
 }
 function flushSay() { const lines = sayBuf; sayBuf = []; if (lines.length) speak(lines); }
-function speak(lines, onResult) {
+function speak(lines, onResult) { if (Date.now() < hushUntil) { if (onResult) onResult(false); return; }
   if (typeof lines === 'string') lines = [{ text: lines, lang: 'de' }];
   const s = store.settings;
   if (tts && !(s.voice || '').startsWith('dev:')) {
@@ -6712,7 +6713,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 134, APP_DATE = '13.12.2026';
+const APP_VERSION = 135, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9360,6 +9361,10 @@ document.addEventListener('click', (e) => { const t = e.target.closest('[data-to
   tourMode = true; store.settings.mode = 'x01'; persist(); renderHome(); showView('setup'); renderHome(); }, true);
 (() => { const st = document.createElement('style'); st.textContent = `.mtile.tourtile{grid-column:1 / -1;aspect-ratio:auto;min-height:136px;background:#2B2522}.mtile.tourtile .ill{left:auto;width:72%}.mtile.tourtile .mtx b{font-size:21px}.mtile.tourtile .mtx span{font-size:12.5px;opacity:.8}
 #setup .card.tourinfo{display:flex;flex-direction:row;gap:12px;align-items:center;padding:14px;background:#2B2522;color:#FFF8EC}.tourinfo .mut{color:rgba(255,248,236,.75)!important}.tourinfo b{display:block;margin-bottom:2px}.tourinfo-ill{flex:none}`; document.head.appendChild(st); })();
+
+// ===== v135: stop every sound when a game or tournament ends or is aborted =====
+document.addEventListener('click', (e) => { if (e.target.closest('[data-q="end"],[data-q="drop"],[data-q="pause"],[data-act="home"],[data-tend],[data-tnext],[data-c="home"],[data-p="home"],[data-cr="home"]')) stopAllSounds(); }, true);
+{ const _svS = showView; showView = function (v) { const from = ['match', 'cricket', 'party', 'chal'].find(id => !$(id).hidden); if (from && !['match', 'cricket', 'party', 'chal'].includes(v)) stopAllSounds(1500); _svS(v); }; }
 
 }
 </script>
