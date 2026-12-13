@@ -6701,7 +6701,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 121, APP_DATE = '13.12.2026';
+const APP_VERSION = 122, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9007,20 +9007,22 @@ $('erfolgeBody').addEventListener('click', (e) => { const c = e.target.closest('
 // home: coach and daily challenge move to the training page
 { const _rhS = renderHome; renderHome = function () { _rhS(); for (const id of ['coachBox', 'dailyBox']) { const el = $(id); if (el) el.hidden = true; } }; }
 { const _rtS = renderTrain; renderTrain = function () { _rtS(); if (tr) return; const body = $('trBody'), hint = body.querySelector('.cocard, .cohint'); if (!hint || body.querySelector('#trDaily')) return; hint.insertAdjacentHTML('afterend', `<div id="trDaily">${chHomeHtml()}</div>`); }; }
-document.addEventListener('click', (e) => { if (e.target.closest('[data-chsel],[data-owner]')) { const d = $('trDaily'); if (d) setTimeout(() => { d.innerHTML = chHomeHtml(); }, 0); } });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-chsel],[data-owner]')) { const d = $('trDaily'); if (d) setTimeout(() => { d.innerHTML = chHomeHtml(); trDailyFix(d); }, 0); } });
 (() => { const st = document.createElement('style'); st.textContent = `.mngbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;padding:0 14px}#settings .mngbtn{justify-content:flex-start}#trDaily{margin-bottom:12px}`; document.head.appendChild(st); })();
 // awards and badges live in "Erfolge" now – remove them from the statistics page
 { const _rsE = renderStats; renderStats = function () { _rsE(); const body = $('statsBody'); body.querySelectorAll(':scope > .card').forEach(c => { const t = (c.querySelector('b') || {}).textContent; if (c.dataset.bpid || t === 'Awards' || t === 'Abzeichen') c.remove(); }); }; }
 document.addEventListener('click', (e) => { const h = e.target.closest('[data-cohead]'); if (h) { coPid = h.dataset.cohead; coSheet(); } });
-// compact daily challenge on the training page: one row, tap to unfold
-{ const _rtD = renderTrain; renderTrain = function () { _rtD(); const d = $('trDaily'); if (!d || d.dataset.cmp) return; d.dataset.cmp = 1;
-    const full = d.innerHTML, tmp = document.createElement('div'); tmp.innerHTML = full; const et = (tmp.textContent.match(/Etappe \d+ von \d+/i) || [''])[0], kick = 'Tages-Challenge' + (et ? ' · ' + et : ''), title = (tmp.querySelector('b') || {}).textContent || '';
-    d.innerHTML = `<button class="chrow" data-chrow><span style="flex:1;text-align:left;display:flex;flex-direction:column"><span class="small mut" style="font-weight:800;letter-spacing:.05em">${esc(kick.trim().toUpperCase())}</span><b>${esc(title)}</b></span><span class="small mut" data-chlab>Öffnen ›</span></button><div class="chfull" hidden>${full}</div>`; }; }
-document.addEventListener('click', (e) => { const r = e.target.closest('[data-chrow]'); if (!r) return; const f = r.nextElementSibling; f.hidden = !f.hidden; r.querySelector('[data-chlab]').textContent = f.hidden ? 'Öffnen ›' : 'Schließen ˄'; });
+// daily challenge on the training page: card with gold header (open) / green (done), header taps to unfold
+let trDailyOpen = false;
+function trDailyFix(d) { if (!d) return; d.classList.toggle('cmp', !trDailyOpen); const top = d.querySelector('.chhtop'); if (!top || top.querySelector('.chchev')) return; top.dataset.chtop = 1;
+  const k = top.querySelector('.chk'); if (k) k.textContent = k.textContent.replace(/ETAPPE (\d+) VON (\d+)/, 'ETAPPE $1/$2');
+  top.insertAdjacentHTML('beforeend', `<span class="chchev" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>`); top.setAttribute('role', 'button'); top.setAttribute('aria-expanded', trDailyOpen); }
+{ const _rtD = renderTrain; renderTrain = function () { _rtD(); trDailyFix($('trDaily')); }; }
+document.addEventListener('click', (e) => { const t = e.target.closest('#trDaily [data-chtop]'); if (!t) return; trDailyOpen = !trDailyOpen; const d = $('trDaily'); d.classList.toggle('cmp', !trDailyOpen); t.setAttribute('aria-expanded', trDailyOpen); });
 (() => { const st = document.createElement('style'); st.textContent = `.cocard{background:#2B2522;color:#FFF8EC;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .cotop{display:flex;align-items:center;gap:10px;cursor:pointer}.cokick{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#E3A83C}.cosub{font-size:12px;color:rgba(255,248,236,.7)}
 .coplan{display:flex;align-items:center;gap:8px;width:100%;background:rgba(255,248,236,.08);border-radius:12px;padding:10px 12px;color:#FFF8EC}.coplan i{font-style:normal;background:#E3A83C;color:#2B2522;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px}
-#trDaily .chrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:16px;padding:12px 14px;color:var(--ink);box-sizing:border-box;box-shadow:0 1px 3px rgba(43,37,34,.06)}#trDaily .chrow b{font-size:16px}#trDaily .chfull{margin-top:8px}
+#trDaily .chhtop{cursor:pointer}#trDaily .chchev{flex:none;display:flex;transition:transform .2s}#trDaily:not(.cmp) .chchev{transform:rotate(180deg)}#trDaily .chal2:not(.won) .chhead{background:#F5C542;color:#2B2522}#trDaily .chal2:not(.won) .chk{opacity:.7}#trDaily .chal2:not(.won) .wdd{background:rgba(43,37,34,.12)}#trDaily .chal2:not(.won) .wdd.part{background:rgba(43,37,34,.3)}#trDaily .chal2:not(.won) .wdd.full{background:#2B2522;color:#F5C542}#trDaily .chal2:not(.won) .wdd.fut{background:transparent;border-color:rgba(43,37,34,.28)}#trDaily .chal2:not(.won) .wd.today .wdd{box-shadow:0 0 0 2px #2B2522}#trDaily .chal2:not(.won) .wd.today .wdl{color:#2B2522}#trDaily .chal2:not(.won) .chring circle:first-of-type{stroke:rgba(43,37,34,.15)}#trDaily .chal2:not(.won) .chring circle:last-of-type{stroke:#2B2522}#trDaily .chring svg{width:100%;height:100%}#trDaily.cmp .chweek,#trDaily.cmp .chmeta,#trDaily.cmp .chbody{display:none}#trDaily.cmp .chhead{padding:12px 14px}#trDaily.cmp .chring{width:46px;height:46px}#trDaily.cmp .chring b{font-size:17px}#trDaily.cmp .chtitle{font-size:18px}
 .mtile .trbest{position:absolute;top:8px;left:8px;background:rgba(255,248,236,.92);color:#2B2522;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:800;z-index:2;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`; document.head.appendChild(st); })();
 
 }
