@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 101, APP_DATE = '13.12.2026';
+const APP_VERSION = 102, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7976,13 +7976,14 @@ function rxThrow(v) {
   tr.thrown.push(v); rxChips();
   const stopClock = () => { clearInterval(tr.tick); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); };
   if ((tr.mode === 1 || tr.phase === 'fix') && tr.thrown.length >= 3) stopClock();
+  const rxWait = () => { const el = $('rxMsg'); if (!el) return; el.insertAdjacentHTML('beforeend', '<button class="rxgo" style="margin-top:10px">Weiter</button>'); const bt = el.querySelector('.rxgo'); bt.onclick = () => { if (tr && tr.k === 'reflex' && tr.token === tok) rxNext(); }; };
   const res = (ok, big, small) => { const el = $('rxMsg'); if (el) el.innerHTML = `<div class="rxres ${ok ? 'ok' : 'no'}"><b>${big}</b><span>${small}</span></div>`; };
-  const win = (pts) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += pts; rxPin(v); sfx.ton(); res(true, '✓ Richtig', `${rxName(v)} · ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(3000, rxNext); };
-  const fail = (txt) => { tr.live = false; stopClock(); rxPin(v, '#C8402F'); sfx.bust(); res(false, '✗ Leider nicht', txt); later(3500, rxNext); };
+  const win = (pts) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; tr.pts += pts; rxPin(v); sfx.ton(); res(true, '✓ Richtig', `${rxName(v)} · ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); rxWait(); };
+  const fail = (txt) => { tr.live = false; stopClock(); rxPin(v, '#C8402F'); sfx.bust(); res(false, '✗ Leider nicht', txt); rxWait(); };
   if (tr.mode === 1 || tr.phase === 'fix') { // v101: with two darts left you may finish with two (or one); with one left: finish or set up
     const bonus = tr.mode === 1 ? 0 : (tr.planPts || 0), r = tr.rest, left = 4 - tr.thrown.length, dn = (x) => x === 50 ? 'Bull' : 'D' + x / 2;
     const sp = (f) => (tr.mode === 1 ? Math.max(20, Math.round(100 * f - Math.max(0, t - .8) * 25)) : Math.max(10, Math.round(50 * f - Math.max(0, t - .6) * 15)));
-    const ok = (big, txt, f) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; const pts = sp(f) + bonus; tr.pts += pts; rxPin(v); sfx.ton(); res(true, big, `${txt} · ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); later(3200, rxNext); };
+    const ok = (big, txt, f) => { tr.live = false; clearInterval(tr.tick); tr.hits++; tr.sum += t; const pts = sp(f) + bonus; tr.pts += pts; rxPin(v); sfx.ton(); res(true, big, `${txt} · ${t.toFixed(2).replace('.', ',')} s · +${pts}`); rxSet('rxClk', t.toFixed(2).replace('.', ',') + ' s'); rxWait(); };
     const bad = (txt) => { tr.pts += bonus; return fail(txt + (bonus ? ` · Plan +${bonus}` : '')); };
     const way = (x) => { const w = COW(x); return w.length && w[0].length <= 2 ? w[0].map(rxName).join(' + ') : ''; };
     if (m === 'D' && rxVal(v) === r) return ok('✓ Ausgecheckt', `${tr.missed ? 'Korrigiert: ' : ''}${rxName(v)}`, tr.twoStep ? .85 : 1);
@@ -8001,7 +8002,7 @@ function rxThrow(v) {
   tr.plan.push(v); tr.rest -= rxVal(v); rxSet('rxRest', tr.rest);
   if (tr.rest === 0 && m === 'D') {
     clearInterval(tr.tick); tr.live = false; tr.planPts = Math.max(10, Math.round(50 - Math.max(0, t - 2) * 6)); rxPin(v);
-    const n = tr.plan.length; if (n === 1) { tr.hits++; tr.sum += t; tr.pts += 100; sfx.ton(); res(true, '✓ Direkt ausgecheckt', `${rxName(v)} · +100`); later(3000, rxNext); return; }
+    const n = tr.plan.length; if (n === 1) { tr.hits++; tr.sum += t; tr.pts += 100; sfx.ton(); res(true, '✓ Direkt ausgecheckt', `${rxName(v)} · +100`); rxWait(); return; }
     // the last set-up dart may land next to its aim, but a one-dart finish always remains
     const hits = tr.plan.slice(0, n - 1), li = hits.length - 1, before = tr.start - hits.slice(0, li).reduce((q, x) => q + rxVal(x), 0);
     tr.missed = false;
