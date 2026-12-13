@@ -5845,8 +5845,8 @@ function trData(pid, k) { store.training = store.training || {}; store.training[
 function bestText(k, b) {
   if (!b) return 'noch kein Ergebnis';
   if (k === 'atc' || k === 'dbl') return `Bestwert ${b.best} Darts`;
-  if (k === 'bob') return `Bestwert ${b.best} Punkte`;
-  return `Bestwert ${b.best}/10 richtig`;
+  if (k === 'bob') return `Bestwert ${Math.max(0, b.best)} Punkte`;
+  return `Bestwert ${b.best} von 10 richtig`;
 }
 function openTraining() { tr = null; showView('train'); renderTrain(); }
 function renderTrain() {
@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 102, APP_DATE = '13.12.2026';
+const APP_VERSION = 103, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8088,7 +8088,7 @@ const COW = (() => {
 })();
 const COW_POOL = [121, 100, 96, 81, 170, 110, 64, 141, 76, 57, 132, 90, 61, 107, 98, 115, 72, 87, 160, 40, 36, 52, 68, 101, 124, 136, 150, 167, 85, 79];
 const _bestTextCow = bestText;
-bestText = function (k, b) { if (k === 'cow') return b ? `Bestwert ${b.best}/10 Wege` : 'noch kein Ergebnis'; return _bestTextCow(k, b); };
+bestText = function (k, b) { if (k === 'cow') return b ? `Bestwert ${b.best} von 10 Wegen` : 'noch kein Ergebnis'; return _bestTextCow(k, b); };
 const _startTrCow = startTr;
 startTr = function (k) {
   if (k !== 'cow') return _startTrCow(k);
@@ -8295,26 +8295,26 @@ const DRILLS = {
     init: (t) => { t.n = 0; t.ok = 0; t.cnt = 0; },
     cur: (t) => { const g = DRILLS.a1.T[t.n]; return { top: `Ziel ${t.n + 1} von 9 · ${t.ok} Punkte`, big: g === 25 ? 'Bull' : String(g), sub: `Aufnahme ${t.cnt + 1} von 5 · Wie viele Darts im Ziel?`, input: { type: 'hits', max: 3 } }; },
     apply: (t, v) => { if (v >= 2) { t.ok += v - 1; t.cnt++; if (t.cnt >= 5) { t.n++; t.cnt = 0; } } else { t.n++; t.cnt = 0; } return t.n >= 9; },
-    score: (t) => `${t.ok} von 90 Punkten`, best: (t) => t.ok, bestTxt: (b) => `Bestwert ${b}/90` },
+    score: (t) => `${t.ok} von 90 Punkten`, best: (t) => t.ok, bestTxt: (b) => `Bestwert ${b} Punkte` },
   priest: { name: "Priestley's Triples", desc: 'Triple 10 bis 20, je 3 Darts', color: '#8F3F2F', lab: 'T', sz: 26, better: 'high',
     rules: ["Priestley's Triples", 'Triple-Training von Dennis Priestley.', ['Ziele: Triple 10 bis Triple 20, je 3 Darts.', 'Triple = 3 Punkte, Single derselben Zahl = 1 Punkt.'], 'Bestwert sind die Punkte, höchstens 99.', 'Tipp: Ruhig bleiben, auch die kleinen Triples zählen gleich viel.'],
     init: (t) => { t.n = 0; t.pts = 0; t.tr = 0; },
     cur: (t) => ({ top: `Ziel ${t.n + 1} von 11 · ${t.pts} Punkte`, big: 'T' + (10 + t.n), sub: '3 Darts', input: { type: 'seq', labels: ['Dart 1', 'Dart 2', 'Dart 3'], opts: [{ l: '–', v: 0 }, { l: 'Single', v: 1 }, { l: 'Triple', v: 3 }] } }),
     apply: (t, v) => { t.pts += v.reduce((s, x) => s + x, 0); t.tr += v.filter(x => x === 3).length; t.n++; return t.n >= 11; },
-    score: (t) => `${t.pts} Punkte · ${t.tr} Triples`, best: (t) => t.pts, bestTxt: (b) => `Bestwert ${b}/99` },
+    score: (t) => `${t.pts} Punkte · ${t.tr} Triples`, best: (t) => t.pts, bestTxt: (b) => `Bestwert ${b} Punkte` },
   paw: { name: 'RTW Scoring', desc: 'Round the World mit Punkten', color: '#5E7A2F', lab: '1–20', sz: 15, better: 'high',
     rules: ['Round the World Scoring', 'Rund um die Scheibe mit Punkten (auch „PAW“).', ['Ziele: 1 bis 20, je 3 Darts.', 'Single = 1, Double = 2, Triple = 3 Punkte.'], 'Bestwert sind die Punkte, höchstens 180.', 'Tipp: Zeigt gut, auf welchen Zahlen du schwächer bist.'],
     init: (t) => { t.n = 0; t.pts = 0; },
     cur: (t) => ({ top: `Ziel ${t.n + 1} von 20 · ${t.pts} Punkte`, big: String(t.n + 1), sub: '3 Darts', input: { type: 'seq', labels: ['Dart 1', 'Dart 2', 'Dart 3'], opts: SDT(t.n + 1) } }),
     apply: (t, v) => { t.pts += v.reduce((s, x) => s + x, 0); t.n++; return t.n >= 20; },
-    score: (t) => `${t.pts} von 180 Punkten`, best: (t) => t.pts, bestTxt: (b) => `Bestwert ${b}/180` },
+    score: (t) => `${t.pts} von 180 Punkten`, best: (t) => t.pts, bestTxt: (b) => `Bestwert ${b} Punkte` },
   tgt: { name: 'Target Training', desc: '99 Darts auf ein Ziel', color: '#2F2F5E', lab: '99', sz: 22, better: 'high',
     rules: ['Target Training', 'Viele Darts auf ein festes Ziel, für Gruppierung und Routine.', ['Wähle ein Ziel: T20, T19, D20, D16 oder Bull (25 und 50 zählen).', '33 Aufnahmen, also 99 Darts. Nach jeder Aufnahme die Treffer eintragen.'], 'Bestwert sind die Treffer.', 'Tipp: Immer gleich stehen und den gleichen Rhythmus halten.'],
     init: (t) => { t.n = 0; t.hits = 0; t.target = store.settings.tgtTarget || 'T20'; },
     setup: ['T20', 'T19', 'D20', 'D16', 'Bull'],
     cur: (t) => ({ top: `Aufnahme ${t.n + 1} von 33 · ${t.hits} Treffer`, big: t.target, sub: 'Wie viele der 3 Darts saßen?', input: { type: 'hits', max: 3 } }),
     apply: (t, v) => { t.hits += v; t.n++; return t.n >= 33; },
-    score: (t) => `${t.target}: ${t.hits} von 99 Darts (${Math.round(t.hits / 99 * 100)} %)`, best: (t) => t.hits, bestTxt: (b) => `Bestwert ${b}/99` }
+    score: (t) => `${t.target}: ${t.hits} von 99 Darts (${Math.round(t.hits / 99 * 100)} %)`, best: (t) => t.hits, bestTxt: (b) => `Bestwert ${b} Treffer` }
 };
 for (const [k, d] of Object.entries(DRILLS)) {
   TRAININGS.push({ k, name: d.name, desc: d.desc, color: d.color, icon: d.lab });
@@ -8519,6 +8519,7 @@ renderTrain = function () {
 const _renderTrainOld3 = renderTrain;
 renderTrain = function () {
   _renderTrainOld3();
+  if (tr && tr.k === 'rest') $('trBack').textContent = '‹ Beenden';
   if (!tr || !['atc', 'dbl', 'bob'].includes(tr.k)) return;
   const body = $('trBody'), card = body.querySelector('.card.tgt'); if (!card || body.querySelector('.dhead')) return;
   const k = tr.k, tg = TARGETS21[tr.i], pc = TR_PAL[k] || '#2F7D4F', bull = tg === 25;
@@ -8542,7 +8543,7 @@ renderTrain = function () {
   if (r) body.insertAdjacentHTML('beforeend', `<details class="dhow"><summary>So geht's</summary><ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="small mut">${esc(r[3])}</p></details>`);
 };
 $('trBack').onclick = (function (orig) { return () => {
-  if (tr && ['atc', 'dbl', 'bob'].includes(tr.k) && trUndo.length) return trConfirm('Training beenden?', 'Das Ergebnis dieses Trainings wird nicht gespeichert.', 'Beenden', () => { tr = null; trUndo = []; renderTrain(); });
+  if (tr && ((['atc', 'dbl', 'bob'].includes(tr.k) && trUndo.length) || (tr.k === 'rest' && (tr.n > 0 || tr.input)))) return trConfirm('Training beenden?', 'Das Ergebnis dieses Trainings wird nicht gespeichert.', 'Beenden', () => { tr = null; trUndo = []; renderTrain(); });
   return orig();
 }; })($('trBack').onclick);
 (() => { const st = document.createElement('style'); st.textContent = `
