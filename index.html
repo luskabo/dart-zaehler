@@ -6712,7 +6712,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 133, APP_DATE = '13.12.2026';
+const APP_VERSION = 134, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9332,6 +9332,34 @@ $('settings').addEventListener('click', (e) => {
 Object.assign(window, { serT: { get: () => match, set: (m) => { match = m; }, sle: (ev) => showLegEnd(ev), fin: (a) => finishMatch(a) } });
 
 (() => { const st = document.createElement('style'); st.textContent = `#botBox .chips{flex-wrap:nowrap;gap:5px}#botBox .chip{flex:1;min-width:0;justify-content:center;padding:0 4px;font-size:13px;min-height:38px;white-space:nowrap}`; document.head.appendChild(st); })();
+
+// ===== v134: tournament mode – wide tile at the bottom of the home page + own setup =====
+let tourMode = false;
+const TOUR_D = '<polygon points="-1,-.5 -5,-.9 -5,.9 -1,.5" fill="#B8C0C8"/><path d="M-5.6,-1.6 L-15.8,-2 C-17.2,-2 -18,-1.1 -19.9,-1 L-19.9,1 C-18,1.1 -17.2,2 -15.8,2 L-5.6,1.6 Q-4.8,1.6 -4.8,0 Q-4.8,-1.6 -5.6,-1.6Z" fill="#E3A83C"/><rect x="-32.3" y="-1" width="12.9" height="2" rx="1" fill="#1E1A18"/><path d="M-29.7,0 L-35.7,-6.3 L-40.8,-6.9 L-40,0Z" fill="#C8402F"/><path d="M-29.7,0 L-35.7,4.2 L-40.8,4.6 L-40,0Z" fill="#9E2F22"/>';
+const TOUR_CUP = '<path d="M14 6h36v22a18 18 0 0 1-36 0z" fill="#E3A83C"/><path d="M14 11H4v6a11 11 0 0 0 11 11M50 11h10v6a11 11 0 0 1-11 11" fill="none" stroke="#E3A83C" stroke-width="5"/><path d="M21 9h5v24h-5z" fill="#F6D58A"/><rect x="28" y="46" width="8" height="12" fill="#C79328"/><rect x="18" y="58" width="28" height="8" rx="2" fill="#C79328"/><rect x="12" y="66" width="40" height="14" rx="3" fill="#FFF8EC"/><g fill="#E3A83C"><path d="M22 70l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/><path d="M32 70l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/><path d="M42 70l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></g>';
+const TOUR_ILL = `<svg viewBox="-6 -4 242 152" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g transform="translate(14 8) scale(.6)" stroke="#FFF8EC" stroke-opacity=".2" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M8 22h22v20h22M8 62h22V42M8 78h22v20h22M8 118h22V98M52 42h20v28h14M52 98h20V70"/></g><circle cx="160" cy="58" r="52" fill="#E3A83C" opacity=".12"/>${[-62, -90, -118].map(r => `<g transform="translate(160 74) rotate(${r}) scale(1.5)"><g transform="scale(-1 1)">${TOUR_D}</g></g>`).join('')}<g transform="translate(128 50) scale(1.05)">${TOUR_CUP}</g><g fill="#E3A83C"><circle cx="100" cy="24" r="2.4"/><circle cx="214" cy="30" r="2"/><rect x="210" y="96" width="4" height="4" rx="1" transform="rotate(25 212 98)"/><rect x="104" y="100" width="4" height="4" rx="1" fill="#C8402F" transform="rotate(-20 106 102)"/></g></svg>`;
+function tourTileSub() {
+  const t = store.tour; if (!t) return '3–8 Spieler · K.-o.-System';
+  if (t.over) return 'Siegerehrung ansehen';
+  const nx = tourNext(t); return nx ? `Weiter: ${roundName(t, nx.ri)} · ${esc(P(nx.m.a).name)} – ${esc(P(nx.m.b).name)}` : 'Turnier läuft';
+}
+{ const _rhTo = renderHome; renderHome = function () { _rhTo();
+    const g = $('modeGrid'); if (g && !g.querySelector('[data-tourtile]')) g.insertAdjacentHTML('beforeend', `<button class="mtile tourtile" data-tourtile style="--c:#2B2522;background:#2B2522;aspect-ratio:auto;height:140px;min-height:0"><span class="ill">${TOUR_ILL}</span><span class="mtx"><b>${store.tour ? 'Turnier läuft' : 'Turnier'}</b><span>${tourTileSub()}</span></span></button>`);
+    if (!tourMode) return;
+    // setup in tournament mode: X01 only, 3–8 players, own start button
+    $('setupTitle').textContent = 'Turnier';
+    const su = $('setup'), hide = (x) => { if (x) { x.hidden = true; x.dataset.th = 1; } }; su.querySelectorAll('.modes, [data-tour], [data-tg="teams"]').forEach(hide); hide([...su.querySelectorAll('h2')].find(h => h.textContent.trim() === 'SPIELART'));
+    if (!$('tourInfo')) { const top = su.querySelector('#setupTitle'); top.insertAdjacentHTML('afterend', `<div class="card tourinfo" id="tourInfo"><span class="tourinfo-ill">${trophySvg(2, 34)}</span><span><b>K.-o.-Turnier für 3–8 Spieler</b><span class="small mut">Wähle die Spieler und stell unten ein, wie jedes Spiel gespielt wird. Danach wird ausgelost oder nach Stärke gesetzt – Spiel für Spiel bis zum Finale.</span></span></div>`); }
+    const n = store.selected.filter(id => !(P(id) || {}).bot).length, b = $('startBtn');
+    b.disabled = n < 3 || n > 8; b.textContent = n < 3 ? `Noch ${3 - n} Spieler auswählen` : n > 8 ? 'Höchstens 8 Spieler' : `Turnier starten · ${n} Spieler`;
+  }; }
+{ const _sv = showView; showView = function (v) { if (v !== 'setup' && tourMode) { tourMode = false; const ti = $('tourInfo'); if (ti) ti.remove(); document.querySelectorAll('#setup [data-th]').forEach(x => { x.hidden = false; delete x.dataset.th; }); } _sv(v); }; }
+{ const _sb = $('startBtn').onclick; $('startBtn').onclick = () => { if (!tourMode) return _sb(); if (store.tour && !store.tour.over && !confirm('Es läuft noch ein Turnier. Neues Turnier starten?')) return; startTourSetup(); }; }
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-tourtile]'); if (!t) return; e.stopPropagation();
+  if (store.tour) { openTour(); return; }
+  tourMode = true; store.settings.mode = 'x01'; persist(); renderHome(); showView('setup'); renderHome(); }, true);
+(() => { const st = document.createElement('style'); st.textContent = `.mtile.tourtile{grid-column:1 / -1;aspect-ratio:auto;min-height:136px;background:#2B2522}.mtile.tourtile .ill{left:auto;width:72%}.mtile.tourtile .mtx b{font-size:21px}.mtile.tourtile .mtx span{font-size:12.5px;opacity:.8}
+#setup .card.tourinfo{display:flex;flex-direction:row;gap:12px;align-items:center;padding:14px;background:#2B2522;color:#FFF8EC}.tourinfo .mut{color:rgba(255,248,236,.75)!important}.tourinfo b{display:block;margin-bottom:2px}.tourinfo-ill{flex:none}`; document.head.appendChild(st); })();
 
 }
 </script>
