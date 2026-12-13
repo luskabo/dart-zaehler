@@ -6710,7 +6710,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 139, APP_DATE = '13.12.2026';
+const APP_VERSION = 141, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9476,6 +9476,54 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-te
     requestAnimationFrame(() => { const g = $('modeGrid'), sq = g && g.querySelector('.mtile:not(.tourtile)'), tt = g && g.querySelector('.tourtile'); if (sq && tt && sq.offsetHeight) tt.style.height = sq.offsetHeight + 'px'; }); }; }
 (() => { const st = document.createElement('style'); st.textContent = `.setrec{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 0 8px;gap:6px}.setrec .qrbox{background:transparent;padding:0;margin:0 auto;display:flex;justify-content:center}.setrec .qrbox svg rect{fill:transparent}.setrec .qrbox svg path{fill:var(--ink)}.setrec > *{align-self:center}
 .mtile.tourtile .ill{width:50%;left:auto;right:4px}`; document.head.appendChild(st); })();
+
+// ===== v140: light colour concept A – coach light blue, Pally Rally sand; rally shows its route when folded =====
+{ const _tdf = trDailyFix; trDailyFix = function (d) { _tdf(d); if (!d) return;
+    const trk = d.querySelector('.trk'); if (trk && !trk.dataset.l) { trk.dataset.l = 1; const ds = [...trk.querySelectorAll('.trd')], ci = ds.findIndex(x => x.classList.contains('cur')); trk.querySelectorAll('.trl').forEach((l, i) => { if (ci > 0 && i < ci) l.classList.add('done'); }); }
+    if (!d.querySelector('.trft') && trk) { const wk = (d.querySelector('.chmeta b') || {}).textContent || '0/3', done = d.querySelectorAll('.chc.done').length, n = d.querySelectorAll('.chc').length || 3;
+      trk.insertAdjacentHTML('afterend', `<div class="trft"><span>Diese Woche ${wk} Tage</span><span>${done}/${n} Aufgaben heute</span></div>`); } }; }
+(() => { const st = document.createElement('style'); st.textContent = `
+.cocard{background:#E3EDF7;color:#1F4466}.cotop{color:#1F4466}.cokick{color:#3F6E9C}.cosub{color:#3F6E9C}.cocard .colv{background:#2F5E8C;color:#fff}
+.costat{color:#1F4466}.coplan{background:#fff;color:#1F4466}.coplan i{background:#2F5E8C;color:#fff}.cocard .codet{background:#2F5E8C;color:#fff}
+#trDaily .chal2:not(.won) .chhead{background:#FBF0D9;color:#5A3D0C}#trDaily .chal2:not(.won) .chk{color:#8A6318}
+#trDaily .chal2.won .chhead{background:#E2F1E7;color:#1F5A35}#trDaily .chal2.won .chk{color:#2F7D4F;opacity:1}
+#trDaily .trd{border-color:#E3C88E;color:#8A6318}#trDaily .trd.done{background:#E3A83C;color:#fff;border:0}#trDaily .trd.cur{background:#5A3D0C;color:#FBF0D9;border:0}#trDaily .trd.fin{background:#5A3D0C;color:#fff;border:0}#trDaily .trd.fin.cur{box-shadow:0 0 0 2px #FBF0D9,0 0 0 4px #5A3D0C}
+#trDaily .trl{background:#EBD9B4}#trDaily .trl.done{background:#E3A83C}
+#trDaily .chal2.won .trd,#trDaily .chal2.won .trd.cur,#trDaily .chal2.won .trd.fin,#trDaily .chal2.won .trd.done{background:#2F7D4F;color:#fff;border:0;box-shadow:none}#trDaily .chal2.won .trl{background:#2F7D4F}
+#trDaily .trch button{background:rgba(90,61,12,.08)}#trDaily .chal2.won .trch button{background:rgba(31,90,53,.08)}
+#trDaily .chal2:not(.won) .wdd{background:rgba(90,61,12,.1)}#trDaily .chal2:not(.won) .wdd.full{background:#E3A83C;color:#fff}#trDaily .chal2:not(.won) .wd.today .wdd{box-shadow:0 0 0 2px #5A3D0C}
+.trft{display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.8}#trDaily:not(.cmp) .trft{display:none}
+#trDaily.cmp .trk{display:flex}#trDaily.cmp .chhead{padding:14px 14px 12px}#trDaily .chhead{gap:12px}`; document.head.appendChild(st); })();
+
+// ===== v141: aimed throws from the Pally Rally feed the statistics and the coach =====
+const BO_RING = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+function aimRec(pid, tg, seg) { if (!pid || !tg) return; store.aim = store.aim || {}; const A = store.aim[pid] = store.aim[pid] || {}, e = A[tg] = A[tg] || { n: 0, hit: 0, segs: {}, days: {} }, dk = stKey(new Date());
+  e.n++; if (seg === tg) e.hit++; e.segs[seg] = (e.segs[seg] || 0) + 1; const dd = e.days[dk] = e.days[dk] || [0, 0]; dd[0]++; if (seg === tg) dd[1]++;
+  const ks = Object.keys(e.days).sort(); if (ks.length > 120) delete e.days[ks[0]]; }
+{ const _chH = chHit; chHit = function (m, n) { const before = ch && !ch.over ? ch.darts.length : -1, tg = before >= 0 ? chTargetNow() : null, pid = ch && ch.pid; _chH(m, n);
+    try { if (before >= 0 && tg && ch && ch.darts.length > before) { const d = ch.darts[ch.darts.length - 1]; aimRec(pid, tg, d.name); persist(); } } catch (e) { } }; }
+function aimParse(tg) { if (tg === 'Bull' || tg === 'DB' || tg === 'D25') return { n: 25, m: 2 }; const m = /^([SDT])?(\d+)$/.exec(tg) || []; return { n: +m[2], m: m[1] === 'T' ? 3 : m[1] === 'D' ? 2 : 1 }; }
+function aimSplit(tg, e) { const t = aimParse(tg), idx = BO_RING.indexOf(t.n), nb = idx < 0 ? [] : [BO_RING[(idx + 19) % 20], BO_RING[(idx + 1) % 20]]; let num = 0, side = 0, other = 0; const miss = {};
+  for (const [s, c] of Object.entries(e.segs)) { if (s === tg) continue; const p = aimParse(s); if (p.n === t.n) num += c; else if (nb.includes(p.n)) side += c; else other += c; miss[s] = c; }
+  const top = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 3); return { num, side, other, nb, top }; }
+function aimHtml(pid) {
+  const A = (store.aim || {})[pid]; if (!A) return '';
+  const list = Object.entries(A).filter(([, e]) => e.n >= 9).sort((a, b) => b[1].n - a[1].n); if (!list.length) return '';
+  const wk = (e) => { const cut = stKey(new Date(Date.now() - 7 * 864e5)); let n = 0, h = 0; for (const [k, v] of Object.entries(e.days)) if (k > cut) { n += v[0]; h += v[1]; } return n >= 9 ? Math.round(h / n * 100) : null; };
+  return `<div class="card scard"><div class="sth"><b>Zielwürfe</b><span class="small mut">aus der Pally Rally</span></div>${list.map(([tg, e]) => { const q = Math.round(e.hit / e.n * 100), sp = aimSplit(tg, e), t = aimParse(tg), pc = (x) => Math.round(x / e.n * 100), w7 = wk(e);
+    return `<div class="aimrow"><div class="sth"><b style="font-size:15px">${tg === 'Bull' ? 'Bull' : tg}</b><span class="small mut">${e.n} Darts${w7 !== null ? ` · letzte 7 Tage ${w7} %` : ''}</span></div>
+      <div class="aimbar"><i style="width:${q}%;background:#2F7D4F" title="Treffer"></i><i style="width:${pc(sp.num)}%;background:#8FBF9F"></i><i style="width:${pc(sp.side)}%;background:#E3A83C"></i><i style="width:${pc(sp.other)}%;background:#D9CFC6"></i></div>
+      <div class="aimlg"><span><i style="background:#2F7D4F"></i>Treffer ${q} %</span>${t.m > 1 ? `<span><i style="background:#8FBF9F"></i>${t.n === 25 ? 'Single-Bull' : t.n + ' ohne ' + (t.m === 3 ? 'Triple' : 'Doppel')} ${pc(sp.num)} %</span>` : ''}${sp.nb.length ? `<span><i style="background:#E3A83C"></i>Nachbarn ${sp.nb.join(' / ')}: ${pc(sp.side)} %</span>` : ''}<span><i style="background:#D9CFC6"></i>sonst ${pc(sp.other)} %</span></div>
+      ${sp.top.length ? `<span class="small mut">Häufigste Fehlwürfe: ${sp.top.map(([s, c]) => `${s === '0' ? 'daneben' : s} (${c}×)`).join(' · ')}</span>` : ''}</div>`; }).join('')}</div>`;
+}
+{ const _rsA = renderStats; renderStats = function () { _rsA(); const sp = document.querySelector('#statsBody [data-sp][aria-pressed="true"]'), sec = document.querySelector('#statsBody .stsec[data-sec="sco"]'); if (!sp || !sec) return; const h = aimHtml(sp.dataset.sp); if (!h) return;
+    const nd = [...sec.children].find(x => (x.querySelector('b') || {}).textContent === 'Noch keine Daten'); if (nd) nd.remove(); sec.insertAdjacentHTML('beforeend', h); }; }
+// coach: mention the aim pattern under "Scoring"
+{ const _cw = coWhy; coWhy = function (pid, axis, an) { let h = _cw(pid, axis, an); if (axis !== 'Scoring' || !h) return h;
+    const e = ((store.aim || {})[pid] || {}).T20; if (!e || e.n < 30) return h; const sp = aimSplit('T20', e), q = Math.round(e.hit / e.n * 100), side = sp.side ? (() => { const c = {}; for (const [s, v] of Object.entries(e.segs)) { const p = aimParse(s); if (sp.nb.includes(p.n)) c[p.n] = (c[p.n] || 0) + v; } return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; })() : null;
+    return h + `<br><b>Aus der Rally:</b> Auf die T20 triffst du ${q} %.${side ? ` Daneben landen deine Darts am häufigsten in der ${side[0]} – ${+side[0] === 5 ? 'du ziehst also eher nach links' : +side[0] === 1 ? 'du ziehst also eher nach rechts' : 'achte auf eine gerade Wurflinie'}.` : ''}`; }; }
+(() => { const st = document.createElement('style'); st.textContent = `.aimrow{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.scard > .sth + .aimrow{border-top:0}.aimbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--soft)}.aimbar i{display:block;height:100%}.aimlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:700;color:var(--mut)}.aimlg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}`; document.head.appendChild(st); })();
+Object.assign(window, { chHitT: (m, n) => chHit(m, n) });
 
 }
 </script>
