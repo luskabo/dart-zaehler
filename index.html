@@ -857,7 +857,7 @@ function endVisit(m, bust, checkout) {
     for (const q of Object.keys(m.stats)) m.stats[q].legs = (m.stats[q].legs || 0) + 1;
     if (!m.members) { const starter = m.players[m.legStarter], dec = m.cfg.legsToWin > 1 && m.players.every(q => (q === p ? m.legs[q] - 1 : m.legs[q]) === m.cfg.legsToWin - 1);
       for (const q of m.players) { const sq = m.stats[q]; if (!sq) continue; const k = q === starter ? 'hold' : 'brk', e = sq[k] = sq[k] || [0, 0]; e[0]++; if (q === p) e[1]++; if (dec) { const d = sq.dec = sq.dec || [0, 0]; d[0]++; if (q === p) d[1]++; } } }
-    m.legLog.push({ set: m.setNo, leg: m.legNo, winner: p, checkout: coVal, darts: legDarts });
+    m.legLog.push({ set: m.setNo, leg: m.legNo, winner: p, checkout: coVal, darts: legDarts, route: m.visit.map(x => x.name) });
     Object.assign(ev, { type: 'leg', checkout: coVal, legDarts });
     let setWon = false;
     if (m.legs[p] >= m.cfg.legsToWin) {
@@ -5502,7 +5502,7 @@ function finishMatch(abandon) {
     addX01Career(id, m.stats[id], won(id), Date.now());
   }
   if (typeof outboxX01 === 'function') outboxX01(m, won);
-  store.history.unshift({ at: Date.now(), start: m.cfg.start, players: m.players.map(id => ({ id, name: P(id).name, avg: Math.round(avg3(sideStats(m, id)) * 10) / 10, legs: m.legs[id], sets: m.sets[id] })), winner: m.winner ? P(m.winner).name : null, abandoned: !!abandon });
+  store.history.unshift({ at: Date.now(), start: m.cfg.start, players: m.players.map(id => ({ id, name: P(id).name, avg: Math.round(avg3(sideStats(m, id)) * 10) / 10, legs: m.legs[id], sets: m.sets[id], rest: m.rest[id] })), winner: m.winner ? P(m.winner).name : null, fin: (() => { const l = (m.legLog || []).slice(-1)[0]; return l && m.winner && !abandon ? { co: l.checkout, r: l.route || [], ld: l.darts } : null; })(), sets: m.cfg.setsToWin > 1, abandoned: !!abandon });
   store.history = store.history.slice(0, 40);
   persist();
   checkBadges(Object.keys(m.stats));
@@ -6122,6 +6122,17 @@ function trendSvg(log, color, W) {
     ${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${i === vals.length - 1 ? 5 : 3}" fill="${i === vals.length - 1 ? color : 'var(--card)'}" stroke="${color}" stroke-width="2"/>`).join('')}
     <text x="${W - 4}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--mut)" font-family="inherit">letztes Spiel ${fmt1(vals[vals.length - 1])}</text></svg>`;
 }
+function histRow(g) {
+  const f1 = (v) => (Math.round(v * 10) / 10).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), ps = g.players || [], x01 = typeof g.start === 'number';
+  const sc = ps.length >= 2 && ps.every(x => typeof x.legs === 'number') && (x01 || g.start === 'Cricket') ? ps.map(x => g.sets ? x.sets : x.legs).join(':') : '';
+  const bits = [];
+  if (ps.some(x => typeof x.avg === 'number' && x.avg > 0)) bits.push('Ø ' + ps.map(x => typeof x.avg === 'number' ? f1(x.avg) : '–').join(' – '));
+  if (g.fin && g.fin.co) bits.push(`Finish ${g.fin.co}${g.fin.r && g.fin.r.length ? ` (${g.fin.r.join(' ')})` : ''}`);
+  const w = ps.find(x => x.name === g.winner), losers = ps.filter(x => x !== w && typeof x.rest === 'number' && x.rest > 0);
+  if (g.fin && losers.length) losers.forEach(x => bits.push(`Rest ${esc(x.name)} ${x.rest}`));
+  if (g.fin && g.fin.ld) bits.push(`Leg in ${g.fin.ld} Darts`);
+  return `<div class="hrow"><span style="display:flex;flex-direction:column;min-width:0;padding:8px 0"><b>${ps.map(x => esc(x.name)).join(' – ')}</b><span class="small mut">${new Date(g.at).toLocaleDateString('de-DE')} · ${esc(String(g.start))}${g.away ? ' · bei ' + esc(g.away) : ''}${g.abandoned ? ' · abgebrochen' : ''}</span>${bits.length ? `<span class="small" style="margin-top:3px;display:flex;flex-wrap:wrap;column-gap:10px;row-gap:1px">${bits.map(t => `<span style="white-space:nowrap">${t}</span>`).join('')}</span>` : ''}</span><span style="text-align:right;flex:none"><span class="small mut">Sieg${sc ? ' ' + sc : ''}</span><br><b>${g.winner ? esc(g.winner) : '–'}</b></span></div>`;
+}
 function renderStats() {
   const ros = store.roster;
   if (!ros.length) { $('statsBody').innerHTML = '<div class="card empty">Lege zuerst unter „Spieler“ jemanden an.</div>'; return; }
@@ -6146,7 +6157,7 @@ function renderStats() {
   if (cmp.length > 1) h += `<h2 style="margin-top:4px">VERGLEICH</h2><div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><thead><tr><th scope="col">Spieler</th><th scope="col">Ø</th><th scope="col">F9</th><th scope="col">CO</th><th scope="col">180</th><th scope="col">High</th></tr></thead><tbody>${cmp.sort((a, b) => avg3(store.career[b.id]) - avg3(store.career[a.id])).map(x => { const k = store.career[x.id]; return `<tr><td><span class="row" style="gap:8px">${av(x, 20)}${esc(x.name)}</span></td><td><b>${fmt1(avg3(k))}</b></td><td>${k.f9darts ? fmt1(k.f9pts / k.f9darts * 3) : '–'}</td><td>${k.coChances ? Math.round(k.coHits / k.coChances * 100) + ' %' : '–'}</td><td>${k.t180}</td><td>${k.highCO || '–'}</td></tr>`; }).join('')}</tbody></table></div>`;
   const trp = (store.training || {})[p.id];
   if (trp) h += `<h2 style="margin-top:4px">TRAINING</h2><div class="card hist">${TRAININGS.filter(t => trp[t.k]).map(t => `<div class="hrow"><b>${t.name}</b><span class="small">${bestText(t.k, trp[t.k]).replace('Bestwert ', 'Best: ')}</span></div>`).join('')}</div>`;
-  if (store.history.length) h += `<h2 style="margin-top:4px">LETZTE SPIELE</h2><div class="card hist">${store.history.slice(0, 15).map(g => `<div class="hrow"><span style="display:flex;flex-direction:column"><b>${g.players.map(x => esc(x.name)).join(' – ')}</b><span class="small mut">${new Date(g.at).toLocaleDateString('de-DE')} · ${esc(String(g.start))}${g.away ? ' · bei ' + esc(g.away) : ''}${g.abandoned ? ' · abgebrochen' : ''}</span></span><span style="text-align:right"><span class="small mut">Sieg</span><br><b>${g.winner ? esc(g.winner) : '–'}</b></span></div>`).join('')}</div>`;
+  if (store.history.length) h += `<h2 style="margin-top:4px">LETZTE SPIELE</h2><div class="card hist">${store.history.slice(0, 15).map(histRow).join('')}</div>`;
   h += `<button class="big-btn" data-sharestats="${p.id}">Statistik von ${esc(p.name)} teilen</button>`;
   $('statsBody').innerHTML = h;
   requestAnimationFrame(() => { const box = $('trendBox'); if (box) box.innerHTML = trendSvg(c.avgLog, p.color, Math.max(260, box.clientWidth || 300)); });
@@ -6701,7 +6712,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 122, APP_DATE = '13.12.2026';
+const APP_VERSION = 123, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
