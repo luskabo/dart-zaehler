@@ -813,6 +813,10 @@ function endVisit(m, bust, checkout) {
   st.darts += darts; st.points += total;
   if (lv.filter(v => (v.by || p) === who).length <= 3) { st.f9pts += total; st.f9darts += darts; }
   if (total === 180) st.t180++; else if (total >= 140) st.t140++; else if (total >= 100) st.t100++;
+  // v106: detail stats for time-based statistics (visit spread, busts, checkout ranges)
+  if (bust) st.busts = (st.busts || 0) + 1;
+  else if (!checkout && darts === 3) { const vb = st.vb = st.vb || {}, k = total >= 180 ? '180' : total >= 140 ? '140' : total >= 100 ? '100' : total >= 60 ? '60' : total >= 40 ? '40' : '0'; vb[k] = (vb[k] || 0) + 1; st.vn = (st.vn || 0) + 1; st.vs = (st.vs || 0) + total; st.vq = (st.vq || 0) + total * total; }
+  if (m.opened[p] && m.cfg.outMode === 'D' && m.restStart >= 2 && m.restStart <= 170 && !BOGEY.has(m.restStart)) { const rk = m.restStart <= 40 ? 'a' : m.restStart <= 100 ? 'b' : 'c', cr = st.cor = st.cor || {}, e = cr[rk] = cr[rk] || [0, 0]; e[0]++; if (checkout) e[1]++; }
   if (total > (st.hiVisit || 0)) st.hiVisit = total;
   if (isAgg && m.opened[p] && oneDartCO(m.restStart, m.cfg.outMode)) st.coChances++;
   const ev = { type: bust ? 'bust' : 'visit', player: p, thrower: who, total, darts: rec.darts, visitSegs: m.visit.slice() };
@@ -827,6 +831,8 @@ function endVisit(m, bust, checkout) {
     st.legsWon++;
     const legDarts = lv.reduce((t, v) => t + v.darts.length, 0);
     if (((m.cfg.hc && m.cfg.hc[p]) || m.cfg.start) === 501 && !lv.some(v => v.agg)) st.bestLeg = st.bestLeg ? Math.min(st.bestLeg, legDarts) : legDarts;
+    if (((m.cfg.hc && m.cfg.hc[p]) || m.cfg.start) === 501) { st.l5n = (st.l5n || 0) + 1; st.l5d = (st.l5d || 0) + legDarts; if (legDarts <= 12) st.l12 = (st.l12 || 0) + 1; else if (legDarts <= 15) st.l15 = (st.l15 || 0) + 1; else if (legDarts <= 18) st.l18 = (st.l18 || 0) + 1; }
+    { const f = st.fin = st.fin || {}; f[m.restStart] = (f[m.restStart] || 0) + 1; }
     const coVal = m.restStart;
     m.rest[p] = 0; m.restStart = 0;
     m.legs[p]++;
@@ -5437,6 +5443,11 @@ function showLegEnd(ev) {
     if (a === 'home') { legEvent = null; closeSheet(); match = null; saveLocal(); keepAwake(false); showView('home'); renderHome(); }
   });
 }
+function statMerge(c, s) { // v106 detail fields
+  for (const k of ['busts', 'vn', 'vs', 'vq', 'l5n', 'l5d', 'l12', 'l15', 'l18']) if (s[k]) c[k] = (c[k] || 0) + s[k];
+  for (const [o, n] of [['vb', s.vb], ['fin', s.fin]]) if (n) { c[o] = c[o] || {}; for (const [k, v] of Object.entries(n)) c[o][k] = (c[o][k] || 0) + v; }
+  if (s.cor) { c.cor = c.cor || {}; for (const [k, v] of Object.entries(s.cor)) { const e = c.cor[k] = c.cor[k] || [0, 0]; e[0] += v[0]; e[1] += v[1]; } }
+}
 function addX01Career(id, s, isWin, at) {
   const c = store.career[id] = store.career[id] || Object.assign(blankStats(), { matches: 0, wins: 0 });
   for (const k of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits', 'legsWon']) c[k] = (c[k] || 0) + (s[k] || 0);
@@ -5446,6 +5457,18 @@ function addX01Career(id, s, isWin, at) {
   c.ev = c.ev || {}; for (const [k, v] of Object.entries(s.ev || {})) c.ev[k] = (c.ev[k] || 0) + v;
   c.dbl = c.dbl || {}; for (const [k, v] of Object.entries(s.dbl || {})) { const e = c.dbl[k] = c.dbl[k] || [0, 0]; e[0] += v[0]; e[1] += v[1]; }
   c.matches = (c.matches || 0) + 1; if (isWin) c.wins = (c.wins || 0) + 1;
+  statMerge(c, s);
+  // v106: one bucket per local day for time-based statistics
+  const dd = new Date(at), dk = `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
+  c.days = c.days || {}; const day = c.days[dk] = c.days[dk] || Object.assign(blankStats(), { matches: 0, wins: 0, games: [] });
+  for (const k of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits', 'legsWon']) day[k] = (day[k] || 0) + (s[k] || 0);
+  day.highCO = Math.max(day.highCO || 0, s.highCO || 0); day.hiVisit = Math.max(day.hiVisit || 0, s.hiVisit || 0); if (s.bestLeg) day.bestLeg = day.bestLeg ? Math.min(day.bestLeg, s.bestLeg) : s.bestLeg;
+  for (const [k, v] of Object.entries(s.segs || {})) day.segs[k] = (day.segs[k] || 0) + v;
+  day.ev = day.ev || {}; for (const [k, v] of Object.entries(s.ev || {})) day.ev[k] = (day.ev[k] || 0) + v;
+  day.dbl = day.dbl || {}; for (const [k, v] of Object.entries(s.dbl || {})) { const e = day.dbl[k] = day.dbl[k] || [0, 0]; e[0] += v[0]; e[1] += v[1]; }
+  statMerge(day, s); day.matches++; if (isWin) day.wins++;
+  day.games.push({ at, avg: Math.round(avg3(s) * 10) / 10, darts: s.darts || 0 });
+  const keys = Object.keys(c.days).sort(); if (keys.length > 400) for (const k of keys.slice(0, keys.length - 400)) delete c.days[k];
   c.avgLog = (c.avgLog || []).concat([{ at, avg: Math.round(avg3(s) * 10) / 10 }]).sort((a, b) => a.at - b.at).slice(-40);
 }
 function finishMatch(abandon) {
@@ -6651,7 +6674,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 105, APP_DATE = '13.12.2026';
+const APP_VERSION = 106, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8599,7 +8622,6 @@ for (const k of ['dbl', 'bob', 'atc', 'reflex', 'cow', 'bogey', 'mem', 'rest']) 
     const nb = d.best; d.best1 = key === 'best1' ? nb : b1; d.best2 = key === 'best2' ? nb : b2; d.best = d.best1 ?? 0;
     if (d.best1 === undefined) delete d.best1; if (d.best2 === undefined) delete d.best2; persist(); return r;
   }; }
-Object.assign(window, { trFinishT: (a, b, c) => trFinish(a, b, c) });
 // v105: award gaps – Stratege (Plan & Reaktion), fair Target Training (T20/T19 only), Allrounder
 { const _trFinTg = trFinish;
   trFinish = function (summary, best, better) {
@@ -8615,6 +8637,11 @@ CH_AWARDS.push({ k: 'stratege', name: 'Stratege', desc: 'Bestwert im Checkout-Re
 AW_UNIT.stratege = (n) => `${n} Punkte in Plan & Reaktion`; AW_WHY.stratege = 'Für deinen Bestwert im Checkout-Reflex, Modus „Plan & Reaktion“: Weg planen und nach Fehlwürfen richtig reagieren.'; AW_COL.stratege = TR_PAL.cow || '#5F6F99';
 CH_AWARDS.push({ k: 'allround', name: 'Allrounder', desc: 'Verschiedene Trainings abgeschlossen', st: [5, 10, 16], val: (s) => { const p = chPidOf(s), all = (p && store.training && store.training[p]) || {}; return TRAININGS.filter(t => all[t.k] && all[t.k].count).length; } });
 AW_UNIT.allround = (n) => `${n} verschiedene Trainings abgeschlossen`; AW_WHY.allround = 'Für Vielseitigkeit: jedes Training, das du mindestens einmal abgeschlossen hast, zählt.'; AW_COL.allround = '#E3A83C';
+// v106: keep a short result log per training for progress charts
+{ const _trFinLog = trFinish;
+  trFinish = function (summary, best, better) { const k = tr && tr.k, p = trPid, mode = tr && tr.mode, prev = ((store.training[p] || {})[k] || {}).log || []; const r = _trFinLog(summary, best, better);
+    try { const d = store.training[p][k]; if (d) { d.log = prev.concat([{ at: Date.now(), v: best, ...(k === 'reflex' ? { m: mode || 1 } : {}) }]).slice(-60); persist(); } } catch (e) { }
+    return r; }; }
 Object.assign(window, { trFinishT: (a, b, c) => trFinish(a, b, c) });
 
 }
