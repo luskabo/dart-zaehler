@@ -3847,10 +3847,10 @@ const chIcon = (t, sz) => `<svg width="${sz || 22}" height="${sz || 22}" viewBox
 const CH_TITLES = [[1, 'Neuling'], [3, 'Kneipen-Ass'], [5, 'Oche-Stammgast'], [8, 'Checkout-Künstler'], [12, 'Profi'], [16, 'Legende']];
 const CH_UNLOCK = { board: { gold: 3 }, bg: { carbon: 5 }, walk: { stadium: 8 }, frame: { bronze: 2, silver: 6, gold: 10 } };
 const CH_AWARDS = [
-  { k: 'triple', name: 'Triple-Jäger', desc: 'Stufe in der Triple-Präzision', st: [2, 4, 6], val: (s) => Math.max(s.tiers.hit || 0, s.tiers.hitv || 0, s.tiers.alt || 0) },
-  { k: 'double', name: 'Doppel-Meister', desc: 'Stufe im Doppel-Training', st: [2, 4, 6], val: (s) => s.tiers.dbl || 0 },
+  { k: 'triple', name: 'Triple-Jäger', desc: 'Stufe der Triple-Aufgaben in der Pally-Tour', st: [2, 4, 6], val: (s) => Math.max(s.tiers.hit || 0, s.tiers.hitv || 0, s.tiers.alt || 0) },
+  { k: 'double', name: 'Doppel-Meister', desc: 'Stufe der Doppel-Aufgaben in der Pally-Tour', st: [2, 4, 6], val: (s) => s.tiers.dbl || 0 },
   { k: 'co', name: 'Checkout-König', desc: 'höchstes geschafftes Tour-Finish', st: [40, 81, 121], val: (s) => s.maxCo || 0 },
-  { k: 'ice', name: 'Eiskalt unter Druck', desc: 'geschaffte Druck-Aufgaben', st: [1, 5, 15], val: (s) => s.press || 0 },
+  { k: 'ice', name: 'Eiskalt unter Druck', desc: 'geschaffte Druck-Aufgaben in der Pally-Tour', st: [1, 5, 15], val: (s) => s.press || 0 },
   { k: 'streak', name: 'Dranbleiber', desc: 'Trainingstage am Stück', st: [5, 10, 20], val: (s) => s.bestStreak || 0 },
   { k: 'wgoal', name: 'Konstanz', desc: 'Wochen in Folge mit 3 Trainingstagen', st: [2, 4, 8], val: (s) => s.bestWeeks || 0 },
   { k: 'week', name: 'Runden-Sieger', desc: 'geschaffte Tour-Abschlüsse', st: [1, 4, 12], val: (s) => s.weeks || 0 }
@@ -6712,7 +6712,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 125, APP_DATE = '13.12.2026';
+const APP_VERSION = 126, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7484,7 +7484,7 @@ for (const fnName of ['openTheme', 'openProfile']) {
   if (fnName === 'openTheme') openTheme = wrapped; else openProfile = wrapped;
 }
 // ---- tap explanations for challenge awards ----
-const AW_UNIT = { triple: (n) => `Stufe ${n} in der Triple-Präzision`, double: (n) => `Stufe ${n} im Doppel-Training`, co: (n) => `ein Tour-Finish ab ${n}`, ice: (n) => `${n} Druck-Aufgabe${n > 1 ? 'n' : ''} geschafft`, streak: (n) => `${n} Trainingstage am Stück`, wgoal: (n) => `${n} Wochen in Folge mit 3 Trainingstagen`, week: (n) => `${n} Tour-Abschl${n > 1 ? 'üsse' : 'uss'} geschafft` };
+const AW_UNIT = { triple: (n) => `Stufe ${n} bei den Tour-Triples`, double: (n) => `Stufe ${n} bei den Tour-Doppeln`, co: (n) => `ein Tour-Finish ab ${n}`, ice: (n) => `${n} Druck-Aufgabe${n > 1 ? 'n' : ''} der Tour geschafft`, streak: (n) => `${n} Trainingstage am Stück`, wgoal: (n) => `${n} Wochen in Folge mit 3 Trainingstagen`, week: (n) => `${n} Tour-Abschl${n > 1 ? 'üsse' : 'uss'} geschafft` };
 const AW_WHY = { triple: 'Für Fortschritte bei den Triple-Aufgaben der Pally-Tour.', double: 'Für Fortschritte bei den Doppel-Aufgaben der Pally-Tour.', co: 'Für das höchste Finish, das du in einer Checkout-Aufgabe geschafft hast.', ice: 'Für Aufgaben unter Druck, etwa ein Doppel mit dem letzten Dart.', streak: 'Fürs Dranbleiben: an aufeinanderfolgenden Tagen trainieren.', wgoal: 'Für Konstanz: das Wochenziel von 3 Trainingstagen mehrere Wochen in Folge.', week: 'Für jeden geschafften Abschluss der Pally-Tour.' };
 function openAward(pid, i) {
   const a = CH_AWARDS[i]; if (!a) return; const s = chState(pid), k = chAwardStages(s)[a.k], v = a.val(s);
