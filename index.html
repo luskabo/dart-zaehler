@@ -6157,7 +6157,7 @@ function renderStats() {
   if (cmp.length > 1) h += `<h2 style="margin-top:4px">VERGLEICH</h2><div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><thead><tr><th scope="col">Spieler</th><th scope="col">Ø</th><th scope="col">F9</th><th scope="col">CO</th><th scope="col">180</th><th scope="col">High</th></tr></thead><tbody>${cmp.sort((a, b) => avg3(store.career[b.id]) - avg3(store.career[a.id])).map(x => { const k = store.career[x.id]; return `<tr><td><span class="row" style="gap:8px">${av(x, 20)}${esc(x.name)}</span></td><td><b>${fmt1(avg3(k))}</b></td><td>${k.f9darts ? fmt1(k.f9pts / k.f9darts * 3) : '–'}</td><td>${k.coChances ? Math.round(k.coHits / k.coChances * 100) + ' %' : '–'}</td><td>${k.t180}</td><td>${k.highCO || '–'}</td></tr>`; }).join('')}</tbody></table></div>`;
   const trp = (store.training || {})[p.id];
   if (trp) h += `<h2 style="margin-top:4px">TRAINING</h2><div class="card hist">${TRAININGS.filter(t => trp[t.k]).map(t => `<div class="hrow"><b>${t.name}</b><span class="small">${bestText(t.k, trp[t.k]).replace('Bestwert ', 'Best: ')}</span></div>`).join('')}</div>`;
-  if (store.history.length) h += `<h2 style="margin-top:4px">LETZTE SPIELE</h2><div class="card hist">${store.history.slice(0, 15).map(histRow).join('')}</div>`;
+  { const hs = store.history.filter(g => (g.players || []).some(x => x.id === p.id || (!x.id && x.name === p.name))); if (hs.length) h += `<h2 style="margin-top:4px">LETZTE SPIELE</h2><div class="card hist">${hs.slice(0, 15).map(histRow).join('')}</div>`; }
   h += `<button class="big-btn" data-sharestats="${p.id}">Statistik von ${esc(p.name)} teilen</button>`;
   $('statsBody').innerHTML = h;
   requestAnimationFrame(() => { const box = $('trendBox'); if (box) box.innerHTML = trendSvg(c.avgLog, p.color, Math.max(260, box.clientWidth || 300)); });
@@ -6712,7 +6712,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 128, APP_DATE = '13.12.2026';
+const APP_VERSION = 129, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8199,7 +8199,7 @@ function cowThrow(v) {
   res.hidden = false; $('cowNx').onclick = cowNext;
   rxSet('rxScore', `Aufgabe ${tr.round} / 10 · ${tr.ok} gültig`);
 }
-(() => { const st = document.createElement('style'); st.textContent = '.cocard .codet{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:1.5px solid #BFD6EE;border-radius:12px;color:#fff;font-weight:800;font-size:14px;background:transparent}.cocard .cochev{flex:none;display:flex;transition:transform .2s}.cocard.open .cochev{transform:rotate(180deg)}.cocard:not(.open) .cobody{display:none}.cobody{display:flex;flex-direction:column;gap:10px}.costat{display:flex;align-items:center;gap:10px;font-size:13px;color:#DCE8F5;font-weight:700}.costat span{flex:1}.coi{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #BFD6EE;color:#fff;font-weight:800;font-size:13px;font-family:Georgia,serif;font-style:italic;display:flex;align-items:center;justify-content:center;background:transparent}.coexp{margin:0;font-size:12.5px;line-height:1.4;color:#DCE8F5}.cowres{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px}.cowr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}.cowr.mut{color:var(--mut)}'; document.head.appendChild(st); })();
+(() => { const st = document.createElement('style'); st.textContent = '.cocard .codet{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:0;border-radius:12px;color:#2F5E8C;font-weight:800;font-size:14px;background:#fff}.cocard .cochev{flex:none;display:flex;transition:transform .2s}.cocard.open .cochev{transform:rotate(180deg)}.cocard:not(.open) .cobody{display:none}.cobody{display:flex;flex-direction:column;gap:10px}.costat{display:flex;align-items:center;gap:10px;font-size:13px;color:#DCE8F5;font-weight:700}.costat span{flex:1}.coi{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #BFD6EE;color:#fff;font-weight:800;font-size:13px;font-family:Georgia,serif;font-style:italic;display:flex;align-items:center;justify-content:center;background:transparent}.coexp{margin:0;font-size:12.5px;line-height:1.4;color:#DCE8F5}.cowres{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px}.cowr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}.cowr.mut{color:var(--mut)}'; document.head.appendChild(st); })();
 CH_AWARDS.push({ k: 'cow', name: 'Wegekenner', desc: 'Bestwert in Checkout-Wege', st: [6, 8, 10], val: (s) => { const p = chPidOf(s), d = p && trData(p, 'cow'); return d ? d.best || 0 : 0; } });
 AW_UNIT.cow = (n) => `${n} von 10 gültigen Wegen`; AW_WHY.cow = 'Für deinen Bestwert im Kopf-Training Checkout-Wege.'; AW_COL.cow = '#2F6F8F';
 Object.assign(window, { cowThrow: (v) => cowThrow(v) });
@@ -8682,7 +8682,7 @@ AW_UNIT.allround = (n) => `${n} verschiedene Trainings abgeschlossen`; AW_WHY.al
     return r; }; }
 Object.assign(window, { trFinishT: (a, b, c) => trFinish(a, b, c) });
 // ===== v107: statistics by period (today / 7 / 30 days / year / total) =====
-const ST_PER = [['last', 'Letzte Sitzung'], ['30', '30 Legs'], ['100', '100 Legs'], ['all', 'Gesamt']];
+const ST_PER = [['last', 'Sitzung'], ['30', '30 Legs'], ['100', '100 Legs'], ['all', 'Gesamt']];
 const stLegs = (d) => d.legs || Math.max(1, Math.round((d.darts || 0) / 22));
 const stPerOf = () => { const v = store.settings.statsPer; return ['last', '30', '100', 'all'].includes(v) ? v : '30'; };
 const stKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -8802,7 +8802,7 @@ $('statsBody').addEventListener('click', (e) => {
 .stk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stk div{background:var(--soft);border-radius:12px;padding:8px;display:flex;flex-direction:column;min-width:0}.stk b{font-size:20px}.stk span{font-size:11px;color:var(--mut);font-weight:600}
 .stup{color:#2F7D4F;font-weight:800}.stdn{color:#C8402F;font-weight:800}.stk .stup,.stk .stdn{font-size:11px}
 .stsw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stsw div{border-radius:12px;padding:9px;font-size:12.5px;display:flex;flex-direction:column;gap:3px;line-height:1.35}.stsw .g{background:color-mix(in srgb,#2F7D4F 14%,var(--card))}.stsw .r{background:color-mix(in srgb,#C8402F 13%,var(--card))}.stsw b{font-size:11px;letter-spacing:.05em}
-.sttip{display:flex;align-items:center;gap:8px;background:#2B2522;color:#FFF8EC;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;text-align:left;width:100%}.sttip i{font-style:normal;margin-left:auto;background:#E3A83C;color:#2B2522;border-radius:999px;padding:5px 12px;flex:none}
+.sttip{display:flex;align-items:center;gap:8px;background:#2F5E8C;color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;text-align:left;width:100%}.sttip i{font-style:normal;margin-left:auto;background:#fff;color:#2F5E8C;border-radius:999px;padding:5px 12px;flex:none}
 .sttwo{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.sttwo div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--mut)}
 .stbars{display:flex;align-items:flex-end;gap:6px;height:110px}.stbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:10px;color:var(--mut);font-weight:700}.stbars i{display:block;width:100%;border-radius:6px 6px 2px 2px}.stbars b{font-size:11px;color:var(--ink)}
 .strw{display:grid;grid-template-columns:62px 1fr 44px 40px;align-items:center;gap:8px;font-size:13px}.strw span:first-child{color:var(--mut);font-weight:700}.sttr{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.sttr i{display:block;height:100%;background:#3E7F99;border-radius:99px}`; document.head.appendChild(st); })();
@@ -9034,7 +9034,7 @@ document.addEventListener('click', (e) => { const h = e.target.closest('[data-co
 // daily challenge on the training page: card with gold header (open) / green (done), header taps to unfold
 let trDailyOpen = false;
 const TOUR_DART = '<path d="M0 0 L3.5 -0.7 L3.5 0.7 Z" fill="#FFF8EC"/><path d="M3.5 -1.6 H11 Q12 -1.6 12 -0.8 V0.8 Q12 1.6 11 1.6 H3.5 Z" fill="#FFF8EC"/><path d="M12 -0.55 H17 V0.55 H12 Z" fill="#FFF8EC"/><path d="M15.5 0 L19 -3 L27 -3.2 L25 0 L27 3.2 L19 3 Z" fill="#E3A83C"/>';
-const TOUR_LOGO = '<svg width="42" height="42" viewBox="4 4 92 92"><rect x="4.00" y="4.00" width="92.00" height="92.00" rx="20.24" fill="#2B2522"/><circle cx="50" cy="50" r="30" fill="#151210"/><circle cx="50" cy="50" r="26.4" fill="#C8402F"/><circle cx="50" cy="50" r="23.2" fill="#FFF8EC"/><circle cx="50" cy="50" r="15.6" fill="#2F7D4F"/><circle cx="50" cy="50" r="13.4" fill="#FFF8EC"/><circle cx="50" cy="50" r="4.8" fill="#C8402F"/><g transform="translate(51.2 48.8) rotate(-132)"><polygon points="-1.02,-.45 -4.93,-.85 -4.93,.85 -1.02,.45" fill="#3A3633"/><polygon points="-1.02,-.45 -4.93,-.85 -4.93,-.25 -1.02,-.1" fill="#5A5550"/><rect x="-32.3" y="-0.95" width="12.92" height="1.9" rx="0.95" fill="#1E1A18"/><path d="M-5.61,-1.55 L-15.81,-1.95 C-17.17,-1.95 -18.02,-1.1 -19.89,-0.95 L-19.89,0.95 C-18.02,1.1 -17.17,1.95 -15.81,1.95 L-5.61,1.55 Q-4.76,1.55 -4.76,0 Q-4.76,-1.55 -5.61,-1.55 Z" fill="#E3A83C"/><path d="M-5.95,-0.698 L-15.725,-0.877 Q-17.34,-0.78 -18.36,-0.38" stroke="#F6D58A" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M-29.75,0 L-35.7,-6.3 L-40.8,-6.93 L-39.95,0 Z" fill="#C8402F"/><path d="M-29.75,0 L-35.7,4.2 L-40.8,4.62 L-39.95,0 Z" fill="#9E2F22"/><path d="M-30.175,0 L-35.7,-4.4 L-40.8,-4.76 L-39.95,0 Z" fill="#E5574A"/><path d="M-30.175,0 L-39.95,0" stroke="#7E2419" stroke-width=".5"/></g></svg>';
+const TOUR_LOGO = '<svg width="50" height="50" viewBox="16 16 70 70"><circle cx="50" cy="50" r="30" fill="#151210"/><circle cx="50" cy="50" r="26.4" fill="#C8402F"/><circle cx="50" cy="50" r="23.2" fill="#FFF8EC"/><circle cx="50" cy="50" r="15.6" fill="#2F7D4F"/><circle cx="50" cy="50" r="13.4" fill="#FFF8EC"/><circle cx="50" cy="50" r="4.8" fill="#C8402F"/><g transform="translate(51.2 48.8) rotate(-132)"><polygon points="-1.02,-.45 -4.93,-.85 -4.93,.85 -1.02,.45" fill="#3A3633"/><polygon points="-1.02,-.45 -4.93,-.85 -4.93,-.25 -1.02,-.1" fill="#5A5550"/><rect x="-32.3" y="-0.95" width="12.92" height="1.9" rx="0.95" fill="#1E1A18"/><path d="M-5.61,-1.55 L-15.81,-1.95 C-17.17,-1.95 -18.02,-1.1 -19.89,-0.95 L-19.89,0.95 C-18.02,1.1 -17.17,1.95 -15.81,1.95 L-5.61,1.55 Q-4.76,1.55 -4.76,0 Q-4.76,-1.55 -5.61,-1.55 Z" fill="#E3A83C"/><path d="M-5.95,-0.698 L-15.725,-0.877 Q-17.34,-0.78 -18.36,-0.38" stroke="#F6D58A" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M-29.75,0 L-35.7,-6.3 L-40.8,-6.93 L-39.95,0 Z" fill="#C8402F"/><path d="M-29.75,0 L-35.7,4.2 L-40.8,4.62 L-39.95,0 Z" fill="#9E2F22"/><path d="M-30.175,0 L-35.7,-4.4 L-40.8,-4.76 L-39.95,0 Z" fill="#E5574A"/><path d="M-30.175,0 L-39.95,0" stroke="#7E2419" stroke-width=".5"/></g></svg>';
 function trDailyFix(d) { if (!d) return; d.classList.toggle('cmp', !trDailyOpen); const top = d.querySelector('.chhtop'); if (!top || top.querySelector('.chchev')) return; top.dataset.chtop = 1;
   const k = top.querySelector('.chk'), mt = k && k.textContent.match(/ETAPPE (\d+) VON (\d+)/); if (k) k.textContent = k.textContent.replace(/ETAPPE (\d+) VON (\d+)/, 'ETAPPE $1/$2');
   const rg = top.querySelector('.chring'), lv = rg && ((rg.getAttribute('aria-label') || '').match(/Level (\d+)/) || [])[1]; if (rg) rg.remove();
@@ -9049,8 +9049,92 @@ document.addEventListener('click', (e) => { const t = e.target.closest('#trDaily
 (() => { const st = document.createElement('style'); st.textContent = `.cocard .colv{background:#fff;color:#2F5E8C}.cocard{background:#2F5E8C;color:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .cotop{display:flex;align-items:center;gap:10px;cursor:pointer;width:100%;color:#fff;background:none;padding:0}.cokick{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#BFD6EE}.cosub{font-size:12px;color:#DCE8F5}
 .coplan{display:flex;align-items:center;gap:8px;width:100%;background:#3E6E9E;border-radius:12px;padding:10px 12px;color:#fff}.coplan i{font-style:normal;background:#fff;color:#2F5E8C;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px}
-#trDaily .chal2{border-radius:16px;margin:0}#trDaily .chhead{padding:12px 14px;gap:10px}#trDaily .chhtop{cursor:pointer;justify-content:flex-start;gap:10px}#trDaily .chhtop > span:not(.chring):not(.chchev):not(.tourlg){flex:1}#trDaily .chtitle{font-size:16px;margin-top:0}#trDaily .chk{font-size:10.5px;letter-spacing:.06em}#trDaily .chring{width:42px;height:42px}#trDaily .chring svg{width:100%;height:100%}#trDaily .chring b{font-size:17px}#trDaily .chchev{flex:none;display:flex;transition:transform .2s}#trDaily:not(.cmp) .chchev{transform:rotate(180deg)}#trDaily .chal2:not(.won) .chhead{background:#E3A83C;color:#2B2522}#trDaily .chal2:not(.won) .chk{opacity:1;color:#6B4A12}#trDaily .chal2:not(.won) .wdd{background:rgba(43,37,34,.12)}#trDaily .chal2:not(.won) .wdd.part{background:rgba(43,37,34,.3)}#trDaily .chal2:not(.won) .wdd.full{background:#2B2522;color:#E3A83C}#trDaily .chal2:not(.won) .wdd.fut{background:transparent;border-color:rgba(43,37,34,.28)}#trDaily .chal2:not(.won) .wd.today .wdd{box-shadow:0 0 0 2px #2B2522}#trDaily .chal2:not(.won) .wd.today .wdl{color:#2B2522}#trDaily .chal2:not(.won) .chring circle:first-of-type{stroke:rgba(43,37,34,.22)}#trDaily .chal2:not(.won) .chring circle:last-of-type{stroke:#2B2522}#trDaily .chgo:not(.sec){background:#2F5E8C}#trDaily.cmp .chweek,#trDaily.cmp .chmeta,#trDaily.cmp .chbody{display:none}#trDaily .tourlg{width:42px;height:42px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center}#trDaily .trk{display:flex;align-items:center}#trDaily .trd{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid rgba(43,37,34,.3);box-sizing:border-box}#trDaily .trd.done{background:rgba(43,37,34,.18);border:0}#trDaily .trd.cur{background:#2B2522;color:#E3A83C;border:0}#trDaily .trd.fin{background:#2B2522;color:#fff;border:0}#trDaily .trd.fin.cur{box-shadow:0 0 0 2px #E3A83C,0 0 0 4px #2B2522}#trDaily .trl{flex:1;height:3px;background:rgba(43,37,34,.18)}#trDaily .trch{display:flex;gap:5px}#trDaily .trch button{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:4px;background:rgba(43,37,34,.1);border-radius:999px;padding:4px 8px;font-size:11px;white-space:nowrap;font-weight:800;color:inherit;min-height:28px}#trDaily .chal2.won .trd.cur,#trDaily .chal2.won .trd.fin{background:#FFF8EC;color:#2F7D4F}#trDaily .chal2.won .trd{border-color:rgba(255,255,255,.4)}#trDaily .chal2.won .trl,#trDaily .chal2.won .trd.done{background:rgba(255,255,255,.25)}#trDaily .chal2.won .trch button{background:rgba(255,255,255,.15)}#trDaily.cmp .trk,#trDaily.cmp .trch{display:none}
+#trDaily .chal2{border-radius:16px;margin:0}#trDaily .chhead{padding:12px 14px;gap:10px}#trDaily .chhtop{cursor:pointer;justify-content:flex-start;gap:10px}#trDaily .chhtop > span:not(.chring):not(.chchev):not(.tourlg){flex:1}#trDaily .chtitle{font-size:16px;margin-top:0}#trDaily .chk{font-size:10.5px;letter-spacing:.06em}#trDaily .chring{width:42px;height:42px}#trDaily .chring svg{width:100%;height:100%}#trDaily .chring b{font-size:17px}#trDaily .chchev{flex:none;display:flex;transition:transform .2s}#trDaily:not(.cmp) .chchev{transform:rotate(180deg)}#trDaily .chal2:not(.won) .chhead{background:#E3A83C;color:#2B2522}#trDaily .chal2:not(.won) .chk{opacity:1;color:#6B4A12}#trDaily .chal2:not(.won) .wdd{background:rgba(43,37,34,.12)}#trDaily .chal2:not(.won) .wdd.part{background:rgba(43,37,34,.3)}#trDaily .chal2:not(.won) .wdd.full{background:#2B2522;color:#E3A83C}#trDaily .chal2:not(.won) .wdd.fut{background:transparent;border-color:rgba(43,37,34,.28)}#trDaily .chal2:not(.won) .wd.today .wdd{box-shadow:0 0 0 2px #2B2522}#trDaily .chal2:not(.won) .wd.today .wdl{color:#2B2522}#trDaily .chal2:not(.won) .chring circle:first-of-type{stroke:rgba(43,37,34,.22)}#trDaily .chal2:not(.won) .chring circle:last-of-type{stroke:#2B2522}#trDaily .chgo:not(.sec){background:#2F5E8C}#trDaily.cmp .chweek,#trDaily.cmp .chmeta,#trDaily.cmp .chbody{display:none}#trDaily .tourlg{width:50px;height:50px;margin:-4px 0;flex:none;display:flex;align-items:center;justify-content:center}#trDaily .trk{display:flex;align-items:center}#trDaily .trd{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid rgba(43,37,34,.3);box-sizing:border-box}#trDaily .trd.done{background:rgba(43,37,34,.18);border:0}#trDaily .trd.cur{background:#2B2522;color:#E3A83C;border:0}#trDaily .trd.fin{background:#2B2522;color:#fff;border:0}#trDaily .trd.fin.cur{box-shadow:0 0 0 2px #E3A83C,0 0 0 4px #2B2522}#trDaily .trl{flex:1;height:3px;background:rgba(43,37,34,.18)}#trDaily .trch{display:flex;gap:5px}#trDaily .trch button{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:4px;background:rgba(43,37,34,.1);border-radius:999px;padding:4px 8px;font-size:11px;white-space:nowrap;font-weight:800;color:inherit;min-height:28px}#trDaily .chal2.won .trd.cur,#trDaily .chal2.won .trd.fin{background:#FFF8EC;color:#2F7D4F}#trDaily .chal2.won .trd{border-color:rgba(255,255,255,.4)}#trDaily .chal2.won .trl,#trDaily .chal2.won .trd.done{background:rgba(255,255,255,.25)}#trDaily .chal2.won .trch button{background:rgba(255,255,255,.15)}#trDaily.cmp .trk,#trDaily.cmp .trch{display:none}
 .mtile .trbest{position:absolute;top:8px;left:8px;background:rgba(255,248,236,.92);color:#2B2522;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:800;z-index:2;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`; document.head.appendChild(st); })();
+
+// ===== v129: statistics in four sections (Überblick · Scoring · Finishing · Spiele) =====
+const ST_TABS = [['ueb', 'Überblick'], ['sco', 'Scoring'], ['fin', 'Finishing'], ['sp', 'Spiele']];
+function stPct(e) { return e && e[0] ? Math.round(e[1] / e[0] * 100) : null; }
+function stRow(l, e, col) { const q = stPct(e); return `<div class="strw"><span>${l}</span><div class="sttr"><i style="width:${q || 0}%${col ? ';background:' + col : ''}"></i></div><b>${q === null ? '–' : q + ' %'}</b><span class="small mut">${e ? e[1] + '/' + e[0] : ''}</span></div>`; }
+function stCoachHtml(pid) {
+  const an = coAnalyse(pid);
+  if (!an.ready) return `<div class="card scard stco"><div class="sth"><b>Coach-Einschätzung</b></div><span class="small mut">Ab 150 Darts in X01-Spielen schätzt der Coach dein Level ein (bisher ${an.a.darts}).</span></div>`;
+  const ax = Object.entries(an.axes), w = an.weak[0];
+  return `<div class="card scard stco"><div class="sth"><b>Coach-Einschätzung</b><span class="small mut">letzte ${an.a.darts} Darts</span></div>
+    <div style="display:flex;align-items:center;gap:12px"><span class="colv stlv">${an.level}<small>LEVEL</small></span><span style="display:flex;flex-direction:column"><b style="font-size:17px">${CO_LV[an.level - 1]}</b><span class="small mut">${w ? 'Baustelle: ' + esc(w.name) : 'Keine deutliche Baustelle'}</span></span></div>
+    <div class="stax">${ax.map(([k, v]) => `<div><span>${k}</span><div class="sttr"><i style="width:${(v || 0) * 10}%;background:${v !== null && v < an.level ? '#C8402F' : '#2F5E8C'}"></i></div><b>${v === null ? '–' : v}</b></div>`).join('')}</div>
+    <button class="stcobtn" data-cohead="${pid}">Deine Analyse ansehen ›</button></div>`;
+}
+function stScoHtml(a) {
+  const legs = a.l5n || 0, r = (n) => a.darts ? stFmt((n || 0) / (a.darts / 3) * 100, 1) + ' %' : '–';
+  return `<div class="card scard"><b>Scoring</b><div class="stk">
+    <div><b>${stFmt(stM.avg(a))}</b><span>3-Dart-Ø</span></div><div><b>${stFmt(stM.f9(a))}</b><span>First 9</span></div><div><b>${stFmt(stM.dpl(a))}</b><span>Darts / Leg</span></div>
+    <div><b>${r((a.t100 || 0) + (a.t140 || 0) + (a.t180 || 0))}</b><span>100+ Aufnahmen</span></div><div><b>${r((a.t140 || 0) + (a.t180 || 0))}</b><span>140+ Aufnahmen</span></div><div><b>${a.t180 || 0}</b><span>180er</span></div></div>
+    ${legs ? `<span class="small mut">501-Legs: ${a.l12 || 0}× in höchstens 12 Darts · ${a.l15 || 0}× in 13–15 · ${a.l18 || 0}× in 16–18</span>` : ''}</div>`;
+}
+function stFinHtml(a) {
+  const fk = a.fk || {}, fm = a.fm || {}, b = stM.bust(a);
+  let h = '';
+  if (Object.keys(fk).length) h += `<div class="card scard"><div class="sth"><b>Finish nach Darts in der Hand</b></div><span class="small mut" style="margin-top:-6px">Wie oft du ausmachst, wenn der Rest mit so vielen Darts möglich ist</span>${stRow('3 Darts', fk[3])}${stRow('2 Darts', fk[2])}${stRow('1 Dart', fk[1])}${b !== null ? `<span class="small mut">Bust-Quote: <b style="color:var(--ink)">${stFmt(b, 0)} %</b> der Aufnahmen</span>` : ''}</div>`;
+  const bands = [...Array(17)].map((_, i) => { const lo = i === 0 ? 2 : i * 10 + 1, hi = i * 10 + 10; let n = 0, k = 0; for (let r = lo; r <= hi; r++) if (fm[r]) { n += fm[r][0]; k += fm[r][1]; } return { lo, hi, n, k }; });
+  if (bands.some(x => x.n)) {
+    const col = (q) => q === null ? 'var(--soft)' : `color-mix(in srgb,#2F7D4F ${Math.round(15 + q * .85)}%,var(--card))`;
+    const list = Object.entries(fm).filter(([, e]) => e[0] >= 3).map(([r, e]) => ({ r: +r, q: e[1] / e[0], e }));
+    const best = list.slice().sort((x, y) => y.q - x.q || y.e[0] - x.e[0]).slice(0, 3), worst = list.slice().sort((x, y) => x.q - y.q || y.e[0] - x.e[0]).filter(x => !best.includes(x)).slice(0, 3);
+    h += `<div class="card scard"><div class="sth"><b>Finish-Matrix</b><span class="small mut">Aufnahmen mit Rest im Bereich</span></div><div class="stfm2">${bands.map(x => { const q = x.n ? Math.round(x.k / x.n * 100) : null; return `<div style="background:${col(q)}${q !== null && q >= 55 ? ';color:#fff' : ''}"><span${q !== null && q >= 55 ? ' style="color:#fff"' : ''}>${x.lo}–${x.hi}</span><b${q !== null && q >= 55 ? ' style="color:#fff"' : ''}>${q === null ? '–' : q + ' %'}</b></div>`; }).join('')}</div>
+      ${list.length ? `<div class="stsw"><div class="g"><b>BESTE RESTE</b>${best.map(x => `${x.r}: ${Math.round(x.q * 100)} % (${x.e[1]}/${x.e[0]})`).join('<br>') || '–'}</div><div class="r"><b>PROBLEM-RESTE</b>${worst.map(x => `${x.r}: ${Math.round(x.q * 100)} % (${x.e[1]}/${x.e[0]})`).join('<br>') || '–'}</div></div>` : '<span class="small mut">Ab 3 Versuchen pro Rest zeigt die App hier deine besten und schwächsten Reste.</span>'}</div>`;
+  }
+  return h;
+}
+function stGamesHtml(a) {
+  if (!a.hold && !a.brk && !a.dec) return '';
+  return `<div class="card scard"><div class="sth"><b>Anwurf & Entscheidung</b></div>${stRow('Hold', a.hold, '#2F5E8C')}${stRow('Break', a.brk, '#2F5E8C')}${stRow('Decider', a.dec, '#E3A83C')}
+    <span class="small mut">Hold: Legs mit eigenem Anwurf gewonnen · Break: Legs mit Anwurf des Gegners gewonnen · Decider: Entscheidungslegs gewonnen</span></div>`;
+}
+{ const _rsT = renderStats;
+  renderStats = function () {
+    _rsT();
+    const body = $('statsBody'), who = body.querySelector('.trwho'), sp = body.querySelector('[data-sp][aria-pressed="true"]'); if (!who || !sp) return;
+    const p = P(sp.dataset.sp); if (!p) return;
+    const tab = ST_TABS.some(([k]) => k === store.settings.statsTab) ? store.settings.statsTab : 'ueb';
+    const per = stPerOf(), c = store.career[p.id] || blankStats(), a = stAgg(c, per);
+    const wrap = body.querySelector('.stwrap'), kids = [...body.children].filter(x => x !== who && x !== wrap);
+    const sec = Object.fromEntries(ST_TABS.map(([k]) => { const d = document.createElement('div'); d.className = 'stsec'; d.dataset.sec = k; d.hidden = k !== tab; return [k, d]; }));
+    const perSeg = wrap && wrap.querySelector('.stper'), cards = wrap ? [...wrap.querySelectorAll(':scope > .card')] : [];
+    const byT = (t) => cards.find(x => (x.querySelector('b') || {}).textContent === t);
+    const noData = !a.darts;
+    // Überblick
+    if (noData && cards[0]) sec.ueb.append(cards[0]);
+    else { if (byT('Überblick')) sec.ueb.append(byT('Überblick')); }
+    sec.ueb.insertAdjacentHTML('beforeend', stCoachHtml(p.id));
+    for (const t of ['Stärken & Schwächen', 'Verlauf']) if (byT(t)) sec.ueb.append(byT(t));
+    const rec = kids.find(x => x.querySelector && x.querySelector('.kpis')); if (rec) sec.ueb.append(rec);
+    { const h2 = kids.find(x => x.tagName === 'H2' && x.textContent.trim() === 'TRAINING'); if (h2) { const nx = h2.nextElementSibling; h2.textContent = 'TRAINING · BESTWERTE'; sec.ueb.append(h2); if (nx) sec.ueb.append(nx); } }
+    // Scoring
+    if (!noData) sec.sco.insertAdjacentHTML('beforeend', stScoHtml(a));
+    for (const t of ['Wurfbild', 'Aufnahmen']) if (byT(t)) sec.sco.append(byT(t));
+    // Finishing
+    if (byT('Checkout nach Rest')) sec.fin.append(byT('Checkout nach Rest'));
+    if (!noData) sec.fin.insertAdjacentHTML('beforeend', stFinHtml(a));
+    const dbl = kids.find(x => x.classList && x.classList.contains('card') && (x.querySelector('b') || {}).textContent === 'Doppel-Quote'); if (dbl) sec.fin.append(dbl);
+    // Spiele: everything else (h2h, last games, comparison, training bests, share)
+    if (!noData) sec.sp.insertAdjacentHTML('beforeend', stGamesHtml(a));
+    for (const x of kids) if (x.isConnected && x.parentElement === body) sec.sp.append(x);
+    for (const k of ['sco', 'fin', 'sp']) if (!sec[k].children.length) sec[k].innerHTML = `<div class="card scard"><b>Noch keine Daten</b><span class="small mut">Spiel ein paar Legs X01 in diesem Zeitraum.</span></div>`;
+    // December: Dart-Jahr in Überblick
+    const yb = sec.sp.querySelector('[data-year]'); if (yb && new Date().getMonth() === 11) { const y = yb.dataset.year; yb.remove(); sec.ueb.insertAdjacentHTML('afterbegin', `<div class="card scard styr"><b>Dein Dart-Jahr ${y}</b><span class="small mut">Dein Jahr in Zahlen – als Bild zum Teilen.</span><button class="big-btn" data-year="${y}" data-ypid="${p.id}">Jahresrückblick ansehen</button></div>`); }
+    const tabs = document.createElement('div'); tabs.className = 'seg sttabs'; tabs.innerHTML = ST_TABS.map(([k, l]) => `<button data-stt="${k}" aria-pressed="${k === tab}">${l}</button>`).join('');
+    if (wrap) wrap.remove();
+    who.after(tabs); let last = tabs; if (perSeg) { tabs.after(perSeg); last = perSeg; }
+    for (const [k] of ST_TABS.slice().reverse()) last.after(sec[k]);
+  };
+}
+$('statsBody').addEventListener('click', (e) => { const b = e.target.closest('[data-stt]'); if (!b) return; store.settings.statsTab = b.dataset.stt; persist(); for (const s of document.querySelectorAll('#statsBody .stsec')) s.hidden = s.dataset.sec !== b.dataset.stt; for (const x of document.querySelectorAll('#statsBody [data-stt]')) x.setAttribute('aria-pressed', x === b); window.scrollTo(0, 0); });
+(() => { const st = document.createElement('style'); st.textContent = `.sttabs{margin:0}#statsBody .stper{background:none;padding:0;gap:6px;margin:0}#statsBody .stper button{border-radius:999px;background:var(--soft);min-height:32px;font-size:12.5px;box-shadow:none}#statsBody .stper button[aria-pressed=true]{background:#2B2522;color:#FFF8EC}.sttabs button{font-size:13px;min-height:40px;padding:0 4px}.stsec{display:flex;flex-direction:column;gap:12px}.stsec > h2{margin:4px 0 -4px}
+.stco .stlv{background:#2F5E8C;color:#fff}.stax{display:flex;flex-direction:column;gap:6px}.stax div{display:grid;grid-template-columns:74px 1fr 22px;align-items:center;gap:8px;font-size:13px;font-weight:700}.stax span{color:var(--mut)}.stax b{text-align:right}
+.stcobtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;background:#2F5E8C;color:#fff;font-weight:800;font-size:14px}
+.stfm2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.stfm2 div{border-radius:8px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mut);font-weight:700}.stfm2 b{font-size:12px;color:var(--ink)}
+.styr{background:#2B2522;color:#FFF8EC}.styr .mut{color:rgba(255,248,236,.7)!important}.styr .big-btn{background:#E3A83C;color:#2B2522}`; document.head.appendChild(st); })();
 
 }
 </script>
