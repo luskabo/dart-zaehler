@@ -194,24 +194,31 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
   <div id="resumeBox"></div>
   <div id="quick"></div>
   <div id="dailyBox"></div>
-  <div class="card news" id="newsBox" hidden></div>
   <h2>ALLE SPIELARTEN</h2>
   <div class="mgrid" id="modeGrid"></div>
+  <div class="card news" id="newsBox" hidden style="margin-top:14px"></div>
 </section>
 
 <section class="view" id="setup" hidden>
   <div class="mbar"><button id="setupBack">‹ Zurück</button><span></span><span style="width:52px"></span></div>
   <h1 id="setupTitle">501</h1>
   <div>
-    <div class="top"><h2>WER SPIELT MIT? · REIHENFOLGE</h2><button class="small" data-gotab="players" style="font-weight:800;min-height:32px;padding:0 6px">Spieler verwalten</button></div>
+    <div class="top"><h2>WER SPIELT MIT? · REIHENFOLGE</h2></div>
     <div class="card plist" id="pickList" style="margin-top:6px"></div>
+    <button class="mngbtn" data-gotab="players" data-from="setup"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 20 c.6-3.6 3.1-5.4 6-5.4 s5.4 1.8 6 5.4"/><circle cx="16.5" cy="7.5" r="2.5"/><path d="M17 13.3 c2.2.4 3.6 2 4 4.7"/></g></svg>Spieler hinzufügen & verwalten</button>
   </div>
   <div class="card opts" id="opts"></div>
   <div id="bullOpt"></div>
   <button class="big-btn" id="startBtn">Spiel starten</button>
 </section>
 
+<section class="view withtabs" id="erfolge" hidden>
+  <h1>Erfolge</h1>
+  <div id="erfolgeBody" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+
 <section class="view withtabs" id="players" hidden>
+  <div class="mbar" id="plBar" hidden><button id="plBack">‹ Zurück</button><span></span><span style="width:52px"></span></div>
   <div class="top"><h1>Spieler</h1><button class="ghost-btn" id="editPl">Bearbeiten</button></div>
   <div class="card plist" id="plist"></div>
   <div id="botBox"></div>
@@ -222,6 +229,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 <style>.about{padding:16px;font-size:13px;color:var(--mut);line-height:1.5}.about b{color:var(--ink);font-size:14px}.about p{margin:6px 0 0}</style>
 <section class="view withtabs" id="settings" hidden>
   <h1>Einstellungen</h1>
+  <button class="mngbtn" data-gotab="players" data-from="settings" style="margin-bottom:12px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 20 c.6-3.6 3.1-5.4 6-5.4 s5.4 1.8 6 5.4"/><circle cx="16.5" cy="7.5" r="2.5"/><path d="M17 13.3 c2.2.4 3.6 2 4 4.7"/></g></svg>Spieler verwalten<span style="margin-left:auto">›</span></button>
   <div class="card toggles" id="toggles"></div>
   <div class="card opts" id="prefBox"></div>
   <div id="xSettings" style="display:flex;flex-direction:column;gap:12px"></div>
@@ -519,8 +527,9 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-
 <nav class="tabs" id="tabs" aria-label="Hauptmenü">
   <button data-tab="home"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4.2"/><path d="M11 13 L20.5 3.5"/><path d="M16.8 4.8 L19.2 7.2 M18.3 3.3 L20.7 5.7"/></g><circle cx="11" cy="13" r="1.6" fill="#C8402F"/></svg></span>Spielen</button>
   <button data-tab="train"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5 V9 M12 13.5 L15 15.3 M10 2.75 H14 M12 2.75 V6"/></g></svg></span>Training</button>
-  <button data-tab="players"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 20 c.6-3.6 3.1-5.4 6-5.4 s5.4 1.8 6 5.4"/><circle cx="16.5" cy="7.5" r="2.5"/><path d="M17 13.3 c2.2.4 3.6 2 4 4.7"/></g></svg></span>Spieler</button>
+  
   <button data-tab="stats"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"><path d="M3 20.5 H21"/><path d="M5 17 V13 M10 17 V9 M15 17 V11"/></g><path d="M20 17 V5" stroke="#C8402F" stroke-width="1.5"/></svg></span>Statistik</button>
+  <button data-tab="erfolge"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"><path d="M7 3.5 H17 V9 a5 5 0 0 1 -10 0 Z"/><path d="M7 5.5 H4 V7.5 a3 3 0 0 0 3 3 M17 5.5 H20 V7.5 a3 3 0 0 1 -3 3"/><path d="M12 14 V17.5 M8 20.5 H16 M9.5 17.5 H14.5 V20.5 H9.5 Z"/></g><path d="M12 5.6 l.9 1.8 2 .3 -1.45 1.4 .35 2 -1.8-.95 -1.8.95 .35-2 -1.45-1.4 2-.3 Z" fill="#C8402F"/></svg></span>Erfolge</button>
   <button data-tab="settings"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"><path d="M4 6 H13 M17 6 H20 M4 12 H7 M11 12 H20 M4 18 H15 M19 18 H20"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></g></svg></span>Einstellungen</button>
 </nav>
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -6140,8 +6149,8 @@ function renderStats() {
 $('statsBody').addEventListener('click', (e) => { const b = e.target.closest('[data-sp]'); if (b) { statsPid = b.dataset.sp; renderStats(); } });
 
 // =================== WIRING ===================
-function showView(v) { for (const id of ['home', 'match', 'stats', 'cricket', 'train', 'party', 'setup', 'players', 'settings', 'chal']) $(id).hidden = id !== v;
-  const tabbed = ['home', 'stats', 'players', 'settings'].includes(v) || (v === 'train' && !tr);
+function showView(v) { for (const id of ['home', 'match', 'stats', 'cricket', 'train', 'party', 'setup', 'players', 'settings', 'chal', 'erfolge']) $(id).hidden = id !== v;
+  const tabbed = ['home', 'stats', 'players', 'settings', 'erfolge'].includes(v) || (v === 'train' && !tr);
   $('tabs').hidden = !tabbed;
   for (const b of $('tabs').querySelectorAll('[data-tab]')) { if (b.dataset.tab === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } if (!['match', 'cricket', 'train', 'party', 'chal'].includes(v)) setTint(null); window.scrollTo(0, 0); }
 const MENU = ['home', 'setup', 'players', 'settings'];
@@ -6154,6 +6163,7 @@ function menuChange(e) {
 $('startBtn').onclick = () => { if (!store.selected.length) return; launch(store.settings.mode || 'x01', store.selected.slice()); };
 function showTab(t) {
   if (t === 'stats') { showView('stats'); renderStats(); }
+  else if (t === 'erfolge') { showView('erfolge'); renderErfolge(); }
   else if (t === 'train') { openTraining(); }
   else { renderHome(); showView(t); }
 }
@@ -6686,7 +6696,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 114, APP_DATE = '13.12.2026';
+const APP_VERSION = 115, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8971,6 +8981,28 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-co
 (() => { const st = document.createElement('style'); st.textContent = '.cohint{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:12px;color:var(--ink);box-shadow:0 1px 3px rgba(43,37,34,.06)}'; document.head.appendChild(st); })();
 { const _fdCo = focusDone; focusDone = function () { const p = trPid, kind = tr && tr.k; const r = _fdCo(); try { const st = store.coach && store.coach[p]; if (kind === 'focus' && st && st.date === stKey(new Date()) && st.steps.includes('focus') && !st.done.includes('focus')) { st.done.push('focus'); persist(); } } catch (e) { } return r; }; }
 Object.assign(window, { coStartT: (k, p) => coStart(k, p) });
+// ===== v115: new structure, stage 1 – Erfolge tab, players reachable from setup/settings, slim home =====
+let plFrom = null, erPid = null;
+document.addEventListener('click', (e) => { const g = e.target.closest('[data-gotab="players"]'); if (g) plFrom = g.dataset.from || null; if (e.target.closest('#tabs [data-tab]')) plFrom = null; }, true);
+{ const _st = showTab; showTab = function (t) { _st(t); if (t === 'players') { $('plBar').hidden = !plFrom; $('tabs').hidden = !!plFrom; } }; }
+$('plBack').onclick = () => { const f = plFrom; plFrom = null; $('plBar').hidden = true; if (f === 'setup') { renderHome(); showView('setup'); } else showTab('settings'); };
+function renderErfolge() {
+  const ps = store.roster.filter(p => !p.bot); const body = $('erfolgeBody');
+  if (!ps.length) { body.innerHTML = '<div class="card empty">Lege zuerst einen Spieler an.</div>'; return; }
+  if (!erPid || !ps.some(p => p.id === erPid)) erPid = (typeof meId === 'function' ? meId() : null) || ps[0].id;
+  const p = P(erPid), bl = badgeList(p.id), got = bl.filter(b => b.ok).length;
+  body.innerHTML = `<div class="chips">${ps.map(x => `<button class="chip ${x.id === erPid ? 'on' : ''}" data-ep="${x.id}" aria-pressed="${x.id === erPid}">${av(x, 20, 'margin-right:6px')}${esc(x.name)}</button>`).join('')}</div>
+    ${chAwardsHtml(p.id)}
+    <div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Abzeichen</b><span class="small mut">${got} von ${bl.length}</span></div>
+      <div class="bgrid">${bl.map(b => `<div class="bdg" title="${esc(b.desc)}">${medal(b, b.ok)}<b>${esc(b.name)}</b>${b.ok ? `<span class="small mut" style="font-size:11px">${esc(b.desc)}</span>` : `<span class="pg"><i style="width:${Math.min(100, Math.round(b.cur / b.goal * 100))}%"></i></span><span class="small mut" style="font-size:11px">${esc(b.desc)}</span>`}</div>`).join('')}</div></div>`;
+  body.querySelectorAll('.awgrid .aw').forEach((el, i) => { el.dataset.awi = i; el.dataset.awp = p.id; el.setAttribute('role', 'button'); el.tabIndex = 0; el.style.cursor = 'pointer'; });
+}
+$('erfolgeBody').addEventListener('click', (e) => { const c = e.target.closest('[data-ep]'); if (c) { erPid = c.dataset.ep; renderErfolge(); return; } const a = e.target.closest('[data-awi]'); if (a) openAward(a.dataset.awp, Number(a.dataset.awi)); });
+// home: coach and daily challenge move to the training page
+{ const _rhS = renderHome; renderHome = function () { _rhS(); for (const id of ['coachBox', 'dailyBox']) { const el = $(id); if (el) el.hidden = true; } }; }
+{ const _rtS = renderTrain; renderTrain = function () { _rtS(); if (tr) return; const body = $('trBody'), hint = body.querySelector('.cohint'); if (!hint || body.querySelector('#trDaily')) return; hint.insertAdjacentHTML('afterend', `<div id="trDaily">${chHomeHtml()}</div>`); }; }
+document.addEventListener('click', (e) => { if (e.target.closest('[data-chsel],[data-owner]')) { const d = $('trDaily'); if (d) setTimeout(() => { d.innerHTML = chHomeHtml(); }, 0); } });
+(() => { const st = document.createElement('style'); st.textContent = `.mngbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800;font-size:15px;padding:0 14px}#settings .mngbtn{justify-content:flex-start}#trDaily{margin-bottom:12px}`; document.head.appendChild(st); })();
 
 }
 </script>
