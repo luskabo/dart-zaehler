@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 86, APP_DATE = '13.12.2026';
+const APP_VERSION = 87, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8242,7 +8242,7 @@ renderTrain = function () {
   $('trInfo').textContent = `${d.name} · ${esc(P(trPid).name)}`; $('trBack').textContent = '‹ Beenden'; $('trBody').dataset.k = '';
   let ui = '';
   if (inp.type === 'hits') ui = `<div class="pad" style="grid-template-columns:repeat(${inp.max + 1},minmax(0,1fr))">${[...Array(inp.max + 1).keys()].map(h => `<button data-dv="${h}" style="min-height:80px;font-size:30px;${h ? 'background:#E3F1E8;color:#2F7D4F' : ''}">${h}</button>`).join('')}</div>`;
-  if (inp.type === 'co') ui = `<div class="pad" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[...Array(inp.max).keys()].map(i => i + 1).filter(n => n >= (inp.min || 1)).map(n => `<button data-dv="${n}" style="min-height:62px;background:#E3F1E8;color:#2F7D4F">${n}</button>`).join('')}</div><button class="missbtn" data-dv="0" style="width:100%;margin-top:8px">Nicht geschafft</button>`;
+  if (inp.type === 'co') { const ns = [...Array(inp.max).keys()].map(i => i + 1).filter(n => n >= (inp.min || 1)), sp = 3 - ns.length % 3 || 3; ui = `<div class="pad" style="grid-template-columns:repeat(3,minmax(0,1fr))">${ns.map(n => `<button data-dv="${n}" style="min-height:62px;background:#E3F1E8;color:#2F7D4F">${n}</button>`).join('')}<button class="missbtn" data-dv="0" style="grid-column:span ${sp};min-height:62px;margin:0;font-size:${sp > 1 ? 16 : 14}px;line-height:1.15">Nicht geschafft</button></div>`; }
   if (inp.type === 'seq') {
     const i = tr.seq.length;
     ui = `<div class="dseq">${inp.labels.map((l, j) => `<span class="${j < i ? 'on' : j === i ? 'now' : ''}"><small>${esc(l)}</small><b>${j < i ? esc(inp.opts.find(o => o.v === tr.seq[j]).l) : '·'}</b></span>`).join('')}</div>
@@ -8317,10 +8317,10 @@ const drillArt = (k, W, K, R, G) => {
   const D = (x, y, a, c = K) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0 L-8 -1.6 L-20 -2.6 L-22 -1.4 L-32 -8 L-36 -8 L-32 0 L-36 8 L-32 8 L-22 1.4 L-20 2.6 L-8 1.6Z" fill="${c}"/>`;
   const ring = (n, r, on, rad) => [...Array(n)].map((_, i) => { const a = i / n * Math.PI * 2; return `<circle cx="${(50 + r * Math.sin(a)).toFixed(1)}" cy="${(50 - r * Math.cos(a)).toFixed(1)}" r="${rad}" fill="${W}" opacity="${i < on ? 1 : .4}"/>`; }).join('');
   return ({
-    c121: `<rect x="12" y="44" width="76" height="40" rx="6" fill="${W}"/>${T(50, 73, '121', 24, K)}${L('M18 34 h16 v-8 h16 v-8 h16 v-8')}${L('M70 8 h10 v10')}`,
+    c121: `<rect x="8" y="30" width="72" height="44" rx="8" fill="${W}"/>${T(44, 62, '121', 26, K)}<circle cx="80" cy="28" r="16" fill="${R}"/>${T(80, 34, '+1', 16, W)}`,
     catch40: `<circle cx="50" cy="48" r="38" fill="${W}"/><path d="${arc(30, 38, -0.8, 0.8)}" fill="${R}"/>${O(50, 48, 38, K)}${T(50, 46, '61', 13, K)}${L('M50 52 v6', K)}${T(50, 73, '100', 14, K)}${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${(22 + i * 11.2).toFixed(1)}" cy="98" r="3.5" fill="${W}" opacity="${i < 4 ? 1 : .4}"/>`).join('')}`,
-    g420: `<circle cx="50" cy="50" r="40" fill="${W}"/><circle cx="50" cy="50" r="36" fill="none" stroke="${G}" stroke-width="8"/>${O(50, 50, 40, K)}${O(50, 50, 32, K)}${T(50, 56, '420', 20, K)}${L('M50 63 v9 m-5 -5 l5 5 l5 -5', R)}`,
-    jdc: `<rect x="6" y="42" width="88" height="18" rx="3" fill="${W}"/>${L('M6 51 h88', R)}<rect x="39" y="36" width="22" height="30" rx="3" fill="${K}"/>${L('M44 66 l-9 26 l9 -3 l4 5 l2 -28', W)}${L('M56 66 l9 26 l-9 -3 l-4 5 l-2 -28', W)}${T(50, 55, 'JDC', 9, W)}`,
+    g420: `<circle cx="50" cy="50" r="40" fill="${W}"/>${O(50, 50, 40, K)}<circle cx="50" cy="50" r="33" fill="none" stroke="${G}" stroke-width="8"/>${T(50, 56, '420', 20, K)}<path d="M50 63 v8 m-5 -5 l5 5 l5 -5" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter"/>`,
+    jdc: `<rect x="10" y="12" width="80" height="22" rx="5" fill="${W}"/>${T(50, 28, 'S · D · T', 12, K)}<rect x="10" y="40" width="80" height="22" rx="5" fill="${W}" opacity=".8"/>${T(50, 56, 'D1 – D20', 12, K)}<rect x="10" y="68" width="80" height="22" rx="5" fill="${R}"/>${T(50, 84, 'Bull', 12, W)}`,
     a1: `<path d="${arc(10, 44, -0.34, 0.34)}" fill="${W}"/><path d="${arc(26, 32, -0.34, 0.34)}" fill="${R}"/><path d="${arc(38, 44, -0.34, 0.34)}" fill="${R}"/><circle cx="50" cy="50" r="7" fill="${W}"/>${D(46, 20, -35)}${D(54, 18, -20)}${D(50, 27, -50)}`,
     priest: `<circle cx="50" cy="50" r="40" fill="${W}"/><circle cx="50" cy="50" r="27" fill="none" stroke="${R}" stroke-width="9"/>${O(50, 50, 40, K)}<circle cx="50" cy="50" r="9" fill="${K}"/>${D(50, 23, -30)}${D(37, 28, -50)}${D(63, 28, -15)}`,
     paw: `${ring(20, 36, 13, 4)}<circle cx="50" cy="50" r="22" fill="${W}"/>${T(50, 57, '+9', 18, K)}`,
