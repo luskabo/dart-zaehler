@@ -4544,25 +4544,22 @@ function renderHome() {
     ${sel.length >= 4 && sel.length % 2 === 0 ? `<button class="tg" role="switch" aria-checked="${!!s.teams}" data-tg="teams" style="border-top:0">Teams / Doppel: ${sel.length / 2} Teams zu je 2<span class="sw" style="flex:none"></span></button>${s.teams ? `<span class="small mut">${Array.from({ length: sel.length / 2 }, (_, i) => esc(P(sel[2 * i]).name) + ' & ' + esc(P(sel[2 * i + 1]).name)).join(' gegen ')}. Die Reihenfolge oben bestimmt die Paare, im Team wird abwechselnd geworfen.</span>` : ''}` : `<span class="small mut">Teams/Doppel: mit 4, 6 oder 8 Spielern möglich.</span>`}
     <span class="small mut">First to ${s.legsToWin} Leg${s.legsToWin > 1 ? 's' : ''}${s.setsToWin > 1 ? ` je Satz, ${s.setsToWin} Sätze gewinnen` : ''} · entspricht Best of ${s.legsToWin * 2 - 1}${s.setsToWin > 1 ? ` (Sätze Best of ${s.setsToWin * 2 - 1})` : ''}</span>`;
   const sl = s.speechLang || 'en';
-  $('prefBox').innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px"><h2>SPRACHEINGABE</h2><div class="seg"><button data-set="speechLang" data-val="en" aria-pressed="${sl === 'en'}">Englisch</button><button data-set="speechLang" data-val="de" aria-pressed="${sl === 'de'}">Deutsch</button></div><span class="small mut">Sprache, auf die das Mikrofon im Spiel hört. Zahlen, Double, Triple, Bull, Bullseye, Shanghai, Waschmaschine, „dreimal 20“, zurück und weiter versteht die App in beiden Sprachen.</span></div><div style="display:flex;flex-direction:column;gap:6px"><h2>LIEBLINGS-DOPPEL FÜR CHECKOUT-VORSCHLÄGE</h2><div class="chips">${PREF_OPTS.map(d => `<button class="chip ${s.pref.includes(d) ? 'on' : ''}" data-pref="${d}" aria-pressed="${s.pref.includes(d)}">${d}</button>`).join('')}</div><span class="small mut">Diese Doppel bevorzugt die App, wenn sie einen Checkout-Weg vorschlägt.</span></div>`;
+  $('prefBox').innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px"><h2>SPRACHEINGABE</h2><div class="seg"><button data-set="speechLang" data-val="en" aria-pressed="${sl === 'en'}">Englisch</button><button data-set="speechLang" data-val="de" aria-pressed="${sl === 'de'}">Deutsch</button></div><span class="small mut">Sprache, auf die das Mikrofon im Spiel hört.</span></div><div style="display:flex;flex-direction:column;gap:6px"><h2>LIEBLINGS-DOPPEL FÜR CHECKOUT-VORSCHLÄGE</h2><div class="chips">${PREF_OPTS.map(d => `<button class="chip ${s.pref.includes(d) ? 'on' : ''}" data-pref="${d}" aria-pressed="${s.pref.includes(d)}">${d}</button>`).join('')}</div><span class="small mut">Diese Doppel bevorzugt die App, wenn sie einen Checkout-Weg vorschlägt.</span></div>`;
   const tg = (key, label) => `<button class="tg" role="switch" aria-checked="${!!s[key]}" data-tg="${key}">${label}<span class="sw"></span></button>`;
   const cl = callLevel();
   const vopts = [['own', 'Caller-Stimme (aufgenommen, Englisch)']].concat(tts ? CLAUDE_VOICES.map(([k, l]) => ['claude:' + k, 'Claude · ' + l]) : deviceVoices('de').slice(0, 8).map(v => ['dev:' + v.name, v.name]));
   const vsel = s.voice && vopts.some(o => o[0] === s.voice) ? s.voice : 'own';
   $('toggles').innerHTML = `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Caller</span>
       <div class="callopts" role="radiogroup" aria-label="Caller">${[
-        ['off', 'Aus', 'Keine Ansagen. Nur Töne und Einblendungen.', ''],
-        ['hi', 'Highlights', 'Nur die großen Momente:', '„Game on, Anna wirft an“ · „Anna, du brauchst 81“ (nur wenn ein Finish möglich ist) · „Game shot!“'],
-        ['all', 'Alles', 'Wie ein Caller im Fernsehen:', 'zusätzlich jede Aufnahme („sechzig“) und bei jedem Wechsel der Name des nächsten Spielers']
-      ].map(([k, l, d, ex]) => `<button role="radio" aria-checked="${cl === k}" data-call="${k}" class="copt"><span class="rad"></span><span style="display:flex;flex-direction:column;gap:2px"><b>${l}</b><span class="small mut" style="font-weight:500">${d}${ex ? `<br><span style="color:var(--ink)">${ex}</span>` : ''}</span></span></button>`).join('')}</div></div>
+        ['off', 'Aus', 'Keine Ansagen, nur Töne.', ''],
+        ['hi', 'Highlights', 'Nur die großen Momente:', '„Game on“ · „du brauchst 81“ · „Game shot!“'],
+        ['hiN', 'Mit Namen', 'Wie Highlights, dazu der Name:', '„Lukas, du brauchst 81“'],
+        ['all', 'Alles', 'Wie im Fernsehen:', 'jede Aufnahme und jeder Spielerwechsel']
+      ].map(([k, l, d, ex]) => `<button role="radio" aria-checked="${(cl === 'hi' ? (s.callName ? 'hiN' : 'hi') : cl) === k}" data-call="${k}" class="copt"><span class="rad"></span><span style="display:flex;flex-direction:column;gap:2px"><b>${l}</b><span class="small mut" style="font-weight:500">${d}${ex ? `<br><span style="color:var(--ink)">${ex}</span>` : ''}</span></span></button>`).join('')}</div></div>
     <div class="tg" style="gap:10px;flex-wrap:wrap;padding:8px 0"><label for="voiceSel" style="flex:none">Stimme</label>${vopts.length ? `<select id="voiceSel" style="flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:15px">${vopts.map(([k, l]) => `<option value="${esc(k)}" ${k === vsel ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : `<span class="small mut" style="flex:1">Standardstimme des Geräts</span>`}<button class="ghost-btn" data-testvoice style="background:var(--soft);min-height:44px">Testen</button>
       <span class="small mut" id="voiceNote" style="width:100%;font-weight:500"></span></div>`
-    + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Eingabe der Darts</span><div class="seg">${[['swipe', 'Wisch-Kreis'], ['pad', 'Tastenfeld']].map(([k, l]) => `<button data-set="input" data-val="${k}" aria-pressed="${(s.input || 'swipe') === k}">${l}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Wisch-Kreis: tippen = Single, raus = Double, rein = Triple. Tastenfeld: erst Double oder Triple wählen, dann die Zahl. Im Spiel jederzeit über das kleine Symbol umschaltbar.</span></div>`
+    + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Eingabe der Darts</span><div class="seg">${[['swipe', 'Wisch-Kreis'], ['pad', 'Tastenfeld']].map(([k, l]) => `<button data-set="input" data-val="${k}" aria-pressed="${(s.input || 'swipe') === k}">${l}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Wisch-Kreis: tippen = Single, raus = Double, rein = Triple. Tastenfeld: erst Double oder Triple, dann die Zahl. Im Spiel jederzeit umschaltbar.</span></div>`
     + tg('sounds', 'Töne und Vibration')
-    + tg('turnJingle', 'Jingle bei Spielerwechsel')
-    + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Spielt eine kurze Version des Walk-on-Sounds, wenn ein Spieler dran ist. Den Walk-on wählt jeder im Spieler-Thema.</span>`
-    + tg('callName', 'Namen beim Spielerwechsel ansagen')
-    + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Der Caller ruft den Spieler auf, der jetzt dran ist, bzw. „Lukas, you require 81“. Aus: nur „You require 81“.</span>`
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Klangpaket</span><div class="seg">${Object.entries(PACKS).map(([k, p]) => `<button data-pack="${k}" aria-pressed="${(s.soundPack || 'electro') === k}">${p.name}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Sounds für Single, Double, Triple und Bull. Antippen spielt sie vor.</span></div>`
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Kachel-Design</span><div class="seg"><button data-tstyle="flat2" aria-pressed="${tStyle() === 'flat2'}">Standard</button><button data-tstyle="classic" aria-pressed="${tStyle() === 'classic'}">Verlauf</button><button data-tstyle="flat" aria-pressed="${tStyle() === 'flat'}">Bunt</button></div></div>`
     + tg('celebrate', 'Feiern bei 180, High Finish & Co.');
@@ -6713,7 +6710,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 135, APP_DATE = '13.12.2026';
+const APP_VERSION = 136, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9287,7 +9284,7 @@ function setClassify(el) { const t = (el.innerText || el.textContent || '').trim
   if (/^(MEIN PROFIL)/.test(t)) return 'profile';
   if (/^(SICHERN|APP WEITEREMPFEHLEN)/.test(t)) return 'data';
   return 'sound'; }
-{ const _rhG = renderHome; renderHome = function () { const y = window.scrollY, onSet = !$('settings').hidden; _rhG(); try { setGroups(); } catch (e) { console.error(e); } const t = store.settings.theme || 'auto'; document.querySelectorAll('#thmRow [data-thm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.thm === t)); if (onSet) window.scrollTo(0, y); }; }
+{ const _rhG = renderHome; renderHome = function () { const y = window.scrollY, onSet = !$('settings').hidden; _rhG(); try { setLayout(); } catch (e) { console.error(e); } const t = store.settings.theme || 'auto'; document.querySelectorAll('#thmRow [data-thm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.thm === t)); if (onSet) window.scrollTo(0, y); }; }
 function setGroups() {
   const sec = $('settings'); if (!sec) return;
   const srcT = $('toggles'), srcP = $('prefBox'), srcX = $('xSettings'), about = sec.querySelector('.card.about'), mng = sec.querySelector(':scope > .mngbtn');
@@ -9365,6 +9362,51 @@ document.addEventListener('click', (e) => { const t = e.target.closest('[data-to
 // ===== v135: stop every sound when a game or tournament ends or is aborted =====
 document.addEventListener('click', (e) => { if (e.target.closest('[data-q="end"],[data-q="drop"],[data-q="pause"],[data-act="home"],[data-tend],[data-tnext],[data-c="home"],[data-p="home"],[data-cr="home"]')) stopAllSounds(); }, true);
 { const _svS = showView; showView = function (v) { const from = ['match', 'cricket', 'party', 'chal'].find(id => !$(id).hidden); if (from && !['match', 'cricket', 'party', 'chal'].includes(v)) stopAllSounds(1500); _svS(v); }; }
+
+// ===== v136: settings back to the original open page, split into small titled cards; caller with "Mit Namen"; jingle at the players; quick settings in game =====
+const SET_CARDS = [['snd', 'ANSAGE & SOUND'], ['in', 'EINGABE'], ['look', 'DARSTELLUNG']];
+function setKind(el) { const t = (el.textContent || '').trim(); if (/^(Eingabe der Darts|SPRACHEINGABE|LIEBLINGS-DOPPEL)/.test(t)) return 'in'; if (/^(Darstellung|Kachel-Design|Feiern)/.test(t)) return 'look'; return 'snd'; }
+function setLayout() {
+  const sec = $('settings'), srcT = $('toggles'), srcP = $('prefBox'); if (!sec || !srcT) return;
+  let first = $('setc_snd');
+  if (!first) { srcT.insertAdjacentHTML('beforebegin', SET_CARDS.map(([k, t]) => `<div class="card toggles setc" id="setc_${k}"><h2>${t}</h2><div class="setcb" data-sc="${k}"></div></div>`).join('')); }
+  const body = (k) => sec.querySelector(`[data-sc="${k}"]`), fresh = { T: srcT.children.length > 0, P: srcP.children.length > 0 }, srcOf = { T: srcT, P: srcP };
+  for (const el of sec.querySelectorAll('.setcb [data-src]')) if (fresh[el.dataset.src] && (!el.id || srcOf[el.dataset.src].querySelector('#' + CSS.escape(el.id)))) el.remove();
+  let last = 'snd'; const put = (el, k, src) => { el.dataset.src = src; body(k).append(el); };
+  for (const el of [...srcT.children]) { const k = el.matches('span.small.mut') ? last : setKind(el); last = k; put(el, k, 'T'); }
+  for (const el of [...srcP.children]) put(el, 'in', 'P');
+  body('in').querySelectorAll('h2').forEach(h => { const t = h.textContent.trim(), n = t === 'SPRACHEINGABE' ? 'Spracheingabe' : /^LIEBLINGS-DOPPEL/.test(t) ? 'Lieblings-Doppel für Checkout-Vorschläge' : null; if (n) h.outerHTML = `<span class="setlbl">${n}</span>`; });
+  body('in').querySelectorAll('[data-src="P"]').forEach(x => x.classList.add('setp'));
+  srcT.hidden = true; srcP.hidden = true;
+  // order inside the cards
+  const look = body('look'), th = look.querySelector('#thmRow'); if (th) look.prepend(th);
+  // jingle switch lives on the players page now
+  const pl = $('players'); if (pl) { let j = $('plJingle'); if (!j) { pl.insertAdjacentHTML('beforeend', '<div class="card toggles" id="plJingle" style="margin-top:12px"></div>'); j = $('plJingle'); }
+    j.innerHTML = `<button class="tg" role="switch" aria-checked="${!!store.settings.turnJingle}" data-tg="turnJingle">Walk-on-Jingle beim Spielerwechsel<span class="sw"></span></button><span class="small mut" style="display:block;font-weight:500;margin:-4px 0 10px">Spielt kurz den Walk-on des Spielers, der dran ist.</span>`; }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-call]'); if (!b) return; e.stopPropagation(); const s = store.settings, v = b.dataset.call;
+  if (v === 'hiN') { s.callLevel = 'hi'; s.callName = true; } else { s.callLevel = v; if (v === 'hi') s.callName = false; if (v === 'all') s.callName = true; }
+  persist(); renderHome(); if ($('qsSheet')) qsOpen(); }, true);
+// quick settings in game: gear next to the sound button
+const QS_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>';
+document.querySelectorAll('.mright .muteBtn').forEach(m => { if (!m.previousElementSibling || !m.previousElementSibling.classList.contains('qsBtn')) m.insertAdjacentHTML('beforebegin', `<button class="qsBtn" aria-label="Schnell-Einstellungen">${QS_ICON}</button>`); });
+function qsOpen() {
+  const s = store.settings, cl = callLevel(), st = cl === 'hi' ? (s.callName ? 'hiN' : 'hi') : cl, L = celLevel(), inp = s.input === 'pad' ? 'pad' : 'swipe';
+  const seg = (items, cur, attr) => `<div class="seg">${items.map(([k, l]) => `<button ${attr}="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+  openSheet(`<div id="qsSheet" style="display:flex;flex-direction:column;gap:14px"><b style="font-size:20px">Schnell-Einstellungen</b>
+    <div style="display:flex;flex-direction:column;gap:6px"><h2>CALLER</h2>${seg([['off', 'Aus'], ['hi', 'Highlights'], ['hiN', 'Mit Namen'], ['all', 'Alles']], st, 'data-call')}</div>
+    <div style="display:flex;flex-direction:column;gap:6px"><h2>EINGABE</h2>${seg([['swipe', 'Wisch-Kreis'], ['pad', 'Tastenfeld']], inp, 'data-qsin')}</div>
+    <div style="display:flex;flex-direction:column;gap:6px"><h2>FEIERN</h2>${seg([['off', 'Aus'], ['low', 'Dezent'], ['normal', 'Normal'], ['party', 'Party']], L, 'data-cel')}</div>
+    <button class="tg" role="switch" aria-checked="${!!s.sounds}" data-qssnd style="border-top:0">Töne und Vibration<span class="sw"></span></button>
+    <span class="small mut">Gilt sofort und bleibt gespeichert.</span><button class="big-btn" data-close>Fertig</button></div>`, (sh) => sh.onclick = (e) => {
+    if (e.target.closest('[data-close]')) { closeSheet(); return; }
+    const i = e.target.closest('[data-qsin]'); if (i) { if ((store.settings.input === 'pad' ? 'pad' : 'swipe') !== i.dataset.qsin) toggleInput(); qsOpen(); return; }
+    if (e.target.closest('[data-qssnd]')) { store.settings.sounds = !store.settings.sounds; persist(); qsOpen(); return; }
+    if (e.target.closest('[data-cel]')) setTimeout(qsOpen, 0);
+  });
+}
+document.addEventListener('click', (e) => { if (e.target.closest('.qsBtn')) { e.stopPropagation(); qsOpen(); } }, true);
+(() => { const st = document.createElement('style'); st.textContent = `.setc{margin-top:12px}.setc > h2{margin:14px 0 2px}#settings .toggles .setcb > *:first-child{border-top:0}.setlbl{font-size:16px;font-weight:600;color:var(--ink)}.setp{padding:12px 0!important;margin:0!important;border-top:1px solid var(--line)}.qsBtn{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;color:var(--ink)}#settings .toggles .tg{border-top:1px solid var(--line)}`; document.head.appendChild(st); })();
 
 }
 </script>
