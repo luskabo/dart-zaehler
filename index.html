@@ -821,6 +821,7 @@ function endVisit(m, bust, checkout) {
   { const pend = m.fkPend || []; m.fkPend = []; for (const dl of pend) { const fk = st.fk = st.fk || {}, e = fk[dl] = fk[dl] || [0, 0]; e[0]++; if (checkout) e[1]++; } }
   if (m.opened[p] && m.cfg.outMode === 'D' && !isAgg && m.restStart >= 2 && m.restStart <= 170 && finIn(m.restStart, 3)) { const fm = st.fm = st.fm || {}, e = fm[m.restStart] = fm[m.restStart] || [0, 0]; e[0]++; if (checkout) e[1]++; }
   if (!bust && !lv.some(v => v.fa) && rec.restAfter <= 170 && rec.restAfter >= 0) { rec.fa = true; const fa = st.fa = st.fa || [0, 0]; const startR = (m.cfg.hc && m.cfg.hc[p]) || m.cfg.start; fa[0] += startR <= 170 ? 0 : lv.reduce((t, v) => t + v.darts.length, 0); fa[1]++; }
+  if (!bust && !checkout && m.opened[p] && m.cfg.outMode === 'D' && rec.restAfter >= 2 && rec.restAfter <= 180) { const bg = st.bog = st.bog || [0, 0]; bg[0]++; if (BOGEY.has(rec.restAfter)) bg[1]++; }
   if (bust) st.busts = (st.busts || 0) + 1;
   else if (!checkout && darts === 3) { const vb = st.vb = st.vb || {}, k = total >= 180 ? '180' : total >= 140 ? '140' : total >= 100 ? '100' : total >= 60 ? '60' : total >= 40 ? '40' : '0'; vb[k] = (vb[k] || 0) + 1; st.vn = (st.vn || 0) + 1; st.vs = (st.vs || 0) + total; st.vq = (st.vq || 0) + total * total; }
   if (m.opened[p] && m.cfg.outMode === 'D' && m.restStart >= 2 && m.restStart <= 170 && !BOGEY.has(m.restStart)) { const rk = m.restStart <= 40 ? 'a' : m.restStart <= 100 ? 'b' : 'c', cr = st.cor = st.cor || {}, e = cr[rk] = cr[rk] || [0, 0]; e[0]++; if (checkout) e[1]++; }
@@ -5456,7 +5457,7 @@ function statMerge(c, s) { // v106 detail fields
   for (const k of ['busts', 'vn', 'vs', 'vq', 'l5n', 'l5d', 'l12', 'l15', 'l18']) if (s[k]) c[k] = (c[k] || 0) + s[k];
   for (const [o, n] of [['vb', s.vb], ['fin', s.fin]]) if (n) { c[o] = c[o] || {}; for (const [k, v] of Object.entries(n)) c[o][k] = (c[o][k] || 0) + v; }
   for (const f of ['cor', 'fk', 'fm']) if (s[f]) { c[f] = c[f] || {}; for (const [k, v] of Object.entries(s[f])) { const e = c[f][k] = c[f][k] || [0, 0]; e[0] += v[0]; e[1] += v[1]; } }
-  for (const f of ['dbl1', 'fa', 'hold', 'brk', 'dec']) if (s[f]) { const e = c[f] = c[f] || [0, 0]; e[0] += s[f][0]; e[1] += s[f][1]; }
+  for (const f of ['dbl1', 'fa', 'hold', 'brk', 'dec', 'bog']) if (s[f]) { const e = c[f] = c[f] || [0, 0]; e[0] += s[f][0]; e[1] += s[f][1]; }
 }
 function addX01Career(id, s, isWin, at) {
   const c = store.career[id] = store.career[id] || Object.assign(blankStats(), { matches: 0, wins: 0 });
@@ -6684,7 +6685,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 108, APP_DATE = '13.12.2026';
+const APP_VERSION = 109, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -8769,6 +8770,133 @@ $('statsBody').addEventListener('click', (e) => {
 .stbars{display:flex;align-items:flex-end;gap:6px;height:110px}.stbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;font-size:10px;color:var(--mut);font-weight:700}.stbars i{display:block;width:100%;border-radius:6px 6px 2px 2px}.stbars b{font-size:11px;color:var(--ink)}
 .strw{display:grid;grid-template-columns:62px 1fr 44px 40px;align-items:center;gap:8px;font-size:13px}.strw span:first-child{color:var(--mut);font-weight:700}.sttr{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.sttr i{display:block;height:100%;background:#3E7F99;border-radius:99px}`; document.head.appendChild(st); })();
 Object.assign(window, { stAggT: (c, p, b) => stAgg(c, p, b) });
+// ===== v109: digital coach (level, profile, weak spots, daily plan) =====
+const CO_LV = ['Rookie', 'Beginner', 'Apprentice', 'Competitor', 'Advanced', 'Expert', 'Master', 'Elite', 'Professional', 'World Class'];
+const CO_AVG = [25, 35, 45, 55, 65, 75, 85, 95, 105]; // lower bounds of levels 2..10 (handbook)
+// reference values per level 1..10 – Pally's own guide values, not official standards
+const CO_REF = {
+  co: [5, 8, 12, 17, 22, 27, 31, 35, 39, 43],        // checkout % per dart at a double
+  ra: [10, 15, 22, 30, 38, 46, 53, 60, 66, 72],      // finish % per visit, rest 2–40
+  rb: [2, 4, 7, 11, 16, 22, 28, 34, 40, 46],         // rest 41–100
+  rc: [0, .5, 1, 2, 4, 7, 10, 14, 18, 23],           // rest 101–170
+  low: [75, 60, 45, 33, 23, 15, 9, 5, 3, 2],         // % of visits under 40 (lower is better)
+  bog: [20, 16, 13, 10, 8, 6, 4.5, 3.5, 2.5, 2]      // % bogey rests left (lower is better)
+};
+const coLvAvg = (v) => { let l = 1; for (const t of CO_AVG) if (v >= t) l++; return l; };
+const coLvRef = (k, v, low) => { const r = CO_REF[k]; let l = 1; for (let i = 1; i < 10; i++) if (low ? v <= r[i] : v >= r[i]) l = i + 1; return l; };
+function coBase(c) { // most recent play days until ~600 darts (≈ 30 legs)
+  const days = Object.entries(c.days || {}).sort().reverse(), a = Object.assign(blankStats(), { matches: 0, wins: 0, dbl: {}, dayList: [] });
+  for (const [k, d] of days) { if (a.darts >= 600) break; a.dayList.unshift([k, d]);
+    for (const x of ['darts', 'points', 'f9pts', 'f9darts', 't100', 't140', 't180', 'coChances', 'coHits', 'legsWon', 'matches', 'wins']) a[x] += d[x] || 0;
+    for (const [s, v] of Object.entries(d.segs || {})) a.segs[s] = (a.segs[s] || 0) + v;
+    for (const [s, v] of Object.entries(d.dbl || {})) { const e = a.dbl[s] = a.dbl[s] || [0, 0]; e[0] += v[0]; e[1] += v[1]; }
+    statMerge(a, d); }
+  return a;
+}
+function coAnalyse(pid) {
+  const c = store.career[pid] || blankStats(), a = coBase(c);
+  if (a.darts < 150) return { ready: false, a };
+  const avg = a.points / a.darts * 3, f9 = a.f9darts >= 30 ? a.f9pts / a.f9darts * 3 : avg;
+  const pct = (e) => e && e[0] ? e[1] / e[0] * 100 : null, cr = a.cor || {};
+  const m = {
+    co: a.coChances >= 20 ? [a.coHits / a.coChances * 100, a.coHits, a.coChances] : null,
+    ra: cr.a && cr.a[0] >= 10 ? [pct(cr.a), cr.a[1], cr.a[0]] : null,
+    rb: cr.b && cr.b[0] >= 10 ? [pct(cr.b), cr.b[1], cr.b[0]] : null,
+    rc: cr.c && cr.c[0] >= 15 ? [pct(cr.c), cr.c[1], cr.c[0]] : null,
+    low: a.vn >= 30 ? [((a.vb || {})['0'] || 0) / a.vn * 100, (a.vb || {})['0'] || 0, a.vn] : null,
+    bog: a.bog && a.bog[0] >= 30 ? [pct(a.bog), a.bog[1], a.bog[0]] : null
+  };
+  const lv = (k) => m[k] ? coLvRef(k, m[k][0], k === 'low' || k === 'bog') : null;
+  const avgL = (ls) => { const v = ls.filter(x => x !== null); return v.length ? Math.round(v.reduce((t, x) => t + x, 0) / v.length) : null; };
+  const axes = { Scoring: coLvAvg(f9 - 5), Finishing: avgL([lv('co'), lv('ra'), lv('rb')]), Setup: lv('bog'), Konstanz: lv('low') };
+  const raw = coLvAvg(avg), caps = [axes.Finishing, axes.Konstanz].filter(x => x !== null), level = Math.max(1, Math.min(raw, ...(caps.length ? caps.map(x => x + 1) : [10])));
+  const NAMES = { co: 'Doppelquote', ra: 'Finishes 2–40', rb: 'Finishes 41–100', rc: 'Finishes 101–170', low: 'Aufnahmen unter 40', bog: 'Bogey-Reste' };
+  const weak = [];
+  for (const k of Object.keys(m)) { if (!m[k]) continue; const ref = CO_REF[k][level - 1], v = m[k][0], low = k === 'low' || k === 'bog', gap = low ? (v - ref) / Math.max(1, ref) : (ref - v) / Math.max(1, ref);
+    if (gap > .15) weak.push({ k, name: NAMES[k], v, hit: m[k][1], n: m[k][2], ref, gap, low }); }
+  weak.sort((x, y) => y.gap - x.gap);
+  const toNext = level < 10 ? CO_AVG[level - 1] - avg : 0;
+  return { ready: true, a, avg, f9, level, raw, axes, m, weak, toNext };
+}
+const CO_PLAN = {
+  co: ['Doppel', 'Doppel sicherer treffen', ['atc', 'dbl', 'bob']], ra: ['Doppel', 'Finishes bis 40 sicherer machen', ['atc', 'dbl', 'reflex']],
+  rb: ['Finishing', 'Finishes 41–100 sicherer machen', ['atc', 'catch40', 'reflex']], rc: ['Hohe Finishes', 'Finishes über 100 trainieren', ['atc', 'c121', 'cow']],
+  low: ['Scoring', 'schwache Aufnahmen reduzieren', ['atc', 'tgt', 'priest']], bog: ['Setup', 'bessere Reste stellen', ['atc', 'cow', 'bogey']],
+  start: ['Einstieg', 'Grundlagen: Treffen, Doppel, Finish', ['atc', 'dbl', 'catch40']]
+};
+const CO_MIN = { atc: 5, dbl: 10, bob: 8, catch40: 12, reflex: 5, c121: 8, cow: 5, bogey: 4, tgt: 10, priest: 6 };
+const CO_WHAT = { atc: 'Aufwärmen', dbl: 'D1 bis Bull', bob: '21 Runden', catch40: '40 Finishes 61–100', reflex: '10 Runden', c121: '10 Versuche ab 121', cow: '10 Wege', bogey: '15 Aufgaben', tgt: '99 Darts auf T20', priest: 'T10 bis T20' };
+function coPlan(pid, an) {
+  store.coach = store.coach || {}; const st = store.coach[pid] = store.coach[pid] || {}, today = stKey(new Date());
+  const focus = an.ready && an.weak.length ? an.weak[0].k : 'start';
+  if (st.focus !== focus) { st.focus = focus; st.since = today; if (st.date === today && !(st.done || []).length) st.steps = CO_PLAN[focus][2].slice(); }
+  if (st.date !== today) { st.date = today; st.steps = CO_PLAN[focus][2].slice(); st.done = []; }
+  return st;
+}
+function coEffect(pid, st) { // compare the focus metric before / since the focus started
+  const map = { co: null, ra: 'a', rb: 'b', rc: 'c' }, k = st.focus; if (!(k in map) || !map[k]) return null;
+  const c = store.career[pid] || {}, b = [0, 0], n = [0, 0];
+  for (const [d, x] of Object.entries(c.days || {})) { const e = (x.cor || {})[map[k]]; if (!e) continue; const t = d < st.since ? b : n; t[0] += e[0]; t[1] += e[1]; }
+  return { before: b, now: n };
+}
+const coDone = (st, k) => (st.done || []).includes(k);
+function coHomeHtml() {
+  const pid = typeof meId === 'function' ? meId() : chPid(); if (!pid) return '';
+  const an = coAnalyse(pid), st = coPlan(pid, an), mins = st.steps.reduce((t, k) => t + (CO_MIN[k] || 5), 0), left = st.steps.filter(k => !coDone(st, k));
+  const w = an.ready && an.weak[0];
+  const head = an.ready ? `<div class="colv">${an.level}<small>LEVEL</small></div><div style="flex:1;min-width:0"><b>${CO_LV[an.level - 1]}</b><div class="small mut">Ø ${stFmt(an.avg)} aus den letzten ${an.a.darts} Darts</div></div>`
+    : `<div class="colv" style="background:#8A7E6E">–<small>LEVEL</small></div><div style="flex:1;min-width:0"><b>Dein Coach</b><div class="small mut">Spiele ein paar Legs X01, dann bekommst du eine Einschätzung.</div></div>`;
+  return `<div class="card coach"><div class="cohd" data-coach="1">${head}<span class="small mut">Coach ›</span></div>
+    ${w ? `<div class="cobs"><b>Baustelle:</b> ${esc(w.name)}<br><span class="small mut">${stFmt(w.v, 0)} % (${w.hit}/${w.n}) · üblich auf Level ${an.level}: ca. ${stFmt(w.ref, 0)} %</span></div>` : an.ready ? `<div class="small mut">Keine deutliche Baustelle – alle Bereiche passen zu deinem Level.</div>` : ''}
+    <button class="cogo" data-cogo="1"><span>${left.length ? `Tagesplan · ${CO_PLAN[st.focus][0]} · ≈ ${mins} Min` : 'Tagesplan erledigt ✓'}</span><i>${left.length ? (st.done.length ? 'Weiter' : 'Los') : 'Ansehen'}</i></button></div>`;
+}
+function coSheet() {
+  const pid = typeof meId === 'function' ? meId() : chPid(); if (!pid) return; const an = coAnalyse(pid), st = coPlan(pid, an), p = P(pid);
+  const bar = (l, red) => `<div class="cosc">${[...Array(10)].map((_, j) => `<i class="${j < l ? (red ? 'w' : 'f') : ''}"></i>`).join('')}</div>`;
+  let h = `<b style="font-size:22px">Coach · ${esc(p.name)}</b>`;
+  if (!an.ready) h += `<div class="card scard"><b>Noch zu wenig Daten</b><span class="small mut">Für eine Einschätzung braucht der Coach mindestens 150 Darts aus X01-Spielen (bisher ${an.a.darts}). Bis dahin gibt es einen Einstiegsplan.</span></div>`;
+  else {
+    const ax = Object.entries(an.axes), minL = Math.min(...ax.map(([, v]) => v || 99));
+    h += `<div class="card scard"><span class="small mut" style="font-weight:800;letter-spacing:.06em">WIE GUT BIN ICH?</span>
+      <div class="coax"><span>Gesamt</span>${bar(an.level)}<b>${an.level}</b></div>
+      ${ax.map(([n, v]) => `<div class="coax"><span>${n}</span>${v ? bar(v, v === minL && v < an.level) : '<span class="small mut">zu wenig Daten</span>'}<b>${v || '–'}</b></div>`).join('')}
+      <span class="small mut">Basis: letzte ${an.a.darts} Darts (${an.a.dayList.length} Spieltage). ${an.level < 10 ? (an.raw > an.level ? `Dein Ø reicht für Level ${an.raw}, Finishing oder Konstanz halten dich auf Level ${an.level}.` : `Für Level ${an.level + 1}: Ø ${CO_AVG[an.level - 1]} (noch ${stFmt(Math.max(0, an.toNext))}), Finishing und Konstanz mindestens Level ${an.level}.`) : ''}</span>
+      <span class="small mut" style="border-top:1px solid var(--line);padding-top:6px">Disziplin: ${coDisc(pid)}</span></div>
+      <div class="card scard"><span class="small mut" style="font-weight:800;letter-spacing:.06em">WARUM NOCH NICHT BESSER?</span>
+      ${an.weak.length ? an.weak.slice(0, 3).map((w, i) => `<div class="cobs ${i ? 'y' : ''}"><b>${esc(w.name)}</b> · ${stFmt(w.v, 0)} % (${w.hit}/${w.n})<br><span class="small mut">üblich auf Level ${an.level}: ca. ${stFmt(w.ref, w.ref < 1 ? 1 : 0)} %${w.low ? ' (weniger ist besser)' : ''}</span></div>`).join('') : '<span class="small mut">Keine deutliche Baustelle. Alle gemessenen Bereiche passen zu deinem Level.</span>'}
+      ${!Object.keys(an.a.dbl || {}).length ? '<span class="small mut">Doppel je Feld und erster Dart aufs Doppel: nur bei Eingabe Dart für Dart.</span>' : ''}</div>`;
+  }
+  const pl = CO_PLAN[st.focus], eff = coEffect(pid, st);
+  h += `<div class="card scard"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Heute: ${pl[0]}</b><span class="small mut">${(st.done || []).length}/${st.steps.length}</span></div>
+    <span class="small mut">${st.focus === 'start' ? 'Ein ausgewogener Einstieg.' : `Weil ${esc((an.weak[0] || {}).name || '')} deine größte Baustelle ist – Ziel: ${pl[1]}.`}</span>
+    ${st.steps.map(k => { const t = TRAININGS.find(x => x.k === k) || { name: k }; return `<button class="costep ${coDone(st, k) ? 'done' : ''}" data-costep="${k}"><span class="cot">≈ ${CO_MIN[k] || 5} Min</span><span style="width:28px;height:28px;border-radius:9px;flex:none;background:${TR_PAL[k] || '#8A7E6E'}"></span><span style="flex:1;text-align:left"><b>${esc(t.name)}</b><br><span class="small mut">${CO_WHAT[k] || ''}</span></span>${coDone(st, k) ? '<b class="stup">✓</b>' : '<b class="small mut">›</b>'}</button>`; }).join('')}</div>`;
+  if (eff) { const nb = eff.now[0], q = (e) => e[0] ? Math.round(e[1] / e[0] * 100) : null;
+    h += `<div class="card scard"><span class="small mut" style="font-weight:800;letter-spacing:.06em">WIRKT ES?</span><span class="small">${nb < 30 ? `<span class="mut">Noch zu wenig Daten: ${nb} von 30 Versuchen seit Beginn des Schwerpunkts.</span>` : `${esc((an.weak[0] || {}).name || 'Schwerpunkt')}: ${q(eff.before) ?? '–'} % → <b>${q(eff.now)} %</b> (${eff.now[1]}/${eff.now[0]})`}</span></div>`; }
+  h += `<span class="small mut">Referenzwerte sind Richtwerte von Pally, keine offiziellen Standards.</span>`;
+  openSheet(h, (sh) => sh.onclick = (e) => { const b = e.target.closest('[data-costep]'); if (b) { closeSheet(); coStart(b.dataset.costep); } });
+}
+function coDisc(pid) { const tr = (store.training || {})[pid] || {}, days = new Set(), lim = Date.now() - 30 * 864e5;
+  for (const d of Object.values(tr)) for (const l of d.log || []) if (l.at >= lim) days.add(stKey(new Date(l.at)));
+  for (const [k] of Object.entries((store.career[pid] || {}).days || {})) if (k >= stKey(new Date(lim))) days.add(k);
+  return `${days.size} aktive Tage in den letzten 30 Tagen`; }
+function coStart(k) { store.settings.trMode = KOPF.has(k) || k === 'rest' ? 'kopf' : 'board'; if (k === 'reflex') store.settings.rxMode = 1; if (k === 'tgt') store.settings.tgtTarget = 'T20'; persist(); openTraining(); setTimeout(() => { const el = document.querySelector(`[data-tr="${k}"]`); if (el) el.click(); }, 60); }
+{ const _trFinCo = trFinish;
+  trFinish = function (summary, best, better) { const k = tr && tr.k, p = trPid; const r = _trFinCo(summary, best, better);
+    try { const st = store.coach && store.coach[p]; if (st && st.date === stKey(new Date()) && st.steps.includes(k) && !st.done.includes(k)) { st.done.push(k); persist(); } } catch (e) { }
+    return r; }; }
+{ const _rhCo = renderHome;
+  renderHome = function () { _rhCo(); const db = $('dailyBox'); if (!db) return; let cb = $('coachBox'); if (!cb) { cb = document.createElement('div'); cb.id = 'coachBox'; db.before(cb); } cb.innerHTML = coHomeHtml(); }; }
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-coach]')) return coSheet();
+  if (e.target.closest('[data-cogo]')) { const pid = typeof meId === 'function' ? meId() : chPid(); const st = store.coach && store.coach[pid]; const nx = st && st.steps.find(k => !coDone(st, k)); if (nx) coStart(nx); else coSheet(); }
+});
+(() => { const st = document.createElement('style'); st.textContent = `#coachBox{margin-bottom:12px}.coach{display:flex;flex-direction:column;gap:10px;padding:12px}
+.cohd{display:flex;gap:10px;align-items:center;cursor:pointer}.colv{width:42px;height:42px;border-radius:12px;background:#4F8F7A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1;flex:none}.colv small{font-size:7px;letter-spacing:.05em}
+.cobs{border-left:3px solid #C8402F;padding:2px 0 2px 9px;font-size:13px;line-height:1.35}.cobs.y{border-color:#E3A83C}
+.cogo{display:flex;align-items:center;gap:8px;background:#2B2522;color:#FFF8EC;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;width:100%;text-align:left}.cogo i{font-style:normal;margin-left:auto;background:#E3A83C;color:#2B2522;border-radius:999px;padding:5px 12px;flex:none}
+.coax{display:grid;grid-template-columns:74px 1fr 22px;align-items:center;gap:8px;font-size:13px;font-weight:700}.cosc{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}.cosc i{height:10px;border-radius:3px;background:var(--soft)}.cosc i.f{background:#3E7F99}.cosc i.w{background:#C8402F}
+.costep{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:9px;width:100%;color:var(--ink)}.costep.done{opacity:.55}.cot{width:48px;text-align:center;font-weight:800;font-size:11.5px;color:var(--mut);flex:none}`; document.head.appendChild(st); })();
+Object.assign(window, { coAnalyseT: (p) => coAnalyse(p), coSheetT: () => coSheet() });
 
 }
 </script>
