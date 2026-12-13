@@ -6712,7 +6712,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 130, APP_DATE = '13.12.2026';
+const APP_VERSION = 131, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -6844,7 +6844,7 @@ function addH2H(a, b, winner, la, lb, sa, sb, at) {
   e.l[a] = (e.l[a] || 0) + (la || 0); e.l[b] = (e.l[b] || 0) + (lb || 0);
   if (sa) { e.p[a] = (e.p[a] || 0) + (sa.points || 0); e.d[a] = (e.d[a] || 0) + (sa.darts || 0); }
   if (sb) { e.p[b] = (e.p[b] || 0) + (sb.points || 0); e.d[b] = (e.d[b] || 0) + (sb.darts || 0); }
-  e.last = e.last.concat([winner || '']).slice(-5); e.at = at || Date.now();
+  e.last = e.last.concat([winner || '']).slice(-20); e.at = at || Date.now();
 }
 function yearRec(pid, at) {
   const y = new Date(at || Date.now()).getFullYear(); store.year = store.year || {};
@@ -6911,7 +6911,7 @@ function h2hHtml(pid) {
     const am = e.d[pid] ? fmt1(e.p[pid] / e.d[pid] * 3) : '–', ao = e.d[o] ? fmt1(e.p[o] / e.d[o] * 3) : '–';
     return `<div class="h2h"><div class="row" style="gap:8px">${av(op, 26)}<b style="flex:1">gegen ${esc(op.name)}</b><b style="font-size:18px">${wm} : ${wo}</b></div>
       <div class="h2hbar"><i style="width:${wm / tot * 100}%;background:${me.color}"></i><i style="width:${wo / tot * 100}%;background:${op.color}"></i></div>
-      <div class="row small mut" style="justify-content:space-between;gap:8px"><span>Legs ${e.l[pid] || 0}:${e.l[o] || 0} · Ø ${am} / ${ao}</span><span class="wl">${e.last.map(w => `<b style="background:${w === pid ? '#2F7D4F' : w ? '#C8402F' : '#9A8F86'}">${w === pid ? 'S' : w ? 'N' : '–'}</b>`).join('')}</span></div></div>`;
+      <div class="row small mut" style="justify-content:space-between;gap:8px"><span>Legs ${e.l[pid] || 0}:${e.l[o] || 0} · Ø ${am} / ${ao}</span><span class="wl">${e.last.slice(-5).map(w => `<b style="background:${w === pid ? '#2F7D4F' : w ? '#C8402F' : '#9A8F86'}">${w === pid ? 'S' : w ? 'N' : '–'}</b>`).join('')}</span></div></div>`;
   }).join('')}<span class="small mut" style="padding-top:6px">S = Sieg, N = Niederlage, die letzten 5 Duelle.</span></div>`;
 }
 // ---- year review ----
@@ -9177,6 +9177,156 @@ function coWhy(pid, axis, an) {
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-coax]'); if (!b) return; const w = b.nextElementSibling; if (w && w.classList.contains('cowhy')) { w.hidden = !w.hidden; b.classList.toggle('open', !w.hidden); } });
 (() => { const st = document.createElement('style'); st.textContent = `.coaxb{width:100%;text-align:left;color:var(--ink);background:none;padding:2px 0;cursor:pointer}.stax .coaxb{display:grid;grid-template-columns:74px 1fr 22px;align-items:center;gap:8px;font-size:13px;font-weight:700}.stax .coaxb span{color:var(--mut)}.stax .coaxb b{text-align:right}.coaxb.open span:first-child{color:#2F5E8C!important}
 .stax .cowhy{display:block;font-weight:400;font-size:13px;color:var(--ink)}.cowhy{background:color-mix(in srgb,#2F5E8C 9%,var(--card));border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin:2px 0 4px}.cowhy .cowk{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#2F5E8C;margin-bottom:3px}.cowhy .mut{color:var(--mut)}`; document.head.appendChild(st); })();
+
+// ===== v131: Etappe 4 – Wettkampf (Pokale, Duelle, Serien, Best of 5), Erfolge-Reiter, Rekorde, Einstellungen gegliedert =====
+// tournament trophies: remember every finished in-app tournament
+{ const _taT = tourAdvance; tourAdvance = function (t) { _taT(t); if (t && t.over && !t.rec) { t.rec = 1; const f = t.rounds[t.rounds.length - 1][0]; store.trophies = (store.trophies || []).concat([{ at: Date.now(), n: t.ids.length, champ: f.w, second: f.a === f.w ? f.b : f.a, start: t.cfg && t.cfg.start }]).slice(-200); persist(); } }; }
+const trSize = (n) => n >= 7 ? 2 : n >= 5 ? 1 : 0, TR_SZ = [['Klein', '3–4 Spieler', '#B87333'], ['Mittel', '5–6 Spieler', '#9AA3AD'], ['Groß', '7–8 Spieler', '#D4A017']];
+// leg / match streaks and best-of-5 series
+function serSame(ids) { const s = store.series; return s && ids.length === 2 && s.ids.every(x => ids.includes(x)); }
+function serCount(m) {
+  if (!m || m._serRes !== undefined) return m && m._serRes;
+  m._serRes = null; if (m.members || m.players.length !== 2 || !m.winner) return null;
+  const s = store.series; if (!s) return null;
+  if (!serSame(m.players)) { store.series = null; persist(); return null; }
+  s.w[m.winner] = (s.w[m.winner] || 0) + 1; s.games = (s.games || 0) + 1;
+  const res = { ids: s.ids.slice(), w: Object.assign({}, s.w), need: s.need, done: s.w[m.winner] >= s.need, winner: m.winner };
+  if (res.done) { store.seriesLog = (store.seriesLog || []).concat([{ at: Date.now(), ids: res.ids, w: res.w, winner: m.winner, bo: s.need * 2 - 1 }]).slice(-100); store.series = null; }
+  persist(); m._serRes = res; return res;
+}
+{ const _fmS = finishMatch; finishMatch = function (abandon) { const m = match, fresh = m && !m._saved; const r = _fmS(abandon);
+    if (fresh && !abandon && m.winner && !m.members) { serCount(m); store.streak = store.streak || {};
+      const st = (id) => store.streak[id] = store.streak[id] || { leg: 0, legBest: 0, match: 0, matchBest: 0 };
+      for (const l of (m.legLog || [])) for (const id of m.players) { const x = st(id); if (id === l.winner) { x.leg++; x.legBest = Math.max(x.legBest, x.leg); } else x.leg = 0; }
+      for (const id of m.players) { const x = st(id); if (id === m.winner) { x.match++; x.matchBest = Math.max(x.matchBest, x.match); } else x.match = 0; }
+      persist(); }
+    return r; }; }
+{ const _sle = showLegEnd; showLegEnd = function (ev) { _sle(ev);
+    const m = match; if (!m || ev.type !== 'match' || m.members || m.players.length !== 2 || !m.winner) return;
+    const sh = $('sheet'), rb = sh && sh.querySelector('[data-act="rematch"]'); if (!rb) return;
+    const res = serCount(m), a = m.players[0], b = m.players[1];
+    if (res) {
+      const line = `<div class="serbox ${res.done ? 'done' : ''}"><span class="small" style="font-weight:800;letter-spacing:.05em">${res.done ? 'SERIE ENTSCHIEDEN' : 'SERIE · BEST OF ' + (res.need * 2 - 1)}</span><b>${esc(P(a).name)} ${res.w[a] || 0} : ${res.w[b] || 0} ${esc(P(b).name)}</b>${res.done ? `<span class="small">${esc(P(res.winner).name)} gewinnt die Serie!</span>` : ''}</div>`;
+      rb.insertAdjacentHTML('beforebegin', line); if (!res.done) rb.textContent = 'Nächstes Spiel der Serie';
+      if (res.done && store.settings.celebrate) try { rainConfetti([P(res.winner).color, '#E3A83C', '#FFFFFF'], 40); } catch (e) { }
+    } else {
+      rb.insertAdjacentHTML('afterend', `<button class="ghost-btn" data-serstart style="background:var(--soft)">Revanche als Serie · Best of 5</button>`);
+      sh.querySelector('[data-serstart]').addEventListener('click', (e) => { e.stopPropagation(); store.series = { ids: [a, b], need: 3, w: { [m.winner]: 1 }, games: 1, at: Date.now() }; m._serRes = { ids: [a, b], w: { [m.winner]: 1 }, need: 3, done: false, winner: m.winner }; persist(); rb.click(); });
+    }
+  }; }
+// ---- Erfolge page with tabs ----
+const ER_TABS = [['wk', 'Wettkampf'], ['aw', 'Awards'], ['bd', 'Abzeichen'], ['rk', 'Rekorde']];
+let erFilter = 'all';
+function erWkHtml(pid) {
+  const tro = (store.trophies || []).filter(t => t.champ === pid), cnt = [0, 0, 0]; tro.forEach(t => cnt[trSize(t.n)]++);
+  const cup = (i, sz) => `<div class="ercup"><svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${TR_SZ[i][2]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><b>${cnt[i]}</b><span>${TR_SZ[i][0]}<br>${TR_SZ[i][1]}</span></div>`;
+  let h = `<div class="card scard"><div class="sth"><b>Pokale</b><span class="small mut">Turniere in Pally</span></div><div class="ercups">${cup(2, 34)}${cup(1, 30)}${cup(0, 26)}</div>${tro.length ? '' : '<span class="small mut">Gewinne ein Turnier, das du in Pally spielst. Die Größe des Pokals richtet sich nach der Spielerzahl.</span>'}</div>`;
+  const duels = Object.entries(store.h2h || {}).filter(([k]) => k.split('|').includes(pid)).map(([k, e]) => ({ o: k.split('|').find(x => x !== pid), e })).filter(x => store.roster.some(p => p.id === x.o)).sort((a, b) => (b.e.at || 0) - (a.e.at || 0));
+  h += `<div class="card scard"><b>Duelle</b>${duels.length ? duels.slice(0, 8).map(({ o, e }) => { const wm = e.w[pid] || 0, wo = e.w[o] || 0, L = e.last || []; let n = 0, who = L[L.length - 1]; for (let i = L.length - 1; i >= 0 && L[i] === who && who; i--) n++;
+      const pill = who && n >= 2 ? `<span class="erpill ${who === pid ? 'g' : 'r'}">${n} ${who === pid ? 'Siege' : 'Niederlagen'} in Folge</span>` : '';
+      return `<div class="errow">${av(P(o), 28)}<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>gegen ${esc(P(o).name)}</b><span class="small mut">Matches ${wm}:${wo} · Legs ${e.l[pid] || 0}:${e.l[o] || 0}</span></span>${pill}</div>`; }).join('') : '<span class="small mut">Spiel X01 oder Cricket zu zweit – hier erscheint deine Bilanz gegen jeden Gegner.</span>'}</div>`;
+  const sl = (store.seriesLog || []).filter(x => x.ids.includes(pid)).slice().reverse(), act = store.series && store.series.ids.includes(pid) ? store.series : null;
+  h += `<div class="card scard"><div class="sth"><b>Serien · Best of 5</b><span class="small mut">${sl.filter(x => x.winner === pid).length} gewonnen</span></div>
+    ${act ? (() => { const o = act.ids.find(x => x !== pid); return `<div class="errow"><span class="erico">⚔</span><span style="flex:1;display:flex;flex-direction:column"><b>Läuft gegen ${esc(P(o).name)}</b><span class="small mut">Stand ${act.w[pid] || 0}:${act.w[o] || 0} · Revanche spielen, um weiterzumachen</span></span></div>`; })() : ''}
+    ${sl.slice(0, 6).map(x => { const o = x.ids.find(y => y !== pid); return `<div class="errow"><span class="erico ${x.winner === pid ? 'g' : 'r'}">${x.winner === pid ? '✓' : '✗'}</span><span style="flex:1;display:flex;flex-direction:column"><b>gegen ${esc(P(o).name)}</b><span class="small mut">${x.winner === pid ? 'gewonnen' : 'verloren'} ${x.w[pid] || 0}:${x.w[o] || 0} · ${new Date(x.at).toLocaleDateString('de-DE')}</span></span></div>`; }).join('')}
+    ${!act && !sl.length ? '<span class="small mut">Nach einem Spiel zu zweit: „Revanche als Serie · Best of 5“ antippen. Wer zuerst 3 Spiele gewinnt, holt die Serie.</span>' : ''}</div>`;
+  const s = (store.streak || {})[pid] || {};
+  h += `<div class="card scard"><b>Siegesserien</b><div class="stk" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${s.legBest || 0}</b><span>Legs in Folge gewonnen (Rekord)</span></div><div><b>${s.matchBest || 0}</b><span>Matches in Folge gewonnen (Rekord)</span></div><div><b>${s.leg || 0}</b><span>Legs-Serie aktuell</span></div><div><b>${s.match || 0}</b><span>Match-Serie aktuell</span></div></div></div>`;
+  const hon = (store.trophies || []).filter(t => t.champ === pid || t.second === pid).slice().reverse();
+  h += `<div class="card scard"><b>Ehrentafel</b>${hon.length ? hon.slice(0, 12).map(t => { const i = trSize(t.n), won = t.champ === pid; return `<div class="errow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${won ? TR_SZ[i][2] : '#B3AAA3'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg><span style="flex:1"><b>${won ? 'Turniersieg' : 'Finale erreicht'}</b> <span class="small mut">· ${t.n} Spieler${t.start ? ' · ' + t.start : ''}</span></span><span class="small mut">${new Date(t.at).toLocaleDateString('de-DE')}</span></div>`; }).join('') : '<span class="small mut">Turniersiege und Finals erscheinen hier mit Datum.</span>'}</div>`;
+  return h;
+}
+function erRkHtml(pid) {
+  const c = store.career[pid] || blankStats(), al = (c.avgLog || []).slice().sort((a, b) => b.avg - a.avg)[0], s = (store.streak || {})[pid] || {}, crc = (store.crCareer || {})[pid];
+  const cell = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+  let h = `<div class="card scard"><b>Rekorde</b><div class="stk">${cell(c.highCO || '–', 'High Finish')}${cell(c.bestLeg || '–', 'Bestes 501-Leg (Darts)')}${cell(al ? stFmt(al.avg) : '–', 'Bester Match-Ø')}${cell(c.t180 || 0, '180er gesamt')}${cell(s.legBest || 0, 'Legs in Folge')}${cell(crc && crc.rounds ? stFmt(crc.marks / crc.rounds, 2) : '–', 'Cricket-MPR')}</div></div>`;
+  const trp = (store.training || {})[pid];
+  const rows = trp ? TRAININGS.filter(t => trp[t.k]).map(t => `<div class="errow"><b style="flex:1">${t.name}</b><span class="small">${bestText(t.k, trp[t.k]).replace('Bestwert ', '')}</span></div>`).join('') : '';
+  h += `<div class="card scard"><b>Training · Bestwerte</b>${rows || '<span class="small mut">Noch keine Trainings gespielt.</span>'}</div>`;
+  return h;
+}
+function erFilterApply(body, pid, tab) {
+  if (tab === 'aw') { const s = chState(pid), st = chAwardStages(s);
+    body.querySelectorAll('.awgrid .aw').forEach((el, i) => { const a = CH_AWARDS[i]; if (!a) return; const k = st[a.k], v = a.val(s), nx = a.st[k], ok = k > 0, near = nx !== undefined && v > 0 && (a.low ? nx / Math.max(1, v) : v / nx) >= .6;
+      el.hidden = erFilter === 'got' ? !ok : erFilter === 'near' ? !near : false; }); }
+  if (tab === 'bd') { const bl = Object.fromEntries(badgeList(pid).map(b => [b.id, b]));
+    body.querySelectorAll('.bcat').forEach(cat => { let any = false; cat.querySelectorAll('[data-bdg]').forEach(el => { const b = bl[el.dataset.bdg]; if (!b) return; const near = !b.ok && b.goal && b.cur / b.goal >= .6; const show = erFilter === 'got' ? b.ok : erFilter === 'near' ? near : true; el.hidden = !show; if (show) any = true; }); cat.hidden = !any; });
+    const card = body.querySelector('[data-bpid]');
+    if (card && erFilter !== 'all') { [...card.querySelectorAll('.vit, .nxt')].forEach(x => x.hidden = true); [...card.querySelectorAll(':scope > .small.mut')].forEach(x => { if (/ZULETZT|ALS NÄCHSTES/.test(x.textContent)) x.hidden = true; }); } }
+}
+renderErfolge = function () {
+  const ps = store.roster.filter(p => !p.bot), body = $('erfolgeBody');
+  if (!ps.length) { body.innerHTML = '<div class="card empty">Lege zuerst einen Spieler an.</div>'; return; }
+  if (!erPid || !ps.some(p => p.id === erPid)) erPid = (typeof meId === 'function' ? meId() : null) || ps[0].id;
+  const p = P(erPid), tab = ER_TABS.some(([k]) => k === store.settings.erTab) ? store.settings.erTab : 'wk';
+  const flt = tab === 'aw' || tab === 'bd' ? `<div class="erflt">${[['all', 'Alle'], ['got', 'Erreicht'], ['near', 'Fast geschafft']].map(([k, l]) => `<button data-erf="${k}" aria-pressed="${erFilter === k}">${l}</button>`).join('')}</div>` : '';
+  const content = tab === 'wk' ? erWkHtml(p.id) : tab === 'aw' ? chAwardsHtml(p.id) : tab === 'bd' ? `<div class="card scard" data-bpid="${p.id}">${badgeCardHtml(p.id)}</div>` : erRkHtml(p.id);
+  body.innerHTML = `${whoHtml(erPid, 'WESSEN ERFOLGE?', 'ep')}<div class="seg sttabs">${ER_TABS.map(([k, l]) => `<button data-ert="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>${flt}${content}`;
+  body.querySelectorAll('.awgrid .aw').forEach((el, i) => { el.dataset.awi = i; el.dataset.awp = p.id; el.setAttribute('role', 'button'); el.tabIndex = 0; el.style.cursor = 'pointer'; });
+  erFilterApply(body, p.id, tab);
+  if ((tab === 'aw' || tab === 'bd') && erFilter !== 'all') { const vis = [...body.querySelectorAll(tab === 'aw' ? '.awgrid .aw' : '.bcat [data-bdg]')].some(x => !x.hidden); if (!vis) body.insertAdjacentHTML('beforeend', `<div class="card scard"><span class="small mut">${erFilter === 'got' ? 'Hier ist noch nichts erreicht – spiel weiter, das kommt!' : 'Gerade ist nichts kurz vor dem Ziel. Ab 60 % Fortschritt erscheint es hier.'}</span></div>`); }
+};
+$('erfolgeBody').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-ert]'); if (t) { store.settings.erTab = t.dataset.ert; erFilter = 'all'; persist(); renderErfolge(); window.scrollTo(0, 0); return; }
+  const f = e.target.closest('[data-erf]'); if (f) { erFilter = f.dataset.erf; renderErfolge(); }
+});
+// statistics: training bests now live under Erfolge › Rekorde
+{ const _rsR = renderStats; renderStats = function () { _rsR(); const h2 = [...document.querySelectorAll('#statsBody h2')].find(x => x.textContent.trim() === 'TRAINING · BESTWERTE'); if (h2) { const nx = h2.nextElementSibling; h2.remove(); if (nx && nx.classList.contains('hist')) nx.remove(); } }; }
+// ---- settings in groups: short settings unfold, management areas open a page ----
+const SET_GROUPS = [['look', 'Darstellung', '#854F0B', '#FAEEDA', 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.5-9-7.5z'],
+  ['input', 'Spiel und Eingabe', '#854F0B', '#FAEEDA', 'M5 12h14M12 5v14M7 7l10 10'],
+  ['sound', 'Sound, Ansage und Feiern', '#854F0B', '#FAEEDA', 'M4 10v4h4l5 4V6L8 10H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11'],
+  ['data', 'Sicherung und Import', '#2F7D4F', '#E3F1E8', 'M12 16V4M7 9l5-5 5 5M5 20h14'],
+  ['about', 'Über Pally', '#5E5E5E', '#EFEFEF', 'M12 8h.01M11 12h1v5h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z']];
+let setOpen = {};
+function setClassify(el) { const t = (el.innerText || el.textContent || '').trim();
+  if (/^(Darstellung|Kachel-Design)/.test(t)) return 'look';
+  if (/^(Eingabe der Darts|SPRACHEINGABE|LIEBLINGS-DOPPEL)/.test(t)) return 'input';
+  if (/^(MEIN PROFIL)/.test(t)) return 'profile';
+  if (/^(SICHERN|APP WEITEREMPFEHLEN)/.test(t)) return 'data';
+  return 'sound'; }
+{ const _rhG = renderHome; renderHome = function () { _rhG(); try { setGroups(); } catch (e) { console.error(e); } }; }
+function setGroups() {
+  const sec = $('settings'); if (!sec) return;
+  const srcT = $('toggles'), srcP = $('prefBox'), srcX = $('xSettings'), about = sec.querySelector('.card.about'), mng = sec.querySelector(':scope > .mngbtn');
+  let root = $('setRoot');
+  if (!root) { root = document.createElement('div'); root.id = 'setRoot'; root.className = 'setroot'; sec.querySelector('h1').after(root);
+    root.innerHTML = `<div id="setProfile"></div><h2>SPIELER</h2><div class="card setcard"><button class="setrow" data-setmng><span class="setic" style="background:#E6F1FB;color:#185FA5"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.6 3.5 5.4"/></svg></span><span class="setl">Spieler verwalten<small>Spieler, Bots, Farben und Walk-ons</small></span><span class="setch">›</span></button></div>
+      <h2>APP</h2><div class="card setcard" id="setApp"></div><h2>DATEN</h2><div class="card setcard" id="setData"></div>`;
+    const mk = (g) => `<button class="setrow" data-setg="${g[0]}" aria-expanded="false"><span class="setic" style="background:${g[3]};color:${g[2]}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${g[4]}"/></svg></span><span class="setl">${g[1]}</span><span class="setch">›</span></button><div class="setbody" data-setb="${g[0]}" hidden></div>`;
+    $('setApp').innerHTML = SET_GROUPS.slice(0, 3).map(mk).join('') + `<div class="setrow setstatic"><span class="setic" style="background:#FAEEDA;color:#854F0B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c-1 4-3 7-6 8M13 21l4-10 4 10M14.5 17h5"/></svg></span><span class="setl">Sprache<small>Weitere Sprachen folgen</small></span><span class="small mut">Deutsch</span></div>`;
+    $('setData').innerHTML = SET_GROUPS.slice(3).map(mk).join('');
+  }
+  const body = (g) => root.querySelector(`[data-setb="${g}"]`);
+  const prof = $('setProfile'), fresh = { T: srcT.children.length > 0, P: srcP.children.length > 0, X: srcX.children.length > 0 };
+  const srcOf = { T: srcT, P: srcP, X: srcX };
+  for (const el of root.querySelectorAll('[data-src]')) if (fresh[el.dataset.src] && (!el.id || srcOf[el.dataset.src].querySelector('#' + CSS.escape(el.id)))) el.remove();
+  const place = (el, g, src) => { el.dataset.src = src; if (g === 'profile') prof.append(el); else body(g).append(el); };
+  let last = 'sound';
+  for (const el of [...srcT.children]) { const g = el.matches('span.small.mut') ? last : setClassify(el); last = g; place(el, g, 'T'); }
+  for (const el of [...srcP.children]) place(el, 'input', 'P');
+  for (const el of [...srcX.children]) place(el, setClassify(el), 'X');
+  if (about && about.parentElement !== body('about')) { about.classList.remove('card'); body('about').append(about); }
+  for (const x of [srcT, srcP, mng]) if (x) x.hidden = true;
+  for (const g of SET_GROUPS) { const b = body(g[0]), r = root.querySelector(`[data-setg="${g[0]}"]`); b.hidden = !setOpen[g[0]]; r.setAttribute('aria-expanded', !!setOpen[g[0]]); r.classList.toggle('open', !!setOpen[g[0]]); }
+}
+$('settings').addEventListener('click', (e) => {
+  const r = e.target.closest('[data-setg]'); if (r) { const g = r.dataset.setg; setOpen[g] = !setOpen[g]; const b = document.querySelector(`[data-setb="${g}"]`); b.hidden = !setOpen[g]; r.setAttribute('aria-expanded', setOpen[g]); r.classList.toggle('open', setOpen[g]); return; }
+  if (e.target.closest('[data-setmng]')) { const m = $('settings').querySelector(':scope > .mngbtn'); if (m) m.click(); }
+});
+(() => { const st = document.createElement('style'); st.textContent = `.ercups{display:flex;justify-content:space-around;align-items:flex-end;padding:4px 0}.ercup{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);font-weight:700;text-align:center;line-height:1.25}.ercup b{font-size:20px;color:var(--ink)}
+.errow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.scard > b + .errow,.scard > .sth + .errow{border-top:0}
+.erpill{flex:none;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}.erpill.g{background:#E3F1E8;color:#2F7D4F}.erpill.r{background:#F6E3DF;color:#C8402F}
+.erico{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:#FAEEDA;color:#854F0B;font-weight:800}.erico.g{background:#E3F1E8;color:#2F7D4F}.erico.r{background:#F6E3DF;color:#C8402F}
+.erflt{display:flex;gap:6px}.erflt button{border-radius:999px;background:var(--soft);min-height:32px;padding:0 14px;font-size:12.5px;font-weight:700;color:var(--ink)}.erflt button[aria-pressed=true]{background:#2B2522;color:#FFF8EC}
+#erfolgeBody{gap:12px}
+.serbox{display:flex;flex-direction:column;align-items:center;gap:2px;background:#FAEEDA;color:#633806;border-radius:14px;padding:10px;text-align:center}.serbox b{font-size:18px;color:var(--ink)}.serbox.done{background:#E3F1E8;color:#2F7D4F}
+.setroot{display:flex;flex-direction:column;gap:8px}.setroot > h2{margin:8px 0 0}.setcard{padding:2px 14px}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 0;text-align:left;color:var(--ink);border-top:1px solid var(--line);background:none}.setcard > .setrow:first-child{border-top:0}
+.setic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}.setl{flex:1;display:flex;flex-direction:column;font-weight:700;font-size:15px}.setl small{font-size:12px;font-weight:500;color:var(--mut)}
+.setch{color:var(--mut);font-size:20px;transition:transform .2s}.setrow.open .setch{transform:rotate(90deg)}.setstatic{cursor:default}
+.setbody{padding:0 0 12px;display:flex;flex-direction:column;gap:10px}.setbody .about p{font-size:13px;color:var(--mut);margin:4px 0}.setbody > .card{box-shadow:none;background:var(--soft)}`; document.head.appendChild(st); })();
+Object.assign(window, { serT: { get: () => match, set: (m) => { match = m; }, sle: (ev) => showLegEnd(ev), fin: (a) => finishMatch(a) } });
 
 }
 </script>
