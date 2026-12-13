@@ -4562,7 +4562,7 @@ function renderHome() {
     + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Spielt eine kurze Version des Walk-on-Sounds, wenn ein Spieler dran ist. Den Walk-on wählt jeder im Spieler-Thema.</span>`
     + tg('callName', 'Namen beim Spielerwechsel ansagen')
     + `<span class="small mut" style="display:block;font-weight:500;margin:-4px 0 8px">Der Caller ruft den Spieler auf, der jetzt dran ist, bzw. „Lukas, you require 81“. Aus: nur „You require 81“.</span>`
-    + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Klangpaket</span><div class="seg">${Object.entries(PACKS).map(([k, p]) => `<button data-pack="${k}" aria-pressed="${(s.soundPack || 'electro') === k}">${p.name}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Antippen spielt die fünf Töne nacheinander: Single, Double, Triple, Bull, Bullseye. Sanft klingt wie eine Marimba, Holz wie ein kurzer Klick.</span></div>`
+    + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Klangpaket</span><div class="seg">${Object.entries(PACKS).map(([k, p]) => `<button data-pack="${k}" aria-pressed="${(s.soundPack || 'electro') === k}">${p.name}</button>`).join('')}</div><span class="small mut" style="font-weight:500">Sounds für Single, Double, Triple und Bull. Antippen spielt sie vor.</span></div>`
     + `<div class="tg" style="flex-direction:column;align-items:stretch;gap:8px;padding:10px 0"><span>Kachel-Design</span><div class="seg"><button data-tstyle="flat2" aria-pressed="${tStyle() === 'flat2'}">Standard</button><button data-tstyle="classic" aria-pressed="${tStyle() === 'classic'}">Verlauf</button><button data-tstyle="flat" aria-pressed="${tStyle() === 'flat'}">Bunt</button></div></div>`
     + tg('celebrate', 'Feiern bei 180, High Finish & Co.');
   $('startBtn').disabled = sel.length < 1;
@@ -6712,7 +6712,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 131, APP_DATE = '13.12.2026';
+const APP_VERSION = 132, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9215,7 +9215,7 @@ function serCount(m) {
     }
   }; }
 // ---- Erfolge page with tabs ----
-const ER_TABS = [['wk', 'Wettkampf'], ['aw', 'Awards'], ['bd', 'Abzeichen'], ['rk', 'Rekorde']];
+const ER_TABS = [['aw', 'Awards'], ['bd', 'Abzeichen'], ['wk', 'Wettkampf']];
 let erFilter = 'all';
 function erWkHtml(pid) {
   const tro = (store.trophies || []).filter(t => t.champ === pid), cnt = [0, 0, 0]; tro.forEach(t => cnt[trSize(t.n)]++);
@@ -9236,15 +9236,6 @@ function erWkHtml(pid) {
   h += `<div class="card scard"><b>Ehrentafel</b>${hon.length ? hon.slice(0, 12).map(t => { const i = trSize(t.n), won = t.champ === pid; return `<div class="errow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${won ? TR_SZ[i][2] : '#B3AAA3'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg><span style="flex:1"><b>${won ? 'Turniersieg' : 'Finale erreicht'}</b> <span class="small mut">· ${t.n} Spieler${t.start ? ' · ' + t.start : ''}</span></span><span class="small mut">${new Date(t.at).toLocaleDateString('de-DE')}</span></div>`; }).join('') : '<span class="small mut">Turniersiege und Finals erscheinen hier mit Datum.</span>'}</div>`;
   return h;
 }
-function erRkHtml(pid) {
-  const c = store.career[pid] || blankStats(), al = (c.avgLog || []).slice().sort((a, b) => b.avg - a.avg)[0], s = (store.streak || {})[pid] || {}, crc = (store.crCareer || {})[pid];
-  const cell = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
-  let h = `<div class="card scard"><b>Rekorde</b><div class="stk">${cell(c.highCO || '–', 'High Finish')}${cell(c.bestLeg || '–', 'Bestes 501-Leg (Darts)')}${cell(al ? stFmt(al.avg) : '–', 'Bester Match-Ø')}${cell(c.t180 || 0, '180er gesamt')}${cell(s.legBest || 0, 'Legs in Folge')}${cell(crc && crc.rounds ? stFmt(crc.marks / crc.rounds, 2) : '–', 'Cricket-MPR')}</div></div>`;
-  const trp = (store.training || {})[pid];
-  const rows = trp ? TRAININGS.filter(t => trp[t.k]).map(t => `<div class="errow"><b style="flex:1">${t.name}</b><span class="small">${bestText(t.k, trp[t.k]).replace('Bestwert ', '')}</span></div>`).join('') : '';
-  h += `<div class="card scard"><b>Training · Bestwerte</b>${rows || '<span class="small mut">Noch keine Trainings gespielt.</span>'}</div>`;
-  return h;
-}
 function erFilterApply(body, pid, tab) {
   if (tab === 'aw') { const s = chState(pid), st = chAwardStages(s);
     body.querySelectorAll('.awgrid .aw').forEach((el, i) => { const a = CH_AWARDS[i]; if (!a) return; const k = st[a.k], v = a.val(s), nx = a.st[k], ok = k > 0, near = nx !== undefined && v > 0 && (a.low ? nx / Math.max(1, v) : v / nx) >= .6;
@@ -9258,9 +9249,9 @@ renderErfolge = function () {
   const ps = store.roster.filter(p => !p.bot), body = $('erfolgeBody');
   if (!ps.length) { body.innerHTML = '<div class="card empty">Lege zuerst einen Spieler an.</div>'; return; }
   if (!erPid || !ps.some(p => p.id === erPid)) erPid = (typeof meId === 'function' ? meId() : null) || ps[0].id;
-  const p = P(erPid), tab = ER_TABS.some(([k]) => k === store.settings.erTab) ? store.settings.erTab : 'wk';
+  const p = P(erPid), tab = ER_TABS.some(([k]) => k === store.settings.erTab) ? store.settings.erTab : 'aw';
   const flt = tab === 'aw' || tab === 'bd' ? `<div class="erflt">${[['all', 'Alle'], ['got', 'Erreicht'], ['near', 'Fast geschafft']].map(([k, l]) => `<button data-erf="${k}" aria-pressed="${erFilter === k}">${l}</button>`).join('')}</div>` : '';
-  const content = tab === 'wk' ? erWkHtml(p.id) : tab === 'aw' ? chAwardsHtml(p.id) : tab === 'bd' ? `<div class="card scard" data-bpid="${p.id}">${badgeCardHtml(p.id)}</div>` : erRkHtml(p.id);
+  const content = tab === 'wk' ? erWkHtml(p.id) : tab === 'aw' ? chAwardsHtml(p.id) : `<div class="card scard" data-bpid="${p.id}">${badgeCardHtml(p.id)}</div>`;
   body.innerHTML = `${whoHtml(erPid, 'WESSEN ERFOLGE?', 'ep')}<div class="seg sttabs">${ER_TABS.map(([k, l]) => `<button data-ert="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>${flt}${content}`;
   body.querySelectorAll('.awgrid .aw').forEach((el, i) => { el.dataset.awi = i; el.dataset.awp = p.id; el.setAttribute('role', 'button'); el.tabIndex = 0; el.style.cursor = 'pointer'; });
   erFilterApply(body, p.id, tab);
@@ -9270,8 +9261,10 @@ $('erfolgeBody').addEventListener('click', (e) => {
   const t = e.target.closest('[data-ert]'); if (t) { store.settings.erTab = t.dataset.ert; erFilter = 'all'; persist(); renderErfolge(); window.scrollTo(0, 0); return; }
   const f = e.target.closest('[data-erf]'); if (f) { erFilter = f.dataset.erf; renderErfolge(); }
 });
-// statistics: training bests now live under Erfolge › Rekorde
-{ const _rsR = renderStats; renderStats = function () { _rsR(); const h2 = [...document.querySelectorAll('#statsBody h2')].find(x => x.textContent.trim() === 'TRAINING · BESTWERTE'); if (h2) { const nx = h2.nextElementSibling; h2.remove(); if (nx && nx.classList.contains('hist')) nx.remove(); } }; }
+// statistics: records (former Erfolge › Rekorde) join the "Gesamt & Rekorde" card
+{ const _rsR = renderStats; renderStats = function () { _rsR(); const sp = document.querySelector('#statsBody [data-sp][aria-pressed="true"]'), k = document.querySelector('#statsBody .kpis'); if (!sp || !k || k.dataset.rk) return; k.dataset.rk = 1;
+    const pid = sp.dataset.sp, c = store.career[pid] || blankStats(), al = (c.avgLog || []).slice().sort((a, b) => b.avg - a.avg)[0], st = (store.streak || {})[pid] || {};
+    k.insertAdjacentHTML('beforeend', `<div><b>${al ? stFmt(al.avg) : '–'}</b><span>bester Match-Ø</span></div><div><b>${st.legBest || 0}</b><span>Legs in Folge</span></div><div><b>${st.matchBest || 0}</b><span>Matches in Folge</span></div>`); }; }
 // ---- settings in groups: short settings unfold, management areas open a page ----
 const SET_GROUPS = [['look', 'Darstellung', '#854F0B', '#FAEEDA', 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.5-9-7.5z'],
   ['input', 'Spiel und Eingabe', '#854F0B', '#FAEEDA', 'M5 12h14M12 5v14M7 7l10 10'],
@@ -9285,7 +9278,7 @@ function setClassify(el) { const t = (el.innerText || el.textContent || '').trim
   if (/^(MEIN PROFIL)/.test(t)) return 'profile';
   if (/^(SICHERN|APP WEITEREMPFEHLEN)/.test(t)) return 'data';
   return 'sound'; }
-{ const _rhG = renderHome; renderHome = function () { _rhG(); try { setGroups(); } catch (e) { console.error(e); } }; }
+{ const _rhG = renderHome; renderHome = function () { const y = window.scrollY, onSet = !$('settings').hidden; _rhG(); try { setGroups(); } catch (e) { console.error(e); } const t = store.settings.theme || 'auto'; document.querySelectorAll('#thmRow [data-thm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.thm === t)); if (onSet) window.scrollTo(0, y); }; }
 function setGroups() {
   const sec = $('settings'); if (!sec) return;
   const srcT = $('toggles'), srcP = $('prefBox'), srcX = $('xSettings'), about = sec.querySelector('.card.about'), mng = sec.querySelector(':scope > .mngbtn');
@@ -9327,6 +9320,8 @@ $('settings').addEventListener('click', (e) => {
 .setch{color:var(--mut);font-size:20px;transition:transform .2s}.setrow.open .setch{transform:rotate(90deg)}.setstatic{cursor:default}
 .setbody{padding:0 0 12px;display:flex;flex-direction:column;gap:10px}.setbody .about p{font-size:13px;color:var(--mut);margin:4px 0}.setbody > .card{box-shadow:none;background:var(--soft)}`; document.head.appendChild(st); })();
 Object.assign(window, { serT: { get: () => match, set: (m) => { match = m; }, sle: (ev) => showLegEnd(ev), fin: (a) => finishMatch(a) } });
+
+(() => { const st = document.createElement('style'); st.textContent = `#botBox .chips{flex-wrap:nowrap;gap:5px}#botBox .chip{flex:1;min-width:0;justify-content:center;padding:0 4px;font-size:13px;min-height:38px;white-space:nowrap}`; document.head.appendChild(st); })();
 
 }
 </script>
