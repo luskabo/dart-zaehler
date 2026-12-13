@@ -6710,7 +6710,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 144, APP_DATE = '13.12.2026';
+const APP_VERSION = 145, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9580,7 +9580,7 @@ function aimUndo() { const op = aimStack.pop(); if (!op) return; const e = ((sto
     const quickBtns = tr.k === 'tgt' ? [...body.querySelectorAll('[data-dv]')].filter(x => x.dataset.dv !== 'u') : [...body.querySelectorAll('[data-h="1"],[data-h="0"]')]; if (!quickBtns.length) return;
     const host = (tr.k === 'tgt' ? quickBtns[0].closest('.pad') : quickBtns[0].parentElement); if (!host || body.querySelector('.apmode')) return;
     const prec = aimPrec(tr.k);
-    host.insertAdjacentHTML('beforebegin', `<div class="seg apmode"><button data-apm="0" aria-pressed="${!prec}">Schnell</button><button data-apm="1" aria-pressed="${prec}">Genau</button></div>`);
+    host.insertAdjacentHTML('beforebegin', `<div class="seg apmode"><button data-apm="0" aria-pressed="${!prec}">Schnell</button><button data-apm="1" aria-pressed="${prec}">Genau</button></div><span class="aphint">${prec ? 'Gleiches Training, nur genauer erfasst: Die Statistik zeigt dir dann, wohin deine Fehlwürfe gehen, und der Coach kann gezielte Tipps geben.' : 'Gleiches Training, schnelle Eingabe: zählt für deine Trefferquote. Mit „Genau“ siehst du zusätzlich, wohin deine Fehlwürfe gehen.'}</span>`);
     if (!prec) return;
     quickBtns.forEach(x => x.style.display = 'none'); if (tr.k === 'tgt') host.style.display = 'none'; else { const hb = body.querySelector('.hitbtn'); if (hb) hb.style.display = 'none'; } [...body.querySelectorAll('span,div')].forEach(x => { if (x.children.length === 0 && /^Wie viele der 3 Darts/.test(x.textContent.trim())) x.style.display = 'none'; }); const ub = body.querySelector('[data-h="u"]'); if (ub && ub.parentElement && ub.parentElement.style.gridTemplateColumns !== undefined) ub.parentElement.style.gridTemplateColumns = '1fr';
     const seq = tr.k === 'tgt' ? (tr.apSeq || []) : null;
@@ -9603,9 +9603,11 @@ document.addEventListener('click', (e) => { if (!tr || !AIM_TR.includes(tr.k)) r
   const u = e.target.closest('#trBody [data-dv="u"]'); if (u && tr.k === 'tgt') { if (tr.apSeq && tr.apSeq.length) { e.stopPropagation(); tr.apSeq.pop(); renderTrain(); return; } if (!u.disabled) aimUndo(); return; }
   const h = e.target.closest('#trBody [data-h="u"]'); if (h && !h.disabled) aimUndo(); }, true);
 { const _st = startTr; startTr = function (k) { aimStack = []; return _st.apply(this, arguments); }; }
-(() => { const st = document.createElement('style'); st.textContent = `.apmode{margin:0}.apmode button{min-height:34px;font-size:13px}.appad{display:flex;flex-direction:column;gap:8px}.apgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.apgrid.a2{grid-template-columns:repeat(2,minmax(0,1fr))}
+(() => { const st = document.createElement('style'); st.textContent = `.apmode{margin:0}.aphint{font-size:12px;line-height:1.35;color:var(--mut);text-align:center;margin:-2px 6px 0}.apmode button{min-height:34px;font-size:13px}.appad{display:flex;flex-direction:column;gap:8px}.apgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.apgrid.a2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .apb{min-height:52px;border-radius:12px;background:var(--soft);font-weight:800;font-size:17px;color:var(--ink)}.apb.aphit{background:#2F7D4F;color:#fff}.apb.apnb{background:color-mix(in srgb,#E3A83C 22%,var(--card))}.apb.apmiss{background:color-mix(in srgb,#C8402F 14%,var(--card))}.a3 .apb,.a2 .apb{font-size:14px;min-height:44px}
 .apseq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.apseq span{border:2px dashed var(--line);border-radius:10px;text-align:center;padding:6px 0;font-weight:800;font-size:14px;color:var(--mut)}.apseq span.aphit{border:0;background:#2F7D4F;color:#fff}.apseq span.apmiss{border:0;background:var(--soft);color:var(--ink)}`; document.head.appendChild(st); })();
+
+(() => { const st = document.createElement('style'); st.textContent = `.mtile.ttile:not([data-tr="a1"]) .ill svg{transform:scale(.82);transform-origin:93% 5%}`; document.head.appendChild(st); })();
 
 }
 </script>
