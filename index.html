@@ -6814,7 +6814,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 150, APP_DATE = '13.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 151, APP_DATE = '13.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9690,11 +9690,8 @@ document.addEventListener('click', (e) => { if (!tr || !AIM_TR.includes(tr.k)) r
 #trDaily .chlink{color:rgba(255,248,236,.7)}#trDaily .chck{box-shadow:0 0 0 2px #2B2522}`; document.head.appendChild(st); })();
 (() => { const st = document.createElement('style'); st.textContent = `#trDaily .chal2:not(.zz) .chhead{background:#FBF0D9;color:#5A3D0C}#trDaily .chal2:not(.zz) .chk{color:#8A6318;opacity:1}`; document.head.appendChild(st); })();
 
-// ===== v150: Pally Rally night blue & gold (body in coach blue), 'play again' tile night blue with pinstripes on the right =====
-(() => { const st = document.createElement('style'); st.textContent = `#trDaily,.quick{--rh:linear-gradient(to top,#E3A83C 0 4px,transparent 4px),linear-gradient(155deg,#1F3A63 0%,rgba(31,58,99,.9) 20%,rgba(31,58,99,0) 50%),repeating-linear-gradient(125deg,rgba(227,168,60,.14) 0 1.2px,transparent 1.2px 9px),#1F3A63;--rt:#FFFFFF;--rk:#E9C46A;--dl:rgba(255,255,255,.32);--dt:#DCE7F7;--gold:#E3A83C;--gt:#1F3A63;--cur:#FFFFFF;--curt:#1F3A63;--chip:rgba(255,255,255,.12);
---rb:linear-gradient(100deg,transparent 25%,#2C5596 88%),repeating-linear-gradient(125deg,rgba(255,255,255,.13) 0 1.4px,transparent 1.4px 10px),#3E6FB8;--bt:#FFFFFF;--bm:rgba(255,255,255,.78);--ring1:#3E6FB8;--det:rgba(255,255,255,.13);--go:#E3A83C;--got:#1F3A63;
---qb:linear-gradient(100deg,#1F3A63 0%,rgba(31,58,99,.92) 35%,rgba(31,58,99,0) 80%),repeating-linear-gradient(125deg,rgba(227,168,60,.18) 0 1.2px,transparent 1.2px 9px),#1F3A63}
-#trDaily .chal2:not(.zz) .chhead{background:var(--rh)!important;color:var(--rt)!important}
+// ===== v151: Pally Rally night blue & gold with fine pinstripes (body in coach blue); 'play again' tile with dartboard rays =====
+(() => { const st = document.createElement('style'); st.textContent = `#trDaily .chal2:not(.zz) .chhead{background:var(--rh)!important;color:var(--rt)!important}
 #trDaily .chal2:not(.zz) .chk{color:var(--rk)!important;opacity:1}
 #trDaily .chal2 .chtitle{color:var(--rt)}
 #trDaily .chchev{color:var(--rt)}
@@ -9718,6 +9715,11 @@ document.addEventListener('click', (e) => { if (!tr || !AIM_TR.includes(tr.k)) r
 #trDaily .chgo:not(.sec){background:var(--go)!important;color:var(--got)!important}
 .quick{background:var(--qb)!important;color:#fff!important}
 .quick .small{opacity:.82}
+#trDaily,.quick{--rh:linear-gradient(to top,#E3A83C 0 4px,transparent 4px),linear-gradient(155deg,#1F3A63 0,rgba(31,58,99,.92) 90px,rgba(31,58,99,0) 210px),repeating-linear-gradient(125deg,rgba(227,168,60,.08) 0 .7px,transparent .7px 8px),#1F3A63;--rt:#FFFFFF;--rk:#E9C46A;--dl:rgba(255,255,255,.32);--dt:#DCE7F7;--gold:#E3A83C;--gt:#1F3A63;--cur:#FFFFFF;--curt:#1F3A63;--chip:rgba(255,255,255,.12);
+--rb:linear-gradient(100deg,transparent 25%,#2C5596 88%),repeating-linear-gradient(125deg,rgba(255,255,255,.08) 0 .7px,transparent .7px 9px),#3E6FB8;--bt:#FFFFFF;--bm:rgba(255,255,255,.78);--ring1:#3E6FB8;--det:rgba(255,255,255,.13);--go:#E3A83C;--got:#1F3A63;
+--qb:linear-gradient(100deg,#1F3A63 0%,rgba(31,58,99,.92) 35%,rgba(31,58,99,0) 80%),repeating-linear-gradient(125deg,rgba(227,168,60,.18) 0 1.2px,transparent 1.2px 9px),#1F3A63}
+
+.quick{background:radial-gradient(circle at calc(100% - 62px) 65px,transparent 0 50px,rgba(31,58,99,.85) 230px),repeating-conic-gradient(from 9deg at calc(100% - 62px) 65px,rgba(255,255,255,.06) 0 18deg,transparent 18deg 36deg),#1F3A63!important}
 #trDaily .chbody .chcd{--card:#FFF8EC;--soft:#F1E9DC;--ink:#2B2522;--mut:#7A6E64}
 `; document.head.appendChild(st); })();
 
