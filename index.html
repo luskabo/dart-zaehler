@@ -4264,7 +4264,7 @@ async function initCloud() {
 
 // ---- sound, voice, vibration ----
 let actx = null, hushUntil = 0;
-function stopAllSounds(ms) { hushUntil = Date.now() + (ms === undefined ? 4000 : ms); try { speechSynthesis.cancel(); } catch (e) { } try { sayBuf.length = 0; clearTimeout(sayT); } catch (e) { } try { vq = Promise.resolve(); } catch (e) { } if (actx) { const c = actx; actx = null; try { c.close(); } catch (e) { } } }
+function stopAllSounds(ms) { hushUntil = Date.now() + (ms === undefined ? 1500 : ms); try { speechSynthesis.cancel(); } catch (e) { } try { sayBuf.length = 0; clearTimeout(sayT); } catch (e) { } try { vq = Promise.resolve(); } catch (e) { } if (actx) { const c = actx; actx = null; try { c.close(); } catch (e) { } } }
 function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (actx && actx.state === 'suspended') actx.resume().catch(() => { }); return actx; }
 let PREVIEW_UNTIL = 0;
 const previewOn = () => Date.now() < PREVIEW_UNTIL;
@@ -6710,11 +6710,11 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 147, APP_DATE = '13.12.2026';
+const APP_VERSION = 148, APP_DATE = '13.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
-  const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
+  const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
-  if (s.lastVer && s.lastVer !== APP_VERSION) setTimeout(() => toast(`App aktualisiert auf Version ${APP_VERSION}`, '#2F7D4F'), 600);
+  if (s.lastVer && s.lastVer !== APP_VERSION) setTimeout(() => toast(`App aktualisiert auf Version ${fmtVer(APP_VERSION)}`, '#2F7D4F'), 600);
   s.lastVer = APP_VERSION; persist();
 })();
 // ---- backup reminder ----
@@ -9268,52 +9268,8 @@ $('erfolgeBody').addEventListener('click', (e) => {
 { const _rsR = renderStats; renderStats = function () { _rsR(); const sp = document.querySelector('#statsBody [data-sp][aria-pressed="true"]'), k = document.querySelector('#statsBody .kpis'); if (!sp || !k || k.dataset.rk) return; k.dataset.rk = 1;
     const pid = sp.dataset.sp, c = store.career[pid] || blankStats(), al = (c.avgLog || []).slice().sort((a, b) => b.avg - a.avg)[0], st = (store.streak || {})[pid] || {};
     k.insertAdjacentHTML('beforeend', `<div><b>${al ? stFmt(al.avg) : '–'}</b><span>bester Match-Ø</span></div><div><b>${st.legBest || 0}</b><span>Legs in Folge</span></div><div><b>${st.matchBest || 0}</b><span>Matches in Folge</span></div>`); }; }
-// ---- settings in groups: short settings unfold, management areas open a page ----
-const SET_ILL = {
-  players: '<circle cx="16" cy="13" r="6" fill="#FFF8EC"/><path d="M4 34c1.5-8 6.5-12 12-12s10.5 4 12 12z" fill="#FFF8EC"/><circle cx="29" cy="16" r="4.5" fill="#E3A83C"/><path d="M22 34c1-6 4-9 7-9s6 3 7 9z" fill="#E3A83C"/>',
-  sound: '<path d="M7 16h6l8-7v22l-8-7H7z" fill="#FFF8EC"/><path d="M26 14a8 8 0 0 1 0 12M30 10a14 14 0 0 1 0 20" fill="none" stroke="#E3A83C" stroke-width="3" stroke-linecap="round"/>',
-  input: '<circle cx="18" cy="22" r="13" fill="#FFF8EC"/><circle cx="18" cy="22" r="8" fill="#2F7D4F"/><circle cx="18" cy="22" r="5" fill="#FFF8EC"/><circle cx="18" cy="22" r="2" fill="#C8402F"/><g transform="translate(19 21) rotate(-40)"><rect x="2" y="-1.2" width="13" height="2.4" rx="1.2" fill="#2B2522"/><path d="M14 0l5-4 2 0-1.5 4 1.5 4-2 0z" fill="#E3A83C"/></g>',
-  look: '<circle cx="20" cy="20" r="12" fill="#FFF8EC"/><path d="M20 8a12 12 0 0 1 0 24z" fill="#E3A83C"/>',
-  data: '<path d="M12 30a7 7 0 0 1-1-14 10 10 0 0 1 19-2 6.5 6.5 0 0 1 1 16z" fill="#FFF8EC"/><path d="M20 27v-9M16 21.5l4-4 4 4" stroke="#2F7D4F" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-  info: '<circle cx="20" cy="20" r="12" fill="#FFF8EC"/><ellipse cx="20" cy="20" rx="5" ry="12" fill="none" stroke="#E3A83C" stroke-width="2.2"/><path d="M8 20h24M10 14h20M10 26h20" stroke="#E3A83C" stroke-width="1.8"/>'
-};
-// [key, title, subtitle, colour, dark text?]
-const SET_GROUPS = [['sound', 'Sound und Feiern', 'Caller, Töne, Konfetti', '#8A4F7D'], ['input', 'Spiel und Eingabe', 'Wischen, Sprache, Lieblings-Doppel', '#C8402F'], ['look', 'Darstellung', 'Hell, Dunkel, Kachel-Design', '#2B2522'], ['data', 'Sicherung', 'Sichern, Einlesen, weiterempfehlen', '#2F7D4F'], ['about', 'Sprache und Info', 'Deutsch · über Pally', '#E3A83C', 1]];
-let setOpen = {};
-function setClassify(el) { const t = (el.innerText || el.textContent || '').trim();
-  if (/^(Darstellung|Kachel-Design)/.test(t)) return 'look';
-  if (/^(Eingabe der Darts|SPRACHEINGABE|LIEBLINGS-DOPPEL)/.test(t)) return 'input';
-  if (/^(MEIN PROFIL)/.test(t)) return 'profile';
-  if (/^(SICHERN|APP WEITEREMPFEHLEN)/.test(t)) return 'data';
-  return 'sound'; }
+// settings layout: re-apply after each render
 { const _rhG = renderHome; renderHome = function () { const y = window.scrollY, onSet = !$('settings').hidden; _rhG(); try { setLayout(); } catch (e) { console.error(e); } const t = store.settings.theme || 'auto'; document.querySelectorAll('#thmRow [data-thm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.thm === t)); if (onSet) window.scrollTo(0, y); }; }
-function setGroups() {
-  const sec = $('settings'); if (!sec) return;
-  const srcT = $('toggles'), srcP = $('prefBox'), srcX = $('xSettings'), about = sec.querySelector('.card.about'), mng = sec.querySelector(':scope > .mngbtn');
-  let root = $('setRoot');
-  if (!root) { root = document.createElement('div'); root.id = 'setRoot'; root.className = 'setroot'; sec.querySelector('h1').after(root);
-    const ill = (k) => `<span class="setill"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">${SET_ILL[k]}</svg></span>`;
-    const chev = '<svg class="setch" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-    root.innerHTML = `<div id="setProfile"></div><button class="setcard2" data-setmng style="--sc:#3E7F99">${ill('players')}<span class="setl">Spieler<small>verwalten, Bots, Walk-ons</small></span>${chev}</button>`
-      + SET_GROUPS.map(g => `<div class="setcard2w ${g[4] ? 'lt' : ''}" style="--sc:${g[3]}"><button class="setcard2" data-setg="${g[0]}" aria-expanded="false">${ill(g[0] === 'about' ? 'info' : g[0])}<span class="setl">${g[1]}<small>${g[2]}</small></span>${chev}</button><div class="setbody" data-setb="${g[0]}" hidden>${g[0] === 'about' ? '<div class="setlang"><b>Sprache</b><span class="small mut">Deutsch · weitere Sprachen folgen</span></div>' : ''}</div></div>`).join('');
-  }
-  const body = (g) => root.querySelector(`[data-setb="${g}"]`);
-  const prof = $('setProfile'), fresh = { T: srcT.children.length > 0, P: srcP.children.length > 0, X: srcX.children.length > 0 };
-  const srcOf = { T: srcT, P: srcP, X: srcX };
-  for (const el of root.querySelectorAll('[data-src]')) if (fresh[el.dataset.src] && (!el.id || srcOf[el.dataset.src].querySelector('#' + CSS.escape(el.id)))) el.remove();
-  const place = (el, g, src) => { el.dataset.src = src; if (g === 'profile') prof.append(el); else body(g).append(el); };
-  let last = 'sound';
-  for (const el of [...srcT.children]) { const g = el.matches('span.small.mut') ? last : setClassify(el); last = g; place(el, g, 'T'); }
-  for (const el of [...srcP.children]) place(el, 'input', 'P');
-  for (const el of [...srcX.children]) place(el, setClassify(el), 'X');
-  if (about && about.parentElement !== body('about')) { about.classList.remove('card'); body('about').append(about); }
-  for (const x of [srcT, srcP, mng]) if (x) x.hidden = true;
-  for (const g of SET_GROUPS) { const b = body(g[0]), r = root.querySelector(`[data-setg="${g[0]}"]`); b.hidden = !setOpen[g[0]]; r.setAttribute('aria-expanded', !!setOpen[g[0]]); r.classList.toggle('open', !!setOpen[g[0]]); }
-}
-$('settings').addEventListener('click', (e) => {
-  const r = e.target.closest('[data-setg]'); if (r) { const g = r.dataset.setg; setOpen[g] = !setOpen[g]; const b = document.querySelector(`[data-setb="${g}"]`); b.hidden = !setOpen[g]; r.setAttribute('aria-expanded', setOpen[g]); r.classList.toggle('open', setOpen[g]); return; }
-  if (e.target.closest('[data-setmng]')) { const m = $('settings').querySelector(':scope > .mngbtn'); if (m) m.click(); }
-});
 (() => { const st = document.createElement('style'); st.textContent = `.ercups{display:flex;justify-content:space-around;align-items:flex-end;padding:4px 0}.ercup{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);font-weight:700;text-align:center;line-height:1.25}.ercup b{font-size:20px;color:var(--ink)}
 .errow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.scard > b + .errow,.scard > .sth + .errow{border-top:0}
 .erpill{flex:none;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}.erpill.g{background:#E3F1E8;color:#2F7D4F}.erpill.r{background:#F6E3DF;color:#C8402F}
