@@ -451,6 +451,7 @@ body.botturn #board{pointer-events:none}body.botturn #actCard{position:relative}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pad button{min-height:54px;border-radius:14px;background:var(--soft);font-size:22px;font-weight:700}
 .padout{height:64px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800}
+.trwrow{display:flex;align-items:center;gap:8px;margin-top:6px}.trwrow .chip{min-height:44px;padding-left:6px;cursor:default}.trwrow .chip .pav{width:30px!important;height:30px!important;font-size:14px!important}.trsw{margin-left:auto;min-height:40px;padding:0 12px;border-radius:12px;background:var(--soft);font-weight:700;font-size:14px;color:var(--ink)}.trwho{position:relative}.trmenu{position:absolute;right:0;top:100%;margin-top:6px;z-index:20;min-width:210px;max-height:300px;overflow:auto;background:var(--card);border-radius:14px;box-shadow:0 8px 24px rgba(43,37,34,.18);padding:6px}.trmenu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 10px;border-radius:10px;font-weight:700;color:var(--ink);text-align:left}.trmenu button:active{background:var(--soft)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:40px;padding:0 14px;border-radius:12px;background:var(--soft);font-weight:800;display:inline-flex;align-items:center}
 .chip.hi{background:#FCEDE7;color:#C24E26}
@@ -5892,17 +5893,20 @@ function bestText(k, b) {
   if (k === 'bob') return `Bestwert ${Math.max(0, b.best)} Punkte`;
   return `Bestwert ${b.best} von 10 richtig`;
 }
+function trWhoHtml() { const me = P(trPid), others = store.roster.filter(p => !p.bot && p.id !== trPid);
+  return `<div class="trwho"><h2>WER TRAINIERT?</h2><div class="trwrow"><span class="chip on">${av(me, 20, 'margin-right:6px')}${esc(me.name)}</span>${others.length ? `<button class="trsw" data-trsw aria-expanded="false">Anderer Spieler ▾</button>` : ''}</div>${others.length ? `<div class="trmenu" hidden>${others.map(p => `<button data-pid="${p.id}">${av(p, 20, 'margin-right:8px')}${esc(p.name)}${p.id === meId() ? ' <span class="mut small">(ich)</span>' : ''}</button>`).join('')}</div>` : ''}</div>`; }
+document.addEventListener('click', (e) => { const m = document.querySelector('#trBody .trmenu'); if (m && !m.hidden && !e.target.closest('.trwho')) { m.hidden = true; const b = document.querySelector('[data-trsw]'); if (b) b.setAttribute('aria-expanded', 'false'); } });
 function openTraining() { tr = null; showView('train'); renderTrain(); }
 function renderTrain() {
   const body = $('trBody');
   $('tabs').hidden = !!tr;
   $('train').querySelector('.mbar').hidden = !tr;
   setTint(tr ? trPid : null);
-  if (!trPid || !store.roster.some(p => p.id === trPid)) trPid = store.selected[0] || (store.roster[0] || {}).id;
+  if (!trPid || !store.roster.some(p => p.id === trPid && !p.bot)) trPid = meId() || (store.roster.find(p => !p.bot) || {}).id;
   if (!tr) {
     $('trInfo').textContent = 'Training';
     body.innerHTML = `<h1>Training</h1>
-      <div><h2>WER TRAINIERT?</h2><div class="chips" style="margin-top:6px">${store.roster.map(p => `<button class="chip ${p.id === trPid ? 'on' : ''}" data-pid="${p.id}" aria-pressed="${p.id === trPid}">${av(p, 20, 'margin-right:6px')}${esc(p.name)}</button>`).join('')}</div></div>
+      ${trWhoHtml()}
       <div class="tgrid">${TRAININGS.map(t => { const bt = trPid && trData(trPid, t.k); return flatTiles() ? `<button class="mtile ttile ${tStyle() === 'flat2' ? 'f2' : ''}" data-tr="${t.k}" style="--c:${t.color}">
         <span class="ill">${trSet()[t.k]}</span>
         ${bt ? `<span class="trbest">${bestText(t.k, bt).replace('Bestwert ', 'Best ')}</span>` : ''}<span class="mtx"><b>${t.name}</b><span>${t.desc}</span></span><span class="tinfo" role="button" tabindex="0" data-info="tr-${t.k}" aria-label="Regeln ${t.name}">${INFO_I}</span></button>` : `<button class="card ttile" data-tr="${t.k}">
@@ -5969,6 +5973,7 @@ function trFinish(summary, best, better) {
 }
 $('trBody').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.trsw !== undefined) { const m = $('trBody').querySelector('.trmenu'); if (m) { m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); } return; }
   if (d.pid) { trPid = d.pid; renderTrain(); return; }
   if (d.tr) { startTr(d.tr); return; }
   if (!tr) return;
@@ -6164,7 +6169,7 @@ $('startBtn').onclick = () => { if (!store.selected.length) return; launch(store
 function showTab(t) {
   if (t === 'stats') { showView('stats'); renderStats(); }
   else if (t === 'erfolge') { showView('erfolge'); renderErfolge(); }
-  else if (t === 'train') { openTraining(); }
+  else if (t === 'train') { if (!tr) trPid = null; openTraining(); }
   else { renderHome(); showView(t); }
 }
 $('tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
@@ -6696,7 +6701,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 118, APP_DATE = '13.12.2026';
+const APP_VERSION = 119, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
