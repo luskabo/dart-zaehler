@@ -6651,7 +6651,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 99, APP_DATE = '13.12.2026';
+const APP_VERSION = 100, APP_DATE = '13.12.2026';
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${APP_VERSION} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7831,7 +7831,7 @@ TR_COL_OLD.reflex = '#7A4E9A';
 TR_ICON_OLD.reflex = '<svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="27" r="15"/><path d="M24 27 L24 18 M20 7 H28 M24 7 V12 M36 14 l2.5 -2.5"/></svg>';
 TR_ICON.reflex = fSvg(`${fLs(50, 46, 25)}<circle cx="50" cy="46" r="25" fill="${FK}"/><circle cx="50" cy="46" r="20" fill="${FW}"/><rect x="45" y="13" width="10" height="7" rx="2" fill="${FK}"/><path d="M50 46 L50 31" stroke="${FR}" stroke-width="3.4" stroke-linecap="round"/><path d="M50 46 L60 52" stroke="${FK}" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="46" r="3" fill="${FK}"/>`);
 TR_ICON2.reflex = g2Svg(`<circle cx="50" cy="54" r="30" fill="${G2W}"/><circle cx="50" cy="54" r="30" fill="none" stroke="${G2K}" stroke-width="5"/><rect x="44" y="14" width="12" height="9" fill="${G2K}"/>${g2L('M50 54 V34', G2R, 4)}${g2L('M50 54 L63 62', G2K, 3.5)}`);
-RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und so schnell wie möglich das Finish tippen.', ['Letzter Dart: Präg dir den Profi-Weg ein und tippe auf „Wurf“. Dann fliegen zwei Darts, der zweite geht oft daneben. Du tippst den letzten Dart: das Doppel oder, wenn kein Finish mehr geht, ein Feld, das dir ein Doppel stellt.', 'Plan & Reaktion: Du tippst deinen ganzen Weg. Dann fliegen die Darts, manchmal landet einer daneben. Du korrigierst den letzten Dart.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
+RULES['tr-reflex'] = ['Checkout-Reflex', 'Rest merken und schnell reagieren: auschecken oder ein Doppel stellen.', ['Letzter Dart: Präg dir den Profi-Weg ein und tippe auf „Wurf“. Dann fliegen zwei Darts, der zweite geht oft daneben. Du tippst den letzten Dart: das Doppel oder, wenn kein Finish mehr geht, ein Feld, das dir ein Doppel stellt.', 'Plan & Reaktion: Du tippst deinen ganzen Weg. Dann fliegen die Darts, manchmal landet einer daneben. Du korrigierst den letzten Dart.', 'Finger auf die Scheibe legen, das Feld wird angezeigt; beim Loslassen zählt der Wurf.'], 'Pro richtiger Runde gibt es bis zu 100 Punkte, je schneller, desto mehr. 10 Runden.', 'Tipp: Zuerst im Kopf rechnen, dann tippen.'];
 const _bestTextRx = bestText;
 bestText = function (k, b) { if (k === 'reflex') return b ? `Bestwert ${b.best} Punkte` : 'noch kein Ergebnis'; return _bestTextRx(k, b); };
 const _startTrRx = startTr;
@@ -7960,7 +7960,7 @@ function rxNext() {
         if (i === hits.length - 1) { rxSet('rxMsg', 'Dein letzter Dart?'); clock(); }
       })));
     };
-    const msg = $('rxMsg'); if (msg) { msg.innerHTML = '<div class="small mut" style="margin-bottom:6px">Präg dir den Weg ein</div><button class="rxgo">Wurf</button>'; msg.querySelector('button').onclick = () => { if (tr && tr.token === tok) go(); }; }
+    const msg = $('rxMsg'); if (msg) { msg.innerHTML = '<div class="small mut" style="margin-bottom:6px">Präg dir den Weg ein</div><button class="rxgo">Wurf</button>' + (tr.round <= 2 ? '<div class="small mut" style="margin-top:8px;font-weight:600">Geht nach einem Fehlwurf kein Finish mehr,<br>stell dir mit dem letzten Dart ein Doppel.</div>' : ''); msg.querySelector('button').onclick = () => { if (tr && tr.token === tok) go(); }; }
   } else {
     // v95: Plan & Reaktion – plan the whole route, darts fly, then correct the last dart
     const pool = rxNext.pool || (rxNext.pool = [...Array(110).keys()].map(i => 61 + i).filter(r => { const w = COW(r); return w.length && w[0].length >= 2; }));
