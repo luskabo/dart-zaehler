@@ -4689,7 +4689,7 @@ function homeClick(e) {
       <button class="big-btn" data-yes style="background:#B5402A;color:#fff">Löschen</button><button class="ghost-btn" data-no style="background:var(--soft)">Abbrechen</button>`, (sh) => sh.onclick = (e) => {
       if (e.target.closest('[data-yes]')) {
         store.roster = store.roster.filter(x => x.id !== d.del); store.selected = store.selected.filter(x => x !== d.del);
-        if (store.career) delete store.career[d.del]; if (store.crCareer) delete store.crCareer[d.del]; if (store.training) delete store.training[d.del];
+        if (store.career) delete store.career[d.del]; if (store.crCareer) delete store.crCareer[d.del]; if (store.training) delete store.training[d.del]; for (const k of ['aim', 'dlog', 'glog']) if (store[k]) delete store[k][d.del];
         closeSheet(); persist(); renderHome();
       } else if (e.target.closest('[data-no]')) closeSheet();
     });
@@ -6823,7 +6823,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 159, APP_DATE = '13.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 160, APP_DATE = '13.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -9670,7 +9670,7 @@ tipHtml = function (pid) {
 
 // ===== v144: training input "Schnell / Genau" for Around the Clock, Doppel-Training and Target Training =====
 const AIM_TR = ['atc', 'dbl', 'tgt'];
-const aimPrec = (k) => !!((store.settings.aimPrecise || {})[k]);
+const aimPrec = (k) => { const v = (store.settings.aimPrecise || {})[k]; return v === undefined ? true : !!v; }; // v159: "Genau" is the default
 function aimKeyNow() { if (!tr) return null; if (tr.k === 'atc') { const n = TARGETS21[tr.i]; return n === 25 ? 'BULL' : String(n); } if (tr.k === 'dbl') { const n = TARGETS21[tr.i]; return n === 25 ? 'Bull' : 'D' + n; } if (tr.k === 'tgt') { const x = tr.mode === 'seq' ? (tr.seqT || [])[(tr.seq || []).length] : tr.target; return !x ? null : x === 'Bull' ? 'BULL' : x; } return null; }
 function aimPadHtml(key) {
   const t = aimParse(key), b = (seg, lab, cls) => `<button class="apb ${cls || ''}" data-ap="${seg}">${lab}</button>`;
@@ -10075,6 +10075,37 @@ function bgFitRun(id, fn, self, args) {
 }
 { const _rcF = renderCricket; renderCricket = function () { return bgFitRun('crWrap', _rcF, this, arguments); }; }
 { const _rpF = renderParty; renderParty = function () { return bgFitRun('ptWrap', _rpF, this, arguments); }; }
+
+// ---------- v160: raw data for the coming training statistics and the game comparison ----------
+// per-dart log (only darts with a known target and landing field): "t36,tg,seg,src,sess36,i" per entry, newest last
+const DLOG_MAX = 8000;
+let dlogSess = { k: null, id: null, i: 0 };
+function dlogCtx() {
+  try {
+    if (typeof ch !== 'undefined' && ch && !ch.over && !$('chal').hidden) { const id = ch.t0 || 0; if (dlogSess.id !== id) dlogSess = { k: 'ch:' + ((ch.task || {}).t || ''), id, i: 0 }; return dlogSess; }
+    if (typeof tr !== 'undefined' && tr) { if (!tr._sid) tr._sid = Date.now(); if (dlogSess.id !== tr._sid) dlogSess = { k: 'tr:' + tr.k + (tr.k === 'tgt' ? ':' + (tr.mode || 'one') : ''), id: tr._sid, i: 0 }; return dlogSess; }
+  } catch (e) { }
+  return { k: 'x', id: 0, i: 0 };
+}
+{ const _aimRecL = aimRec; aimRec = function (pid, tg, seg) {
+  _aimRecL.apply(this, arguments);
+  try { if (!pid || !tg || !seg) return; store.dlog = store.dlog || {}; const L = store.dlog[pid] = store.dlog[pid] || [], c = dlogCtx();
+    L.push([Math.round(Date.now() / 1000).toString(36), tg, seg, c.k, Math.round(c.id / 1000).toString(36), c.i++].join(','));
+    if (L.length > DLOG_MAX) L.splice(0, L.length - DLOG_MAX);
+  } catch (e) { } }; }
+{ const _aimUndoL = aimUndo; aimUndo = function () {
+  const op = aimStack[aimStack.length - 1]; _aimUndoL.apply(this, arguments);
+  try { if (op && op.segs && store.dlog && store.dlog[op.pid]) { const L = store.dlog[op.pid]; for (let k = 0; k < op.segs.length && L.length; k++) L.pop(); dlogSess.i = Math.max(0, dlogSess.i - op.segs.length); } } catch (e) { } }; }
+// per-game summary for X01 (for "how good was this game really?")
+const GLOG_MAX = 300;
+{ const _addX01G = addX01Career; addX01Career = function (id, st, isWin, at) {
+  _addX01G.apply(this, arguments);
+  try { if (!st || !st.darts) return; const m = (typeof match !== 'undefined' && match && match.stats && match.stats[id] === st) ? match : null;
+    let ctx = null; if (m) { const ros = m.players.map(x => P(x)); ctx = m.tour ? 'tour' : ros.some(p => p && p.bot) ? 'bot' : m.players.length === 1 ? 'solo' : 'pvp'; }
+    const g = { at: at || Date.now(), d: st.darts, p: st.points || 0, f9p: st.f9pts || 0, f9d: st.f9darts || 0, t100: st.t100 || 0, t140: st.t140 || 0, t180: st.t180 || 0, coc: st.coChances || 0, coh: st.coHits || 0, lw: st.legsWon || 0, hv: st.hiVisit || 0, hco: st.highCO || 0, bl: st.bestLeg || 0, w: isWin ? 1 : 0 };
+    if (ctx) g.ctx = ctx; if (m) g.start = m.cfg.start;
+    store.glog = store.glog || {}; const L = store.glog[id] = store.glog[id] || []; L.push(g); if (L.length > GLOG_MAX) L.splice(0, L.length - GLOG_MAX);
+  } catch (e) { } }; }
 
 }
 </script>
