@@ -1,0 +1,56 @@
+PALLY – DART COUNTER – Anleitung
+================================
+
+Inhalt dieses Repositorys
+- index.html              die App
+- sw.js                   Offline-Speicher (Versionsnummer in der ersten Zeile)
+- manifest.webmanifest    macht die App installierbar
+- voice/                  Caller-Stimme, Jingles und Walk-ons (MP3)
+- icons/, fonts/          App-Icon und Schrift (offline verfügbar)
+- news.json               Dart-News, wird automatisch erzeugt
+- .github/workflows/news.yml   holt stündlich die News (GitHub Actions)
+- LICENSE, URHEBER.txt    Lizenz und Urheberangaben
+
+1) Adresse der App
+   https://luskabo.github.io/dart-zaehler/
+   (GitHub Pages: Settings > Pages > "Deploy from a branch", Branch "main", Ordner "/ (root)")
+
+2) Auf dem Handy installieren
+   - Android (Chrome): Adresse öffnen > Menü ⋮ > "App installieren".
+   - iPhone (Safari): Adresse öffnen > Teilen > "Zum Home-Bildschirm".
+   Nach dem ersten Öffnen funktioniert die App auch ohne Internet.
+   Hinweis iPhone: Steht der Stummschalter auf lautlos, bleiben Caller und Sounds still.
+
+3) Updates
+   - Neue Versionen werden in dieses Repository hochgeladen (index.html, sw.js und ggf.
+     neue Dateien in voice/). In sw.js wird die Zeile  const V='dz-…'  hochgezählt.
+   - Auf dem Handy: 2–5 Minuten warten, App ganz schließen und neu öffnen.
+     Es erscheint kurz "App aktualisiert auf Version …". Die Versionsnummer steht auch
+     in der App unter Einstellungen > Über die App.
+   - WICHTIG: Die App zum Aktualisieren NICHT löschen. Beim Löschen gehen alle Spieler,
+     Spielstände und Statistiken auf dem Gerät verloren.
+
+4) Daten sichern
+   Einstellungen > Sichern & Wiederherstellen > "Sichern" erzeugt eine Datei mit allen
+   Spielern, Statistiken, Spielständen und Namensaufnahmen. Mit "Einlesen" lässt sie sich
+   auf demselben oder einem neuen Gerät wiederherstellen (z. B. beim Handywechsel oder
+   beim Umstieg auf eine Play-Store-Version). Die App erinnert nach 30 Tagen ohne Sicherung.
+
+5) Dart-News
+   Der Workflow .github/workflows/news.yml läuft jede Stunde (Minute 17) und schreibt
+   news.json: nur Meldungen der letzten 7 Tage mit "Dart" im Titel, von
+   öffentlich-rechtlichen Sendern und Sportredaktionen, neueste zuerst.
+   Manuell starten: Actions > "Dart-News aktualisieren" > "Run workflow".
+
+6) Optional: Play Store / App Store
+   - Android: pwabuilder.com > Adresse der App > "Package for stores" > Android.
+     Play Store: Entwicklerkonto einmalig 25 US-Dollar; neue private Konten brauchen
+     vorher einen geschlossenen Test mit mindestens 12 Testern über 14 Tage.
+   - iPhone: Apple-Entwicklerkonto (99 € pro Jahr), Mac mit Xcode, Verpackung z. B. mit
+     Capacitor.
+   - Lizenz: Alle Rechte vorbehalten (siehe LICENSE).
+
+Hinweise
+- Alle Daten bleiben auf dem jeweiligen Gerät. Ergebnisse von anderen Geräten lassen
+  sich per QR-Code oder Link übernehmen (Einstellungen > Mein Profil).
+- Als Stimme dient die aufgenommene Caller-Stimme, ersatzweise die Stimme des Geräts.

@@ -1,0 +1,76 @@
+name: Dart-News aktualisieren
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # stündlich
+  workflow_dispatch:        # manuell über "Run workflow"
+
+permissions:
+  contents: write
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: News holen
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, xml.etree.ElementTree as ET
+          from email.utils import parsedate_to_datetime
+          import urllib.parse
+          # nur seriöse Quellen: öffentlich-rechtliche Sender und Sportredaktionen
+          SITES = {
+            'de': ['sportschau.de', 'tagesschau.de', 'zdf.de', 'zdfheute.de', 'br.de', 'swr.de', 'ndr.de', 'wdr.de', 'mdr.de', 'hr.de', 'hessenschau.de', 'rbb24.de', 'deutschlandfunk.de', 'orf.at', 'srf.ch', 'kicker.de', 'sport1.de', 'dazn.com', 'skysport.de'],
+            'int': ['bbc.co.uk', 'bbc.com', 'skysports.com', 'pdc.tv', 'theguardian.com', 'rte.ie'],
+          }
+          LANG = {'de': 'hl=de&gl=DE&ceid=DE:de', 'int': 'hl=en-GB&gl=GB&ceid=GB:en'}
+          def feed(k):
+              q = 'darts when:7d (' + ' OR '.join('site:' + d for d in SITES[k]) + ')'
+              return 'https://news.google.com/rss/search?q=' + urllib.parse.quote(q) + '&' + LANG[k]
+          FEEDS = {k: feed(k) for k in SITES}
+          def allowed(k, url):
+              host = urllib.parse.urlparse(url or '').netloc.lower()
+              return any(host == d or host.endswith('.' + d) for d in SITES[k])
+          out = {'at': int(time.time() * 1000)}
+          try:
+              old = json.load(open('news.json'))
+          except Exception:
+              old = {}
+          for k, url in FEEDS.items():
+              items = []
+              try:
+                  req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Dart-Zaehler news)'})
+                  root = ET.fromstring(urllib.request.urlopen(req, timeout=20).read())
+                  for it in root.iter('item'):
+                      se = it.find('source')
+                      if se is None or not allowed(k, se.get('url')):
+                          continue
+                      t = (it.findtext('title') or '').strip()
+                      src = (se.text or '').strip()
+                      if src and t.endswith(' - ' + src):
+                          t = t[: -len(' - ' + src)]
+                      try:
+                          at = int(parsedate_to_datetime(it.findtext('pubDate')).timestamp() * 1000)
+                      except Exception:
+                          at = out['at']
+                      if 'dart' not in t.lower() or any(x['t'].lower() == t.lower() for x in items):
+                          continue
+                      items.append({'t': t, 'src': src, 'link': (it.findtext('link') or '').strip(), 'at': at})
+              except Exception as e:
+                  print('Feed', k, 'fehlgeschlagen:', e)
+              items.sort(key=lambda x: -x['at'])
+              fresh = [x for x in items if out['at'] - x['at'] < 7 * 864e5]
+              items = (fresh if len(fresh) >= 3 else items)[:15]
+              out[k] = items or old.get(k, [])
+          if all(out[k] == old.get(k) for k in FEEDS) and old.get('at'):
+              out['at'] = old['at']
+          json.dump(out, open('news.json', 'w'), ensure_ascii=False)
+          print({k: len(v) for k, v in out.items() if k != 'at'})
+          PY
+      - name: Speichern
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add news.json
+          git diff --cached --quiet || (git commit -m "Dart-News aktualisiert" && git push)

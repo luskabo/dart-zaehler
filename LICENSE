@@ -1,0 +1,37 @@
+Pally – Dart Counter
+Copyright (c) 2026 Lukas Bofinger. Alle Rechte vorbehalten.
+
+Diese App ist urheberrechtlich geschützt. Das gilt für Programmcode, Gestaltung,
+Texte, Icons, Grafiken, Jingles und Sprachaufnahmen.
+
+Erlaubt ist
+- die App zu nutzen, im Browser oder installiert, privat und im Verein,
+- auf die App zu verlinken.
+
+Ohne vorherige schriftliche Zustimmung von Lukas Bofinger ist nicht erlaubt,
+- den Code oder Teile davon zu kopieren, zu verändern oder weiterzugeben,
+- die App oder eine veränderte Fassung selbst zu veröffentlichen, etwa auf
+  einer Website oder in einem App-Store,
+- die App oder Teile davon kommerziell zu nutzen.
+
+Anfragen über GitHub: https://github.com/luskabo
+
+Fremde Bestandteile mit eigener Lizenz
+---------------------------------------------------------------
+Schrift Plus Jakarta Sans (Ordner fonts/): SIL Open Font License 1.1,
+Copyright The Plus Jakarta Sans Project Authors, Lizenztext in fonts/OFL.txt.
+
+QR-Code-Generator qrcode-generator: MIT-Lizenz,
+Copyright (c) 2009 Kazuhiko Arase, https://opensource.org/licenses/MIT
+
+QR-Code-Erkennung jsQR (https://github.com/cozmo/jsQR): Apache License 2.0,
+Copyright Cosmo Wolfe, https://www.apache.org/licenses/LICENSE-2.0.
+Unverändert eingebunden.
+
+
+English summary
+---------------------------------------------------------------
+Copyright (c) 2026 Lukas Bofinger. All rights reserved. You may use the app and
+link to it. Copying, modifying, redistributing or publishing the code or the app,
+and any commercial use, require prior written permission. Third-party
+components keep their own licences (listed above).
