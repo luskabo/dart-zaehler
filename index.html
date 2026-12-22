@@ -6833,7 +6833,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 224, APP_DATE = '21.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 225, APP_DATE = '21.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -13294,7 +13294,7 @@ x6CoIntroOpen = (() => { const _o = x6CoIntroOpen; return function () { const r 
 
 // ===== v2.22: Seitenkopf – Titel links, ein Spieler-Knopf rechts (Training, Statistik, Erfolge) =====
 function x6PHead(viewId, bodyId) { try {
-  const view = $(viewId), body = $(bodyId); if (!view || !body || view.hidden) return; const who = body.querySelector(':scope > .trwho'); if (!who || who.closest('.x6phrow')) return;
+  const view = $(viewId), body = $(bodyId); if (!view || !body) return; const who = body.querySelector(':scope > .trwho'); if (!who || who.closest('.x6phrow')) return;
   let h1 = body.querySelector(':scope > h1'); const outer = [...view.children].find(c => c.tagName === 'H1');
   if (!h1 && outer) { h1 = outer.cloneNode(true); h1.classList.remove('x6hid'); outer.classList.add('x6hid'); }
   if (!h1) return;
@@ -13329,6 +13329,12 @@ function x6Stuck() { document.querySelectorAll('.x5erhdr, .x4hdr').forEach(h => 
 addEventListener('scroll', x6Stuck, { passive: true });
 showView = (() => { const _o = showView; return function () { const r = _o.apply(this, arguments); setTimeout(x6Stuck, 0); return r; }; })();
 (() => { const st = document.createElement('style'); st.textContent = `.x5erhdr,.x4hdr{padding-top:6px!important}.x5erhdr.x6stuck,.x4hdr.x6stuck{padding-top:max(6px,env(safe-area-inset-top))!important}`; document.head.appendChild(st); })();
+
+// Kopf auch anwenden, wenn eine Seite ohne Neuaufbau eingeblendet wird
+showView = (() => { const _o = showView; return function (v) { const r = _o.apply(this, arguments); try { if (v === 'stats') x6PHead('stats', 'statsBody'); else if (v === 'erfolge') x6PHead('erfolge', 'erfolgeBody'); else if (v === 'train' && !tr) x6PHead('train', 'trBody'); } catch (e) { } return r; }; })();
+x6PHead('stats', 'statsBody'); x6PHead('erfolge', 'erfolgeBody'); if (!tr) x6PHead('train', 'trBody');
+// Sicherheitsnetz: wird ein Kopf irgendwo anders neu aufgebaut, sofort umstellen
+[['stats', 'statsBody'], ['erfolge', 'erfolgeBody'], ['train', 'trBody']].forEach(([v, b]) => { const el = $(b); if (!el) return; new MutationObserver(() => { const w = el.querySelector(':scope > .trwho'); if (w && !(v === 'train' && tr)) x6PHead(v, b); }).observe(el, { childList: true }); });
 
 // ===== FAQ-Inhalte (Deutsch) – Quelle: FAQ-Dokument „Pally Dart Counter – FAQ“, Stand v2.18 =====
 function x6FaqTbl(h, rows) { return `<table class="x6ft"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
