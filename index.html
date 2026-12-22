@@ -6833,7 +6833,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 221, APP_DATE = '21.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 222, APP_DATE = '21.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -13291,6 +13291,39 @@ x6CoIntroOpen = (() => { const _o = x6CoIntroOpen; return function () { const r 
 .x6fhits{font-size:12.5px;color:var(--mut);font-weight:700}
 .x6help{display:flex;flex-direction:column;padding:16px 16px 6px}.x6help h2{margin:0 0 4px}.x6hrow{display:flex;align-items:center;gap:10px;width:100%;background:none;font:inherit;font-size:15px;font-weight:700;color:var(--ink);padding:10px 0;min-height:44px;text-align:left;border-top:1px solid var(--line)}.x6help h2 + .x6hrow{border-top:0}.x6hrow > span:nth-child(2){flex:1}.x6hc{color:var(--mut);font-size:18px}
 .x6fql{display:flex;justify-content:flex-end;margin-top:10px}.x6fql button{background:none;font:inherit;font-size:12.5px;font-weight:800;color:#3E6FB8;padding:6px 0;min-height:32px}`; document.head.appendChild(st); })();
+
+// ===== v2.22: Seitenkopf – Titel links, ein Spieler-Knopf rechts (Training, Statistik, Erfolge) =====
+function x6PHead(viewId, bodyId) { try {
+  const view = $(viewId), body = $(bodyId); if (!view || !body || view.hidden) return; const who = body.querySelector(':scope > .trwho'); if (!who || who.closest('.x6hrow')) return;
+  let h1 = body.querySelector(':scope > h1'); const outer = [...view.children].find(c => c.tagName === 'H1');
+  if (!h1 && outer) { h1 = outer.cloneNode(true); outer.classList.add('x6hid'); }
+  if (!h1) return;
+  const row = document.createElement('div'); row.className = 'x6hrow'; body.insertBefore(row, body.firstChild); row.append(h1, who);
+  const act = document.createElement('div'); act.className = 'x6hact'; who.querySelector('.trwrow').prepend(act);
+  const sh = who.querySelector('h2 [data-sharestats]'); if (sh) { sh.classList.add('x6hsh'); act.append(sh); }
+  const cur = who.querySelector('.trwrow .chip.on'), sw = who.querySelector('[data-trsw]'), m = who.querySelector('.trmenu');
+  if (cur && sw) { const av = cur.querySelector('.pav'), nm = [...cur.childNodes].filter(n => !(n.nodeType === 1 && n.classList.contains('pav'))).map(n => n.textContent).join('').trim(); sw.innerHTML = `${av ? av.outerHTML : ''}<span class="x6hnm">${esc(nm)}</span><span class="x6hcar" aria-hidden="true">▾</span>`; sw.setAttribute('aria-label', (appLang() === 'en' ? 'Player: ' : 'Spieler: ') + nm + (appLang() === 'en' ? ', change' : ', wechseln')); sw.classList.add('x6hpill'); sw.setAttribute('data-notr', ''); cur.classList.add('x6hoff'); }
+  else if (cur) cur.classList.add('x6hpill');
+  if (m && cur && !m.querySelector('.x6hcur')) m.insertAdjacentHTML('afterbegin', `<button class="x6hcur" disabled aria-current="true">${cur.innerHTML}<span class="x6hck" aria-hidden="true">✓</span></button>`);
+} catch (e) { console.error(e); } }
+renderStats = (() => { const _o = renderStats; return function () { const r = _o.apply(this, arguments); x6PHead('stats', 'statsBody'); return r; }; })();
+renderErfolge = (() => { const _o = renderErfolge; return function () { const r = _o.apply(this, arguments); x6PHead('erfolge', 'erfolgeBody'); return r; }; })();
+renderTrain = (() => { const _o = renderTrain; return function () { const r = _o.apply(this, arguments); if (!tr) x6PHead('train', 'trBody'); return r; }; })();
+(() => { const st = document.createElement('style'); st.textContent = `
+.x6hid{display:none!important}
+.x6hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
+.x6hrow > h1{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x6hrow .trwho{position:relative;margin:0;flex:none;max-width:60%}
+.x6hrow .trwho > h2{display:none}
+.x6hrow .trwrow{margin:0;gap:8px;justify-content:flex-end}
+.x6hrow .x6hoff{display:none!important}
+.x6hact{display:flex;gap:8px;align-items:center}.x6hact:empty{display:none}
+.x6hsh{width:40px;height:40px;min-height:40px;padding:0!important;justify-content:center;border-radius:50%!important}.x6hsh span{display:none}
+.x6hrow .x6hpill{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:5px 12px 5px 5px!important;border-radius:999px;background:var(--soft);color:var(--ink);font:inherit;font-weight:800;font-size:15px;border:0;cursor:pointer}
+.x6hrow .x6hpill .pav{width:32px!important;height:32px!important;font-size:13px!important;margin:0!important;flex:none}
+.x6hnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.x6hcar{font-size:11px;color:var(--mut);flex:none}
+.x6hrow .trmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;z-index:40}
+.x6hcur{opacity:1!important;cursor:default!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important}.x6hck{margin-left:auto;padding-left:10px;font-weight:800}`; document.head.appendChild(st); })();
 
 // ===== FAQ-Inhalte (Deutsch) – Quelle: FAQ-Dokument „Pally Dart Counter – FAQ“, Stand v2.18 =====
 function x6FaqTbl(h, rows) { return `<table class="x6ft"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
