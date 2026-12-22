@@ -6833,7 +6833,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 223, APP_DATE = '21.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 224, APP_DATE = '21.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -13296,7 +13296,7 @@ x6CoIntroOpen = (() => { const _o = x6CoIntroOpen; return function () { const r 
 function x6PHead(viewId, bodyId) { try {
   const view = $(viewId), body = $(bodyId); if (!view || !body || view.hidden) return; const who = body.querySelector(':scope > .trwho'); if (!who || who.closest('.x6phrow')) return;
   let h1 = body.querySelector(':scope > h1'); const outer = [...view.children].find(c => c.tagName === 'H1');
-  if (!h1 && outer) { h1 = outer.cloneNode(true); outer.classList.add('x6hid'); }
+  if (!h1 && outer) { h1 = outer.cloneNode(true); h1.classList.remove('x6hid'); outer.classList.add('x6hid'); }
   if (!h1) return;
   const row = document.createElement('div'); row.className = 'x6phrow'; body.insertBefore(row, body.firstChild); row.append(h1, who);
   const act = document.createElement('div'); act.className = 'x6hact'; who.querySelector('.trwrow').prepend(act);
@@ -13324,6 +13324,11 @@ renderTrain = (() => { const _o = renderTrain; return function () { const r = _o
 .x6hnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.x6hcar{font-size:11px;color:var(--mut);flex:none}
 .x6phrow .trmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;z-index:40}
 .x6hcur{opacity:1!important;cursor:default!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important}.x6hck{margin-left:auto;padding-left:10px;font-weight:800}`; document.head.appendChild(st); })();
+// Klebende Reiter-Leisten (Statistik, Erfolge): Abstand für die Statusleiste nur, wenn die Leiste oben klebt
+function x6Stuck() { document.querySelectorAll('.x5erhdr, .x4hdr').forEach(h => { if (!h.offsetParent) return; const on = h.getBoundingClientRect().top <= 1 && (document.scrollingElement.scrollTop > 0); h.classList.toggle('x6stuck', on); }); }
+addEventListener('scroll', x6Stuck, { passive: true });
+showView = (() => { const _o = showView; return function () { const r = _o.apply(this, arguments); setTimeout(x6Stuck, 0); return r; }; })();
+(() => { const st = document.createElement('style'); st.textContent = `.x5erhdr,.x4hdr{padding-top:6px!important}.x5erhdr.x6stuck,.x4hdr.x6stuck{padding-top:max(6px,env(safe-area-inset-top))!important}`; document.head.appendChild(st); })();
 
 // ===== FAQ-Inhalte (Deutsch) – Quelle: FAQ-Dokument „Pally Dart Counter – FAQ“, Stand v2.18 =====
 function x6FaqTbl(h, rows) { return `<table class="x6ft"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
