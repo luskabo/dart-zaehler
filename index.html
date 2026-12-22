@@ -6833,7 +6833,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 225, APP_DATE = '21.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 226, APP_DATE = '21.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -13335,6 +13335,10 @@ showView = (() => { const _o = showView; return function (v) { const r = _o.appl
 x6PHead('stats', 'statsBody'); x6PHead('erfolge', 'erfolgeBody'); if (!tr) x6PHead('train', 'trBody');
 // Sicherheitsnetz: wird ein Kopf irgendwo anders neu aufgebaut, sofort umstellen
 [['stats', 'statsBody'], ['erfolge', 'erfolgeBody'], ['train', 'trBody']].forEach(([v, b]) => { const el = $(b); if (!el) return; new MutationObserver(() => { const w = el.querySelector(':scope > .trwho'); if (w && !(v === 'train' && tr)) x6PHead(v, b); }).observe(el, { childList: true }); });
+
+// ===== v2.26: Award-Karte zählt erreichte Awards (wie die Abzeichen) statt Rally-Level und XP =====
+chAwardsHtml = (() => { const _o = chAwardsHtml; return function (pid) { let h = _o.apply(this, arguments); try { const s = chState(pid), st = chAwardStages(s), got = CH_AWARDS.filter(a => st[a.k] > 0).length;
+  h = h.replace(/<span class="small mut">Level \d+ · \d+ XP<\/span>/, `<span class="small mut">${got} von ${CH_AWARDS.length}</span>`); } catch (e) { console.error(e); } return h; }; })();
 
 // ===== FAQ-Inhalte (Deutsch) – Quelle: FAQ-Dokument „Pally Dart Counter – FAQ“, Stand v2.18 =====
 function x6FaqTbl(h, rows) { return `<table class="x6ft"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
