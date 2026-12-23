@@ -6833,7 +6833,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 229, APP_DATE = '23.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 230, APP_DATE = '23.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -7025,7 +7025,7 @@ importResults = async function (data) {
   if (ch) persist();
 };
 function h2hHtml(pid) {
-  const list = Object.entries(store.h2h || {}).filter(([k]) => k.split('|').includes(pid)).map(([k, e]) => ({ o: k.split('|').find(x => x !== pid), e })).filter(x => store.roster.some(p => p.id === x.o)).sort((a, b) => b.e.g - a.e.g);
+  const list = Object.entries(store.h2h || {}).filter(([k]) => k.split('|').includes(pid)).map(([k, e]) => ({ o: k.split('|').find(x => x !== pid), e })).filter(x => store.roster.some(p => p.id === x.o) || !!x6Virt(x.o)).sort((a, b) => b.e.g - a.e.g);
   if (!list.length) return '';
   return `<h2 style="margin-top:4px">KOPF AN KOPF</h2><div class="card scard" style="gap:0">${list.slice(0, 8).map(({ o, e }) => {
     const me = P(pid), op = P(o), wm = e.w[pid] || 0, wo = e.w[o] || 0, tot = Math.max(1, wm + wo);
@@ -9387,7 +9387,7 @@ function erWkHtml(pid) {
   const tro = (store.trophies || []).filter(t => t.champ === pid), cnt = [0, 0, 0]; tro.forEach(t => cnt[trSize(t.n)]++);
   const cup = (i, w) => `<div class="ercup">${trophySvg(i, w)}<b>${cnt[i]}</b><span>${TR_SZ[i][1]}</span></div>`;
   let h = `<div class="card scard"><div class="sth"><b>Pokale</b><span class="small mut">Turniere in Pally</span></div><div class="ercups">${cup(2, 60)}${cup(1, 50)}${cup(0, 42)}</div>${tro.length ? '' : '<span class="small mut">Gewinne ein Turnier, das du in Pally spielst. Die Größe des Pokals richtet sich nach der Spielerzahl.</span>'}</div>`;
-  const duels = Object.entries(store.h2h || {}).filter(([k]) => k.split('|').includes(pid)).map(([k, e]) => ({ o: k.split('|').find(x => x !== pid), e })).filter(x => store.roster.some(p => p.id === x.o)).sort((a, b) => (b.e.at || 0) - (a.e.at || 0));
+  const duels = Object.entries(store.h2h || {}).filter(([k]) => k.split('|').includes(pid)).map(([k, e]) => ({ o: k.split('|').find(x => x !== pid), e })).filter(x => store.roster.some(p => p.id === x.o) || !!x6Virt(x.o)).sort((a, b) => (b.e.at || 0) - (a.e.at || 0));
   h += `<div class="card scard"><b>Duelle</b>${duels.length ? duels.slice(0, 8).map(({ o, e }) => { const wm = e.w[pid] || 0, wo = e.w[o] || 0, L = e.last || []; let n = 0, who = L[L.length - 1]; for (let i = L.length - 1; i >= 0 && L[i] === who && who; i--) n++;
       const pill = who && n >= 2 ? `<span class="erpill ${who === pid ? 'g' : 'r'}">${n} ${who === pid ? 'Siege' : 'Niederlagen'} in Folge</span>` : '';
       return `<div class="errow">${av(P(o), 28)}<span style="flex:1;display:flex;flex-direction:column;min-width:0"><b>gegen ${esc(P(o).name)}</b><span class="small mut">Matches ${wm}:${wo} · Legs ${e.l[pid] || 0}:${e.l[o] || 0}</span></span>${pill}</div>`; }).join('') : '<span class="small mut">Spiel X01 oder Cricket zu zweit – hier erscheint deine Bilanz gegen jeden Gegner.</span>'}</div>`;
@@ -10606,7 +10606,7 @@ function x4CoachHtml(pid, max, title) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('#statsBody [data-x4go]'); if (!b) return; const sp = document.querySelector('#statsBody [data-sp][aria-pressed="true"]'); coStart(b.dataset.x4go, sp ? sp.dataset.sp : undefined); });
 // coach sheet: add training findings; plans use the new drills
-{ const _coSh = coSheet; coSheet = function () { _coSh.apply(this, arguments); try { const pid = typeof meId === 'function' ? meId() : chPid(); const sh = $('sheet'); if (!pid || !sh) return;
+{ const _coSh = coSheet; coSheet = function () { _coSh.apply(this, arguments); try { const pid = coPid || (typeof meId === 'function' ? meId() : chPid()); const sh = $('sheet'); if (!pid || !sh) return;
     const cards = [...sh.querySelectorAll(':scope > .card')], heute = cards.find(c => /^Heute/.test(deText(c.querySelector('b') || c).trim())); const h = x4CoachHtml(pid, 5, 'Aus deinem Training');
     if (heute) heute.insertAdjacentHTML('beforebegin', h); else sh.insertAdjacentHTML('beforeend', h); } catch (e) { console.error(e); } }; }
 Object.assign(CO_PLAN, { low: ['Scoring', 'schwache Aufnahmen reduzieren', ['atc', 'cons', 'grp']], bog: ['Setup', 'bessere Reste stellen', ['atc', 'setup', 'bogey']], rb: ['Finishing', 'Finishes 41–100 sicherer machen', ['atc', 'f4160', 'catch40']] });
@@ -11933,7 +11933,7 @@ function x5DSeg(mm, n) { return mm === 0 ? '0' : n === 25 ? (mm === 2 ? 'Bull' :
 function x5DemoMatch(pid, cfg, skill, at, hist) {
   const m = newMatch(cfg, [pid, 'demo-opp']); let ev = null;
   for (let g = 0; g < 3000 && !m.over; g++) {
-    const p = curP(m), sk = p === pid ? skill(m) : { t: .2, d: .16, bull: .1 };
+    const p = curP(m), sk = p === pid ? skill(m) : (cfg.oppSk || { t: .2, d: .16, bull: .1 });
     for (let i = 0; i < 3; i++) { const [mm, n] = demoThrow(demoAim(liveRest(m), 3 - m.visit.length), sk); ev = throwDart(m, mm, n); if (!ev || ev.type !== 'dart') break; }
     if (ev && ev.type === 'full') ev = commitVisit(m);
     if (ev && ev.type === 'leg') nextLeg(m); if (ev && ev.type === 'set' && typeof nextSet === 'function') nextSet(m);
@@ -11942,6 +11942,7 @@ function x5DemoMatch(pid, cfg, skill, at, hist) {
   try { addX01Career(pid, m.stats[pid], m.winner === pid, at); } finally { match = prev; }
   if (hist) { const st = m.stats[pid], so = m.stats['demo-opp'] || {}, a = (x) => x && x.darts ? Math.round(x.points / x.darts * 30) / 10 : 0;
     store.history = store.history || []; store.history.unshift({ at, start: 501, players: [{ id: pid, name: P(pid).name, avg: a(st), legs: m.legs[pid] || 0, sets: (m.sets || {})[pid] || 0, rest: m.rest[pid] }, { id: 'demo-opp', name: 'Sparring', avg: a(so), legs: m.legs['demo-opp'] || 0, sets: (m.sets || {})['demo-opp'] || 0, rest: m.rest['demo-opp'] }], winner: m.winner === pid ? P(pid).name : 'Sparring', sets: cfg.setsToWin > 1, abandoned: false }); }
+  return m;
 }
 makeDemo = function (auto) {
   const used = store.roster.map(p => p.color), color = COLORS.find(c => !used.includes(c)) || COLORS[0], now = Date.now(), DAY = 864e5;
@@ -11951,9 +11952,9 @@ makeDemo = function (auto) {
   // 13 Monate Spiele: Können wächst, Sätze im Wechsel, im 3. Satz und in langen Matches etwas schwächer, nach dem Wechsel auf das blaue Set etwas besser
   for (let d = 395; d >= 0; d--) {
     const dow = new Date(now - d * DAY).getDay(); if (d && (Math.random() < (dow === 0 || dow === 6 ? .35 : .6) || (d > 150 && d < 165))) continue;
-    const prog = (395 - d) / 395, games = 1 + Math.floor(Math.random() * 3); p.setId = d > 120 ? 'sdgreen' : 'sdblue';
+    const prog = (395 - d) / 395, games = d ? 1 + Math.floor(Math.random() * 3) : 4; p.setId = d > 120 ? 'sdgreen' : 'sdblue';
     for (let i = 0; i < games; i++) {
-      const sets = Math.random() < .3, cfg = { start: 501, inMode: 'S', outMode: 'D', legsToWin: sets ? 2 : (Math.random() < .5 ? 2 : 3), setsToWin: sets ? 3 : 1 };
+      const sets = d && Math.random() < .3, cfg = { start: 501, inMode: 'S', outMode: 'D', legsToWin: sets ? 2 : (!d || Math.random() < .5 ? 3 : 2), setsToWin: sets ? 3 : 1 };
       const skill = (m) => { const bonus = p.setId === 'sdblue' ? .02 : 0, tired = (m.setNo === 3 ? .06 : 0) + Math.max(0, (m.legNo || 1) - 5) * .006;
         return { t: Math.max(.06, .15 + prog * .15 + bonus - tired), d: Math.max(.06, .1 + prog * .14 + bonus - tired * .6), bull: .08 + prog * .06 }; };
       x5DemoMatch(p.id, cfg, skill, now - d * DAY + i * 25 * 60e3, d <= 20 && ++n <= 12);
@@ -13389,6 +13390,26 @@ document.addEventListener('click', (e) => { const b = e.target.closest('#statsBo
 .x6agl{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin-top:4px}.x6agl i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
 .x6agl i.x6agd{width:8px;height:8px;border-radius:50%;vertical-align:0}.x6agl i.x6agf{background:var(--card);border:1.4px solid var(--mut);box-sizing:border-box}
 .x6ags{display:flex;flex-direction:column;gap:2px;margin-top:8px}`; document.head.appendChild(st); })();
+
+// ===== v2.30: Demo-Profi mit Gegnern – Kopf an Kopf, Duelle, Serien, Pokale, häufigste Gegner =====
+function x6Virt(id) { return { 'demo-opp': { name: 'Sparring', color: '#8A7F76' }, 'demo-kim': { name: 'Kim', color: '#C8603E' }, 'demo-alex': { name: 'Alex', color: '#3F8FA8' } }[id] || null; }
+teamP = (() => { const _o = teamP; return function (id) { const t = _o.apply(this, arguments); if (t) return t; const v = x6Virt(id); return v ? Object.assign({ id }, v) : null; }; })();
+x5DemoMatch = (() => { const _o = x5DemoMatch; return function (pid, cfg, skill, at, hist) {
+  const rec = Date.now() - at < 60 * 864e5, o = rec ? ['demo-kim', 'demo-alex', 'demo-kim', 'demo-opp'][Math.floor(Math.random() * 4)] : 'demo-opp';
+  if (rec) cfg.oppSk = { 'demo-kim': { t: .3, d: .27, bull: .14 }, 'demo-alex': { t: .26, d: .22, bull: .12 } }[o];
+  const m = _o.apply(this, arguments);
+  try { if (m) { const S = (store.streak = store.streak || {})[pid] = (store.streak || {})[pid] || { leg: 0, legBest: 0, match: 0, matchBest: 0 }, won = m.winner === pid, lo = m.legs['demo-opp'] || 0;
+    S.match = won ? S.match + 1 : 0; S.matchBest = Math.max(S.matchBest, S.match); S.leg = won ? (lo ? m.legs[pid] || 0 : S.leg + (m.legs[pid] || 0)) : 0; S.legBest = Math.max(S.legBest, S.leg); }
+    if (m && rec) { const v = x6Virt(o);
+    addH2H(pid, o, m.winner === pid ? pid : o, m.legs[pid] || 0, m.legs['demo-opp'] || 0, m.stats[pid], m.stats['demo-opp'] || {}, at);
+    const h = (store.history || [])[0]; if (hist && h && h.at === at && h.players[1]) { h.players[1].id = o; h.players[1].name = v.name; if (h.winner === 'Sparring') h.winner = v.name; } } } catch (e) { console.error(e); }
+  return m; }; })();
+makeDemo = (() => { const _o = makeDemo; return function () { const id = _o.apply(this, arguments);
+  try { if (id) { const now = Date.now(), DAY = 864e5;
+    store.seriesLog = (store.seriesLog || []).concat([{ at: now - 40 * DAY, ids: [id, 'demo-alex'], w: { [id]: 3, 'demo-alex': 2 }, winner: id, bo: 5 }, { at: now - 12 * DAY, ids: ['demo-kim', id], w: { [id]: 1, 'demo-kim': 3 }, winner: 'demo-kim', bo: 5 }, { at: now - 3 * DAY, ids: [id, 'demo-kim'], w: { [id]: 3, 'demo-kim': 1 }, winner: id, bo: 5 }]).slice(-100);
+    store.trophies = (store.trophies || []).concat([{ at: now - 75 * DAY, n: 4, champ: id, second: 'demo-kim', start: 501 }, { at: now - 20 * DAY, n: 8, champ: id, second: 'demo-alex', start: 501 }]).slice(-200);
+    const Y = ((store.year || {})[String(new Date(now).getFullYear())] || {})[id]; if (Y) { Y.opp = {}; for (const [k, e] of Object.entries(store.h2h || {})) if (k.split('|').includes(id)) Y.opp[k.split('|').find(x => x !== id)] = e.g; }
+    persist(); } } catch (e) { console.error(e); } return id; }; })();
 
 // ===== FAQ-Inhalte (Deutsch) – Quelle: FAQ-Dokument „Pally Dart Counter – FAQ“, Stand v2.18 =====
 function x6FaqTbl(h, rows) { return `<table class="x6ft"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
