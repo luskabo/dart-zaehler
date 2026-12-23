@@ -6833,7 +6833,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 230, APP_DATE = '23.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 231, APP_DATE = '23.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -13410,6 +13410,20 @@ makeDemo = (() => { const _o = makeDemo; return function () { const id = _o.appl
     store.trophies = (store.trophies || []).concat([{ at: now - 75 * DAY, n: 4, champ: id, second: 'demo-kim', start: 501 }, { at: now - 20 * DAY, n: 8, champ: id, second: 'demo-alex', start: 501 }]).slice(-200);
     const Y = ((store.year || {})[String(new Date(now).getFullYear())] || {})[id]; if (Y) { Y.opp = {}; for (const [k, e] of Object.entries(store.h2h || {})) if (k.split('|').includes(id)) Y.opp[k.split('|').find(x => x !== id)] = e.g; }
     persist(); } } catch (e) { console.error(e); } return id; }; })();
+
+// ===== v2.31: Cricket – erst die Tabelle verdichten, damit die Scheibe ihre normale Größe behält =====
+let x6CrNoFit = 0;
+boardGeometry = (() => { const _o = boardGeometry; return function () { if (!x6CrNoFit) return _o.apply(this, arguments); const s = bgFitW; bgFitW = null; try { return _o.apply(this, arguments); } finally { bgFitW = s; } }; })();
+renderCricket = (() => { const _o = renderCricket; return function () {
+  const v = $('cricket'); if (!v || v.hidden || matchMedia('(min-width:900px) and (orientation:landscape)').matches) { if (v) v.classList.remove('x6crc'); return _o.apply(this, arguments); }
+  let r; try { v.classList.remove('x6crc'); x6CrNoFit = 1; try { r = _o.apply(this, arguments); } finally { x6CrNoFit = 0; }
+    const o = document.scrollingElement.scrollHeight - innerHeight, c = v.querySelector('.crb .cell.t'), nm = v.querySelector('.crb .nm');
+    if (o > 0 && c && nm) { const R = v.querySelectorAll('.crb .cell.t').length || 7, h0 = c.offsetHeight, n0 = nm.offsetHeight, hmin = v.querySelector('.crb.tac') ? 17 : 21;
+      const h = Math.max(hmin, h0 - Math.ceil(o / R)), rest = o - (h0 - h) * R, n = Math.max(36, n0 - Math.max(0, rest));
+      v.style.setProperty('--x6crh', h + 'px'); v.style.setProperty('--x6crn', n + 'px'); v.classList.add('x6crc'); }
+  } catch (e) { console.error(e); }
+  return _o.apply(this, arguments); }; })();
+(() => { const st = document.createElement('style'); st.textContent = `#cricket.x6crc .crb .cell{height:var(--x6crh)}#cricket.x6crc .crb .nm{height:auto;min-height:var(--x6crn);padding-top:0;padding-bottom:0}#cricket.x6crc .crb .cell svg{max-height:calc(var(--x6crh) - 4px)}#cricket.x6crc .crb .nm b{font-size:min(22px,calc(var(--x6crn) - 18px))}`; document.head.appendChild(st); })();
 
 // ===== FAQ-Inhalte (Deutsch) – Quelle: FAQ-Dokument „Pally Dart Counter – FAQ“, Stand v2.18 =====
 function x6FaqTbl(h, rows) { return `<table class="x6ft"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
