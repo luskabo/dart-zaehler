@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Datenschutz – Pally – Dart Counter</title>
+<meta name="theme-color" content="#F7F3EE">
+<link rel="icon" href="icons/favicon.png">
+<style>
+@font-face{font-family:'PJS';src:url(fonts/pjs-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'PJS';src:url(fonts/pjs-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'PJS';src:url(fonts/pjs-800.woff2) format('woff2');font-weight:800}
+:root{--bg:#F7F3EE;--card:#fff;--ink:#2B2520;--mut:#776D64;--line:#E8E0D6;--acc:#B8432F}
+@media (prefers-color-scheme:dark){:root{--bg:#1B1714;--card:#262120;--ink:#F3EEE8;--mut:#B3A89D;--line:#3A332E;--acc:#E07A62}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'PJS',system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto}
+.card{background:var(--card);border-radius:20px;padding:20px 22px;margin:0 0 16px}
+h1{font-size:26px;line-height:1.2;margin:4px 0 4px;font-weight:800}
+h2{font-size:18px;margin:22px 0 6px;font-weight:800}
+.card>h2:first-child{margin-top:0}
+p,li{margin:0 0 10px}
+ul{padding-left:20px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:14px}
+a{color:var(--acc);font-weight:700}
+.lang{display:flex;gap:8px;margin:0 0 16px}
+.lang a{background:var(--card);border-radius:999px;padding:8px 16px;text-decoration:none;color:var(--ink);font-size:14px}
+.short{border-left:0;background:var(--card)}
+.short b{display:block;font-size:17px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+<nav class="lang"><a href="#de">Deutsch</a><a href="#en">English</a></nav>
+
+<section id="de" lang="de">
+<h1>Datenschutz</h1>
+<p class="mut">Pally – Dart Counter · Stand: 23. Dezember 2026</p>
+
+<div class="card short">
+<b>Kurz gesagt</b>
+Pally hat kein Konto, keinen eigenen Server, keine Werbung und kein Tracking. Alles, was du einträgst, bleibt auf deinem Gerät. Der Entwickler sieht deine Daten nicht.
+</div>
+
+<div class="card">
+<h2>1. Verantwortlich</h2>
+<p>Lukas Bofinger<br>Kontakt: über <a href="https://github.com/luskabo" rel="noopener">github.com/luskabo</a></p>
+
+<h2>2. Daten auf deinem Gerät</h2>
+<p>Pally speichert alles, was du in der App anlegst, ausschließlich lokal im Speicher der App auf deinem Gerät:</p>
+<ul>
+<li>Spielerprofile (Name, Farbe, Profilbild, Dart-Sets)</li>
+<li>Spiele, Trainings, Statistiken, Erfolge und Einstellungen</li>
+<li>eigene Namensaufnahmen und Bilder für die eigene Dartscheibe</li>
+</ul>
+<p>Diese Daten werden nicht an den Entwickler oder an Dritte übertragen. Du kannst sie jederzeit in der App löschen oder komplett entfernen, indem du die App-Daten löschst oder die App deinstallierst. Eine Sicherungsdatei erstellst du selbst und entscheidest selbst, wo du sie speicherst.</p>
+
+<h2>3. Bereitstellung der App</h2>
+<p>Die Dateien der App liegen bei GitHub Pages (GitHub, Inc., USA). Beim Öffnen und bei Updates lädt dein Gerät sie von dort. Dabei verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse und den Zeitpunkt des Abrufs, um die Dateien auszuliefern und den Dienst abzusichern. Rechtsgrundlage ist das berechtigte Interesse an einer funktionierenden App (Art. 6 Abs. 1 lit. f DSGVO). Details: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+<p>Dieselbe Adresse liefert auch die Dart-News. Tippst du eine Meldung an, öffnet sich die Seite des jeweiligen Anbieters; dort gilt dessen Datenschutz.</p>
+
+<h2>4. Mikrofon</h2>
+<p><b>Spracheingabe:</b> Startest du die Spracheingabe, nutzt Pally die Spracherkennung deines Geräts bzw. Browsers. Unter Android ist das in der Regel ein Dienst von Google, an den die Sprachaufnahme zur Erkennung übertragen werden kann. Das passiert nur, solange du die Spracheingabe aktiv nutzt.</p>
+<p><b>Namen aufnehmen:</b> Eigene Namensansagen nimmst du auf dem Gerät auf. Sie bleiben dort.</p>
+
+<h2>5. Kamera</h2>
+<p>Die Kamera nutzt Pally nur, wenn du einen QR-Code scannst, zum Beispiel um ein Profil oder Ergebnisse zu übertragen. Kamerabilder werden weder gespeichert noch versendet.</p>
+
+<h2>6. Teilen und Übertragen</h2>
+<p>Teilen-Bilder, QR-Codes und Sicherungsdateien gibst du nur weiter, wenn du es selbst über die Teilen-Funktion deines Geräts auslöst. Wohin sie gehen, bestimmst du.</p>
+
+<h2>7. Google Play</h2>
+<p>Lädst du Pally über Google Play, verarbeitet Google Daten nach der eigenen <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung</a>, etwa für Installation und Updates. Der Entwickler erhält von Google nur zusammengefasste Statistiken, zum Beispiel die Zahl der Installationen oder Absturzberichte, aber keine Daten aus der App.</p>
+
+<h2>8. Deine Rechte</h2>
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Da der Entwickler keine Daten aus der App erhält, liegen deine Daten nur auf deinem Gerät und du kannst sie dort selbst einsehen, sichern und löschen.</p>
+
+<h2>9. Änderungen</h2>
+<p>Ändert sich etwas an der App, das den Datenschutz betrifft, wird diese Seite angepasst. Es gilt die hier veröffentlichte Fassung.</p>
+</div>
+</section>
+
+<section id="en" lang="en">
+<h1>Privacy</h1>
+<p class="mut">Pally – Dart Counter · Last updated: 23 December 2026</p>
+
+<div class="card short">
+<b>In short</b>
+Pally has no account, no server of its own, no ads and no tracking. Everything you enter stays on your device. The developer cannot see your data.
+</div>
+
+<div class="card">
+<h2>1. Controller</h2>
+<p>Lukas Bofinger<br>Contact: via <a href="https://github.com/luskabo" rel="noopener">github.com/luskabo</a></p>
+
+<h2>2. Data on your device</h2>
+<p>Pally stores everything you create in the app only locally, in the app's storage on your device:</p>
+<ul>
+<li>player profiles (name, colour, profile picture, dart sets)</li>
+<li>matches, training, statistics, achievements and settings</li>
+<li>your own name recordings and pictures for your custom dartboard</li>
+</ul>
+<p>This data is not sent to the developer or to third parties. You can delete it in the app at any time, or remove it completely by clearing the app's data or uninstalling the app. Backup files are created by you, and you decide where to keep them.</p>
+
+<h2>3. Delivering the app</h2>
+<p>The app's files are hosted on GitHub Pages (GitHub, Inc., USA). Your device downloads them from there when you open the app and when it updates. GitHub processes technically necessary data such as your IP address and the time of the request to deliver the files and keep the service secure. The legal basis is the legitimate interest in a working app (Art. 6(1)(f) GDPR). Details: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Privacy Statement</a>.</p>
+<p>The same address also delivers the darts news. If you tap a news item, the publisher's website opens and its own privacy policy applies.</p>
+
+<h2>4. Microphone</h2>
+<p><b>Voice input:</b> When you start voice input, Pally uses the speech recognition of your device or browser. On Android this is usually a Google service, to which the recording may be sent for recognition. This only happens while you are actively using voice input.</p>
+<p><b>Recording names:</b> Your own name announcements are recorded on the device and stay there.</p>
+
+<h2>5. Camera</h2>
+<p>Pally only uses the camera when you scan a QR code, for example to transfer a profile or results. Camera images are neither stored nor sent.</p>
+
+<h2>6. Sharing and transfers</h2>
+<p>Share images, QR codes and backup files only leave the app when you send them yourself using your device's share function. You decide where they go.</p>
+
+<h2>7. Google Play</h2>
+<p>If you install Pally from Google Play, Google processes data under its own <a href="https://policies.google.com/privacy?hl=en" rel="noopener">privacy policy</a>, for example for installation and updates. The developer only receives aggregated statistics from Google, such as the number of installs or crash reports, but no data from the app.</p>
+
+<h2>8. Your rights</h2>
+<p>You have the right to access, rectification, erasure, restriction of processing, data portability and objection, and the right to lodge a complaint with a data protection authority. As the developer receives no data from the app, your data exists only on your device, where you can view, back up and delete it yourself.</p>
+
+<h2>9. Changes</h2>
+<p>If anything in the app changes that affects privacy, this page will be updated. The version published here applies.</p>
+</div>
+</section>
+</main>
+</body>
+</html>
