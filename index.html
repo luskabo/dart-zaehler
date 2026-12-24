@@ -6833,7 +6833,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 236, APP_DATE = '24.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 237, APP_DATE = '24.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -13655,7 +13655,7 @@ function x6RevApply(rv, b) {
   const k = rv.dataset.x6rv, v = b.dataset.v, locked = !!b.dataset.lv;
   if (rv._last === v) return; rv._last = v;
   sec.querySelectorAll('.x6rv').forEach(o => { if (o === rv) return; const m = o.querySelector('.x6rvi.mid.lk'), on = o.querySelector('.x6rvi.on'); if (m && on) { const sc = o.querySelector('.x6rvs'); sc._quiet = Date.now() + 500; o._last = on.dataset.v; x6RevCenter(sc, on, true); } });
-  if (k === 'walk') { if (!locked) { p.walk = v; persist(); rv.querySelectorAll('.x6rvi').forEach(x => x.classList.toggle('on', x === b)); } try { preview(); const w = WALKONS[v]; if (w) { audio(); w(); } } catch (e) { } return; }
+  if (k === 'walk') { if (!locked) { p.walk = v; persist(); rv.querySelectorAll('.x6rvi').forEach(x => x.classList.toggle('on', x === b)); } try { stopAllSounds(0); if (v === 'off') return; preview(); const w = WALKONS[v]; if (w) { audio(); w(); } } catch (e) { } return; }
   if (k === 'board') { if (!locked) { p.board = v; persist(); } x6PvUpdate(pid, discOf(p), locked ? v : null); }
   else { const c = Object.assign(discOf(p), { [k]: v }); delete c.cc;
     if (!locked) { const keep = discOf(p); p.disc = c; if (!c.x) p.disc.x = keep.x; persist(); }
