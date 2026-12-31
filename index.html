@@ -6833,7 +6833,7 @@ async function handleHash() {
 Object.assign(window, { drawYear: (...a) => drawYear(...a), launch: (...a) => launch(...a), shareYear: (...a) => shareYear(...a), yearSummary: (...a) => yearSummary(...a), showLegEnd: (e) => showLegEnd(e), drawResult: (...a) => drawResult(...a), openStatInfo, winFx, renderStats: () => renderStats(), meId, handleCode, chunkCodes, openScanner, openMyQr, openTransfer, openProfile: () => openProfile(), showTab: (t) => showTab(t), importResults, finishMatch: (a) => finishMatch(a), newMatch, getStore: () => store, closeSheet, getMatch: () => match, setMatch: (x) => { match = x; }, renderHome: () => renderHome(), packData, unpackData });
 
 // =================== VERSION, BACKUP, STAT INFO, RECORDS, RESULT CARD ===================
-const APP_VERSION = 237, APP_DATE = '24.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
+const APP_VERSION = 238, APP_DATE = '31.12.2026', fmtVer = (v) => (v / 100).toFixed(2);
 (() => {
   const s = store.settings, el = $('appVer'); if (el) el.textContent = `Version ${fmtVer(APP_VERSION)} · ${APP_DATE}`;
   if (!s.firstUse) s.firstUse = Date.now();
@@ -10899,16 +10899,16 @@ function x4PreLock(pid, k) { const need = X4_PRE_LV[k]; if (!need) return 0; con
   } catch (e) { console.error(e); } return h; }; }
 // recording your own name for the caller: level 3
 { const _otN = openTheme; openTheme = function (pid) { _otN.apply(this, arguments);
-  try { const p = P(pid); if (!p || p.bot || hasNameRec(pid) || x4Lv(pid) >= 3) return; const sh = $('sheet'), h2 = [...sh.querySelectorAll('h2')].find(x => /NAME EINSPRECHEN/.test(deText(x))); if (!h2) return;
+  try { const p = P(pid); if (true || !p || p.bot || hasNameRec(pid) || x4Lv(pid) >= 3) return; // seit v2.38: Namensansage von Anfang an frei const sh = $('sheet'), h2 = [...sh.querySelectorAll('h2')].find(x => /NAME EINSPRECHEN/.test(deText(x))); if (!h2) return;
     const chips = h2.nextElementSibling; if (chips) chips.innerHTML = `<button class="chip" data-lockv="3" data-lockn="Name einsprechen" style="opacity:.55">🔒 Eigene Namensansage · Level 3</button>`; const note = sh.querySelector('#recNote'); if (note) note.textContent = 'Ab Level 3 in der Pally Rally kannst du deinen Namen selbst einsprechen. Die Caller-Stimme ruft dich dann so auf.'; } catch (e) { console.error(e); } }; }
 // ladder shown in the Rally explanation
 { const _x4L = x4Ladder; x4Ladder = function (pid) {
   const lv = pid ? x4Lv(pid) : 1, by = {}, add = (l, t) => (by[l] = by[l] || []).push(t);
   for (const [g, grp] of Object.entries(CH_UNLOCK)) for (const [k, l] of Object.entries(grp)) add(l, (X4_UNL[g] || {})[k] || k);
   for (const [k, l] of Object.entries(X4_PRE_LV)) add(l, 'Scheibe ' + ((DISC_PRESETS.find(x => x[0] === k) || [])[1] || k));
-  add(9, 'Bull-Farben'); add(16, 'Goldenes Bull'); add(3, 'Eigene Namensansage');
+  add(9, 'Bull-Farben'); add(16, 'Goldenes Bull');
   for (const [l, t] of CH_TITLES) (by[l] = by[l] || []).unshift('Titel „' + t + '“');
-  by[1] = (by[1] || []).concat(['Scheiben Klassisch und Bis ins Bull', 'Zahlen-Farben Klassisch', 'Walk-ons Fanfare, Arcade und Stomp']);
+  by[1] = (by[1] || []).concat(['Scheiben Klassisch und Bis ins Bull', 'Zahlen-Farben Klassisch', 'Walk-ons Fanfare, Arcade und Stomp', 'Eigene Namensansage']);
   return `<div class="x4lad">${Object.keys(by).map(Number).sort((a, b) => a - b).map(l => `<div class="${l <= lv ? 'on' : ''} ${l === lv ? 'now' : ''}"><span class="x4ll">Level ${l}${l > 1 ? `<small>${chXpFor(l)} XP</small>` : '<small>Start</small>'}</span><span>${[...new Set(by[l])].map(esc).join(' · ')}</span></div>`).join('')}</div>`;
 }; }
 X4_UNL.board.pastel = 'Zahlen-Farben Pastell';
@@ -10959,7 +10959,7 @@ chUnlockText = function (lv0, lv1) {
   const u = [], inR = (l) => l > lv0 && l <= lv1;
   for (const [g, grp] of Object.entries(CH_UNLOCK)) for (const [k, l] of Object.entries(grp)) if (inR(l)) u.push((X4_UNL[g] || {})[k] || k);
   for (const [k, l] of Object.entries(X4_PRE_LV)) if (inR(l)) u.push('Scheibe ' + ((DISC_PRESETS.find(x => x[0] === k) || [])[1] || k));
-  if (inR(9)) u.push('Bull-Farben'); if (inR(16)) u.push('Goldenes Bull'); if (inR(3)) u.push('Eigene Namensansage');
+  if (inR(9)) u.push('Bull-Farben'); if (inR(16)) u.push('Goldenes Bull');
   return u.length ? `<br>Freigeschaltet: ${u.join(', ')}` : '';
 };
 // ---------- v166: throw history (Wurfverlauf) in the match and scoring curve in the statistics ----------
@@ -12947,7 +12947,7 @@ trDailyFix = (() => { const _o = trDailyFix; return function (d) { const r = _o.
 function x6RUnlocks(L) { const out = [], add = (l, t) => { if (l === L) out.push(t); };
   for (const [g, grp] of Object.entries(CH_UNLOCK)) for (const [k, l] of Object.entries(grp)) add(l, (X4_UNL[g] || {})[k] || k);
   for (const [k, l] of Object.entries(X4_PRE_LV)) add(l, 'Scheibe ' + ((DISC_PRESETS.find(x => x[0] === k) || [])[1] || k));
-  add(9, 'Bull-Farben'); add(16, 'Goldenes Bull'); add(3, 'Eigene Namensansage');
+  add(9, 'Bull-Farben'); add(16, 'Goldenes Bull');
   for (const [l, t] of CH_TITLES) if (l === L) out.unshift('Titel „' + t + '“');
   return [...new Set(out)]; }
 function x6RPage() {
@@ -13510,7 +13510,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 .x6dnc .chips{margin:0}`; document.head.appendChild(st); })();
 
 // ===== v2.34: 12 neue Walk-on-Jingles (Dateien in voice/) + Walk-on-Auswahl als aufklappbare Zeile =====
-const X6_NEWWALK = { rock: ['ROCK', 'Rock-Hymne', 1], arena: ['STADIUM2', 'Arena', 1], western: ['WESTERN', 'Western', 4], boxring: ['BOXRING', 'Boxring', 5], blues: ['BLUES', 'Blues', 6], schlager: ['SCHLAGER', 'Schlager', 7],
+const X6_NEWWALK = { rock: ['ROCK', 'Rock-Hymne', 1], arena: ['STADIUM2', 'Arena', 1], western: ['WESTERN', 'Western', 1], boxring: ['BOXRING', 'Boxring', 5], blues: ['BLUES', 'Blues', 6], schlager: ['SCHLAGER', 'Schlager', 7],
   funk: ['FUNK', 'Disco-Funk', 9], samba: ['SAMBA', 'Samba', 10], highland: ['HIGHLAND', 'Highland', 11], jazz: ['JAZZ', 'Jazz', 12], techno: ['TECHNO', 'Techno', 13], metal: ['METAL', 'Metal', 14] };
 for (const [k, [f, l, lv]] of Object.entries(X6_NEWWALK)) {
   VX['WALK_' + f] = 1; VX['WALKS_' + f] = 1;
